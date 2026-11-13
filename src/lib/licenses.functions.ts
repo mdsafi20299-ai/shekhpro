@@ -24,7 +24,7 @@ export const grantUserCredits = createServerFn({ method: "POST" }).middleware([r
     note: z.string().trim().max(200).optional(),
   }).parse(v)).handler(async ({ data, context }) => {
     const { data: result, error } = await context.supabase.rpc("shekh_admin_grant_credit", {
-      p_target: data.userId, p_amount: data.amount, p_note: data.note ?? null,
+      p_target: data.userId, p_amount: data.amount, p_note: data.note ?? undefined,
     });
     if (error) throw new Error(error.message);
     return result as unknown as { balance: number };
@@ -37,7 +37,7 @@ export const reviewPayment = createServerFn({ method: "POST" }).middleware([requ
     note: z.string().trim().max(200).optional(),
   }).parse(v)).handler(async ({ data, context }) => {
     const { data: result, error } = await context.supabase.rpc("shekh_review_payment", {
-      p_request_id: data.requestId, p_approve: data.approve, p_note: data.note ?? null,
+      p_request_id: data.requestId, p_approve: data.approve, p_note: data.note ?? undefined,
     });
     if (error) throw new Error(error.message);
     return result as unknown as { status: string };

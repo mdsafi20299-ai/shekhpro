@@ -223,11 +223,11 @@ type Payment = {
 function RechargeCard({ payments }: { payments: Payment[] }) {
   const qc = useQueryClient();
   const submit = useServerFn(submitRecharge);
-  const [packId, setPackId] = useState(CREDIT_PACKS[0].id);
+  const [packId, setPackId] = useState(CREDIT_PACKS[0]!.id);
   const [method, setMethod] = useState<"bkash" | "nagad">("bkash");
   const [sender, setSender] = useState("");
   const [trx, setTrx] = useState("");
-  const pack = CREDIT_PACKS.find((p) => p.id === packId) ?? CREDIT_PACKS[0];
+  const pack = CREDIT_PACKS.find((p) => p.id === packId) ?? CREDIT_PACKS[0]!;
   const m = useMutation({
     mutationFn: () =>
       submit({
