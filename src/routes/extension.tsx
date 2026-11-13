@@ -19,11 +19,11 @@ export const Route = createFileRoute("/extension")({
 
 const FEATURES = [
   { icon: Zap, text: "Floating AI assistant on Lovable.dev" },
-  { icon: MessageSquareText, text: "Sends messages directly to Lovable" },
+  { icon: MessageSquareText, text: "Prepare prompts, then paste into Lovable" },
   { icon: Paperclip, text: "Attach images, PDFs and code files" },
   { icon: Crown, text: "Works with new & existing projects" },
   { icon: Palette, text: "Light & dark themes" },
-  { icon: ShieldCheck, text: "Runs only on Lovable. Nothing leaves your browser" },
+  { icon: ShieldCheck, text: "Secure licenses · 50 trial credits" },
 ];
 
 const INSTALL = [
@@ -72,7 +72,7 @@ function ExtensionPage() {
         <DownloadButton />
         <div className="glass mx-auto flex w-fit items-center gap-3 rounded-full px-4 py-2 text-sm text-navy">
           <Chrome className="size-5 text-primary" /> Available for Google Chrome
-          <span className="h-4 w-px bg-border" /> Manifest V3 · v1.0.0
+          <span className="h-4 w-px bg-border" /> Manifest V3 · v1.1.0
         </div>
       </section>
 
@@ -104,8 +104,7 @@ function ExtensionPage() {
           ))}
         </ol>
         <p className="mt-4 text-sm text-muted-foreground">
-          Then click the Shekh Pro bubble at the bottom-right of Lovable, type what you want, and press Send. If Lovable ever changes its
-          layout and Shekh Pro can't find the chat box, it tells you and offers “Copy &amp; focus” so you can paste the message yourself.
+          Click the small Shekh Pro bubble, activate your license, then prepare a prompt for 2 credits. Paste it into Lovable and send it yourself. Attach images and PDFs directly in Lovable. Quttea is supported only if its version allows compatible Manifest V3 extensions.
         </p>
       </section>
     </div>
