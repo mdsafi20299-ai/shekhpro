@@ -5,7 +5,7 @@
   "version": "1.1.0",
   "description": "A compact licensed prompt assistant on lovable.dev with manual copy-and-send workflow.",
   "permissions": ["storage"],
-  "host_permissions": ["https://lovable.dev/*", "https://id-preview--b3f0420e-5246-48a7-b17d-99da206e483d.lovable.app/*"],
+  "host_permissions": ["https://lovable.dev/*", "https://project--b3f0420e-5246-48a7-b17d-99da206e483d.lovable.app/*"],
   "background": { "service_worker": "background.js" },
   "content_scripts": [
     {

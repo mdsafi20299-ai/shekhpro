@@ -7,7 +7,7 @@ const DEFAULT_SETTINGS = {
   autoOpen: false,
 };
 const LOVABLE_RE = /^https:\/\/lovable\.dev\//;
-const LICENSE_URL = "https://id-preview--b3f0420e-5246-48a7-b17d-99da206e483d.lovable.app/api/public/license";
+const LICENSE_URL = "https://project--b3f0420e-5246-48a7-b17d-99da206e483d.lovable.app/api/public/license";
 
 async function licenseRequest(msg) {
   let { deviceToken } = await chrome.storage.local.get("deviceToken");
