@@ -16,7 +16,7 @@ If the error text looks like a sentence or instruction pasted where code should 
 export type ErrorFixResult = { ok: true; text: string } | { ok: false; status: number; message: string };
 
 export async function explainBuildError(errorText: string, code: string): Promise<ErrorFixResult> {
-  const apiKey = process.env.LOVABLE_API_KEY;
+  const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) return { ok: false, status: 401, message: "AI is not configured for this app yet." };
 
   const provider = createOpenAI({
