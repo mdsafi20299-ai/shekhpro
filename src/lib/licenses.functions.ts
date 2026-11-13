@@ -6,14 +6,42 @@ import { hashSecret } from "./licenses.server";
 export const adminOverview = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { data: admin } = await context.supabase.rpc("shekh_is_admin");
   if (!admin) throw new Error("Administrator access is required.");
-  const [licenses, transactions, versions] = await Promise.all([
+  const [licenses, transactions, versions, users, payments] = await Promise.all([
     context.supabase.from("licenses").select("id,code_label,credits,initial_credits,status,activated_at,created_at").order("created_at", { ascending: false }).limit(100),
     context.supabase.from("credit_transactions").select("*").order("created_at", { ascending: false }).limit(100),
     context.supabase.from("extension_versions").select("*").order("created_at", { ascending: false }).limit(30),
+    context.supabase.rpc("shekh_admin_users"),
+    context.supabase.from("payment_requests").select("*").order("created_at", { ascending: false }).limit(100),
   ]);
-  if (licenses.error || transactions.error || versions.error) throw new Error("Could not load administration records.");
-  return { licenses: licenses.data ?? [], transactions: transactions.data ?? [], versions: versions.data ?? [] };
+  if (licenses.error || transactions.error || versions.error || users.error || payments.error) throw new Error("Could not load administration records.");
+  return { licenses: licenses.data ?? [], transactions: transactions.data ?? [], versions: versions.data ?? [], users: users.data ?? [], payments: payments.data ?? [] };
 });
+
+export const grantUserCredits = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((v: unknown) => z.object({
+    userId: z.string().uuid(),
+    amount: z.number().int().min(-100000).max(100000).refine((n) => n !== 0, "Amount cannot be zero."),
+    note: z.string().trim().max(200).optional(),
+  }).parse(v)).handler(async ({ data, context }) => {
+    const { data: result, error } = await context.supabase.rpc("shekh_admin_grant_credit", {
+      p_target: data.userId, p_amount: data.amount, p_note: data.note ?? null,
+    });
+    if (error) throw new Error(error.message);
+    return result as unknown as { balance: number };
+  });
+
+export const reviewPayment = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((v: unknown) => z.object({
+    requestId: z.string().uuid(),
+    approve: z.boolean(),
+    note: z.string().trim().max(200).optional(),
+  }).parse(v)).handler(async ({ data, context }) => {
+    const { data: result, error } = await context.supabase.rpc("shekh_review_payment", {
+      p_request_id: data.requestId, p_approve: data.approve, p_note: data.note ?? null,
+    });
+    if (error) throw new Error(error.message);
+    return result as unknown as { status: string };
+  });
 
 export const manageLicense = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator((value: unknown) => z.discriminatedUnion("action", [
