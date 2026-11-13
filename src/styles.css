@@ -210,3 +210,16 @@
 @keyframes orbit { to { transform: rotate(360deg); } }
 @utility animate-float { animation: float-y 4.5s ease-in-out infinite; }
 @utility animate-orbit { animation: orbit 14s linear infinite; }
+
+/* Google sign-in button: Google's light theme per their branding rules */
+.btn-google {
+  background: #ffffff;
+  color: #1f1f1f;
+  border: 1px solid #747775;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  padding: 10px 12px;
+  gap: 10px;
+}
+.btn-google:hover { background: #f8f8f8; }

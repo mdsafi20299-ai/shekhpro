@@ -1,17 +1,26 @@
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { Download, Loader2, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { downloadExtension } from "@/lib/download";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 
 export function DownloadButton({ size = "lg", className }: { size?: "md" | "lg"; className?: string }) {
   const [busy, setBusy] = useState(false);
+  const navigate = useNavigate();
   const onClick = async () => {
     if (busy) return;
     setBusy(true);
     try {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) {
+        toast.info("Please log in to download Shekh Pro.");
+        await navigate({ to: "/auth", search: { redirect: "/extension?download=1" } });
+        return;
+      }
       await downloadExtension();
-      toast.success("Shekh Pro downloaded", { description: "Unzip it, then follow the install steps below." });
+      toast.success("Shekh Pro downloaded", { description: "Unzip it, then follow the install steps." });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Download failed. Please try again.");
     } finally {

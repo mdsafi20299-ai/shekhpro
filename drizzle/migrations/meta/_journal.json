@@ -8,6 +8,13 @@
       "when": 1794559318135,
       "tag": "0000_shekh_license_credits",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794561454512,
+      "tag": "0001_accounts_trials_wallets",
+      "breakpoints": true
     }
   ]
 }

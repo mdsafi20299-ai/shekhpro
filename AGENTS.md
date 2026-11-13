@@ -8,3 +8,5 @@
 - AI calls go through server-only `src/lib/ai/*.server.ts` helpers called from `*.functions.ts` server functions — keeps the AI key off the browser.
 - Extension licenses use random browser-installation capabilities hashed at rest; atomic database functions own redemption and idempotent preparation charges — browser values cannot grant credits.
 - Administration uses authenticated server functions with database role checks; initial admins are assigned explicitly, never from signup metadata — prevents privilege escalation.
+- Account credits, trials and daily rewards are granted only inside security-definer database functions (`shekh_account_sync`, `shekh_start_trial`, `shekh_claim_license`) that read the verified email from auth records — the browser never decides eligibility.
+- Session state comes from the single `onAuthStateChange` listener in `__root.tsx`, exposed via `src/lib/auth-context.tsx`; signed-in pages live under `src/routes/_authenticated/`, which redirects to `/auth?redirect=…` — keeps one source of truth and lets login resume the original action.

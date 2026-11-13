@@ -1,4 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
+import { toast } from "sonner";
+import { downloadExtension } from "@/lib/download";
+import { useAuth } from "@/lib/auth-context";
 import { Zap, MessageSquareText, Paperclip, Crown, Palette, ShieldCheck, Download, Puzzle, MessagesSquare, Star, Rocket, Chrome } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
 import { DownloadButton } from "@/components/site/DownloadButton";
@@ -14,8 +18,26 @@ export const Route = createFileRoute("/extension")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  validateSearch: (s: Record<string, unknown>): { download?: 1 } => (s["download"] === 1 || s["download"] === "1" ? { download: 1 } : {}),
   component: ExtensionPage,
 });
+
+/** Continues a download the visitor started before logging in. */
+function ResumeDownload() {
+  const { download } = Route.useSearch();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const done = useRef(false);
+  useEffect(() => {
+    if (!download || !user || done.current) return;
+    done.current = true;
+    downloadExtension()
+      .then(() => toast.success("Shekh Pro downloaded", { description: "Unzip it, then follow the install steps below." }))
+      .catch((e) => toast.error(e instanceof Error ? e.message : "Download failed. Please try again."))
+      .finally(() => navigate({ to: "/extension", search: {}, replace: true }));
+  }, [download, user, navigate]);
+  return null;
+}
 
 const FEATURES = [
   { icon: Zap, text: "Floating AI assistant on Lovable.dev" },
@@ -37,6 +59,7 @@ const INSTALL = [
 function ExtensionPage() {
   return (
     <div className="space-y-8">
+      <ResumeDownload />
       <section className="grid items-center gap-6 sm:grid-cols-[1.1fr_1fr]">
         <div>
           <h1 className="font-display text-5xl font-extrabold text-navy">
