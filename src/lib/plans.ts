@@ -17,3 +17,16 @@ export const PLANS: Plan[] = [
 ];
 
 export const formatBdt = (n: number) => "৳" + n.toLocaleString("en-US");
+
+export type CreditPack = { id: string; credits: number; bdt: number };
+
+/** Manual bKash/Nagad recharge packs shown on the profile. */
+export const CREDIT_PACKS: CreditPack[] = [
+  { id: "pack-50", credits: 50, bdt: 125 },
+  { id: "pack-120", credits: 120, bdt: 300 },
+  { id: "pack-220", credits: 220, bdt: 500 },
+  { id: "pack-500", credits: 500, bdt: 1000 },
+];
+
+/** WhatsApp number that receives payment proofs. */
+export const SUPPORT_WHATSAPP = "8801867143323";

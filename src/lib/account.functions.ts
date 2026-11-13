@@ -9,15 +9,16 @@ export const getAccount = createServerFn({ method: "GET" }).middleware([requireS
   const sb = context.supabase;
   const sync = await sb.rpc("shekh_account_sync");
   if (sync.error) throw new Error(sync.error.message);
-  const [profile, trial, wallet, tx, licenses, version] = await Promise.all([
+  const [profile, trial, wallet, tx, licenses, version, payments] = await Promise.all([
     sb.from("profiles").select("full_name,avatar_url,created_at").eq("id", context.userId).maybeSingle(),
     sb.from("account_trials").select("kind,started_at,expires_at").eq("user_id", context.userId).maybeSingle(),
     sb.from("account_wallets").select("balance,total_received,total_used").eq("user_id", context.userId).maybeSingle(),
-    sb.from("account_transactions").select("id,amount,balance,kind,created_at").eq("user_id", context.userId).order("created_at", { ascending: false }).limit(30),
+    sb.from("account_transactions").select("id,amount,balance,kind,note,created_at").eq("user_id", context.userId).order("created_at", { ascending: false }).limit(30),
     sb.from("licenses").select("id,code_label,credits,initial_credits,status,activated_at,claimed_at").eq("owner_user_id", context.userId).order("claimed_at", { ascending: false }),
     sb.from("extension_versions").select("version,created_at").eq("published", true).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    sb.from("payment_requests").select("id,pack_label,amount_bdt,credits,method,sender_number,trx_id,status,admin_note,created_at").eq("user_id", context.userId).order("created_at", { ascending: false }).limit(20),
   ]);
-  for (const r of [profile, trial, wallet, tx, licenses, version]) if (r.error) throw new Error("Could not load your account.");
+  for (const r of [profile, trial, wallet, tx, licenses, version, payments]) if (r.error) throw new Error("Could not load your account.");
   return {
     userId: context.userId,
     account: sync.data as unknown as Sync,
