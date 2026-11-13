@@ -35,7 +35,8 @@ function Home() {
       <div className="mt-8 flex w-full max-w-md flex-col gap-4">
         <DownloadButton />
         <Link
-          to="/extension"
+          to="/profile"
+          hash="trial"
           className="glass group flex items-center gap-4 rounded-full px-6 py-3.5 font-display text-lg font-semibold text-navy transition hover:-translate-y-0.5"
         >
           <Gift className="size-7 text-brand-magenta" />
