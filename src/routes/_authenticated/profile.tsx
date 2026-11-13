@@ -210,6 +210,100 @@ function TrialCard({ trial }: { trial: ReturnType<typeof trialStatus> }) {
 
 type License = { id: string; code_label: string; credits: number; initial_credits: number; status: string; activated_at: string | null; claimed_at: string | null };
 
+type Payment = {
+  id: string; pack_label: string; amount_bdt: number; credits: number; method: string;
+  sender_number: string; trx_id: string; status: string; admin_note: string | null; created_at: string;
+};
+
+function RechargeCard({ payments }: { payments: Payment[] }) {
+  const qc = useQueryClient();
+  const submit = useServerFn(submitRecharge);
+  const [packId, setPackId] = useState(CREDIT_PACKS[0].id);
+  const [method, setMethod] = useState<"bkash" | "nagad">("bkash");
+  const [sender, setSender] = useState("");
+  const [trx, setTrx] = useState("");
+  const pack = CREDIT_PACKS.find((p) => p.id === packId) ?? CREDIT_PACKS[0];
+  const m = useMutation({
+    mutationFn: () =>
+      submit({
+        data: {
+          packId: pack.id,
+          packLabel: `${pack.credits} credits`,
+          amountBdt: pack.bdt,
+          credits: pack.credits,
+          method,
+          senderNumber: sender.trim(),
+          trxId: trx.trim(),
+        },
+      }),
+    onSuccess: () => {
+      toast.success("Recharge request submitted. We will verify your payment and add the credits.");
+      setSender(""); setTrx("");
+      qc.invalidateQueries({ queryKey: ["account"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not submit the request"),
+  });
+  const waText = encodeURIComponent(`Shekh Pro recharge: ${pack.credits} credits (${formatBdt(pack.bdt)}) via ${method === "bkash" ? "bKash" : "Nagad"}, TrxID ${trx || "…"}`);
+  return (
+    <Card icon={Wallet} title="Recharge Credits">
+      <p className="text-sm text-muted-foreground">
+        Send money with bKash or Nagad (Send Money), then submit your transaction ID below. Credits are added after verification.
+      </p>
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {CREDIT_PACKS.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => setPackId(p.id)}
+            className={`rounded-2xl p-3 text-center ring-1 transition ${p.id === packId ? "bg-primary/10 ring-primary" : "bg-card ring-border"}`}
+          >
+            <span className="block font-display text-lg font-extrabold text-navy">{p.credits}</span>
+            <span className="text-xs font-semibold text-muted-foreground">credits · {formatBdt(p.bdt)}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 flex gap-2">
+        {(["bkash", "nagad"] as const).map((mth) => (
+          <Button key={mth} type="button" variant={method === mth ? "default" : "outline"} onClick={() => setMethod(mth)}>
+            {mth === "bkash" ? "bKash" : "Nagad"}
+          </Button>
+        ))}
+      </div>
+      <form
+        className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]"
+        onSubmit={(e: FormEvent) => { e.preventDefault(); m.mutate(); }}
+      >
+        <Input aria-label="Sender number" inputMode="numeric" placeholder="Your bKash/Nagad number (01…)" value={sender} onChange={(e) => setSender(e.target.value)} required />
+        <Input aria-label="Transaction ID" placeholder="Transaction ID (TrxID)" value={trx} onChange={(e) => setTrx(e.target.value)} required />
+        <Button type="submit" disabled={m.isPending} className="bg-gradient-brand">
+          {m.isPending ? <Loader2 className="size-4 animate-spin" /> : "Submit"}
+        </Button>
+      </form>
+      <Button asChild variant="outline" className="mt-3">
+        <a href={`https://wa.me/${SUPPORT_WHATSAPP}?text=${waText}`} target="_blank" rel="noreferrer">
+          Send payment proof on WhatsApp
+        </a>
+      </Button>
+      {payments.length > 0 && (
+        <ul className="mt-4 divide-y divide-border">
+          {payments.map((p) => (
+            <li key={p.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+              <span className="min-w-0 text-navy">
+                {p.credits} credits · {formatBdt(p.amount_bdt)} · {p.method === "bkash" ? "bKash" : "Nagad"}
+                <span className="block truncate text-xs text-muted-foreground">TrxID {p.trx_id} · {fmtDateTime(p.created_at)}</span>
+                {p.admin_note && <span className="block text-xs text-muted-foreground">Note: {p.admin_note}</span>}
+              </span>
+              <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${p.status === "pending" ? "bg-primary/10 text-primary" : p.status === "approved" ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
+                {p.status === "pending" ? "Pending" : p.status === "approved" ? "Approved" : "Rejected"}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
 function LicenseCard({ licenses }: { licenses: License[] }) {
   const qc = useQueryClient();
   const claim = useServerFn(claimLicense);
