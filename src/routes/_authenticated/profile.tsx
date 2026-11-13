@@ -273,11 +273,11 @@ function PasswordCard({ hasEmailLogin }: { hasEmailLogin: boolean }) {
   const [busy, setBusy] = useState(false);
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (pw.length < 8) return toast.error("New password must be at least 8 characters.");
+    if (pw.length < 8) { toast.error("New password must be at least 8 characters.");
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password: pw, current_password: cur });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message);
     toast.success("Password changed");
     setCur(""); setPw("");
   }

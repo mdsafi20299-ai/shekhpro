@@ -18,7 +18,7 @@ export const Route = createFileRoute("/extension")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  validateSearch: (s: Record<string, unknown>): { download?: 1 } => (s.download === 1 || s.download === "1" ? { download: 1 } : {}),
+  validateSearch: (s: Record<string, unknown>): { download?: 1 } => (s["download"] === 1 || s["download"] === "1" ? { download: 1 } : {}),
   component: ExtensionPage,
 });
 

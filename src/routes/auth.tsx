@@ -17,10 +17,12 @@ type Mode = "login" | "signup" | "forgot";
 type Search = { redirect?: string; mode?: Mode };
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): Search => ({
-    redirect: typeof s.redirect === "string" ? s.redirect : undefined,
-    mode: s.mode === "signup" || s.mode === "forgot" ? s.mode : undefined,
-  }),
+  validateSearch: (s: Record<string, unknown>): Search => {
+    const out: Search = {};
+    if (typeof s["redirect"] === "string") out.redirect = s["redirect"];
+    if (s["mode"] === "signup" || s["mode"] === "forgot") out.mode = s["mode"];
+    return out;
+  },
   head: () => ({
     meta: [
       { title: "Log in to Shekh Pro" },
