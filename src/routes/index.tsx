@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Gift, ArrowRight, Sparkles } from "lucide-react";
+import { Gift, ArrowRight, Sparkles, Bug } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
 import { DownloadButton } from "@/components/site/DownloadButton";
 
@@ -40,6 +40,16 @@ function Home() {
         >
           <Gift className="size-7 text-brand-magenta" />
           <span className="flex-1 text-left">Try it free</span>
+          <span className="grid size-9 place-items-center rounded-full bg-gradient-brand text-primary-foreground">
+            <ArrowRight className="size-5" />
+          </span>
+        </Link>
+        <Link
+          to="/error-fix"
+          className="glass group flex items-center gap-4 rounded-full px-6 py-3.5 font-display text-lg font-semibold text-navy transition hover:-translate-y-0.5"
+        >
+          <Bug className="size-7 text-brand-blue" />
+          <span className="flex-1 text-left">Fix a build error</span>
           <span className="grid size-9 place-items-center rounded-full bg-gradient-brand text-primary-foreground">
             <ArrowRight className="size-5" />
           </span>
