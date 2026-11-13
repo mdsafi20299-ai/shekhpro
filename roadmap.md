@@ -6,8 +6,11 @@
 - [x] Package version 1.1.0 and test actual ZIP download, logo, mobile bubble and activation-first panel.
 - [x] Phase 1 of prompt-9: header Login/avatar, email+Google+Lovable login, sign-up, reset password, login-required download/trial/profile with return to the original page.
 - [x] Account wallet, 10-day trial, special verified account unlimited trial + 100 credits per Dhaka day, license keys on profile (masked, reveal, copy).
-- [ ] Link the extension to the signed-in account (short-lived tokens) so its usage spends account credits and shows install/last-connected status.
-- [ ] Buy-credits flow (packages, purchase requests, admin approval, purchase history) — needs owner's payment process and WhatsApp number.
+- [x] Extension sync: licenses claimed to an account spend the account wallet (shekh_prepare deducts 2 from account balance when owner_user_id is set).
+- [x] Buy-credits flow: bKash/Nagad recharge form on profile, payment history tracker, WhatsApp proof button, admin one-click approve/reject.
+- [x] Admin: registered-accounts list with search, direct credit grant/deduct with note, pending-payments review.
+- [x] Auto-assign admin role to mdsafi20277@gmail.com on signup (shekh_grant_initial_admin trigger).
+- [ ] Extension shows account balance after sync (extension UI label update) and install/last-connected status on profile.
 - [ ] Remaining profile sections: notifications, login history/sessions, language (Bangla), connected services, usage analytics, project history.
 - [ ] AI project workspace (old/new projects, file explorer, editor, preview, versions) — large separate phase.
 - [ ] Admin: manage users, trials, wallets, rewards, purchases, audit logs.

@@ -36,7 +36,12 @@ const fmtDate = (d: string | Date | null | undefined) =>
   d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" }) : "—";
 const fmtDateTime = (d: string) =>
   new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dhaka" });
-const KIND_LABEL: Record<string, string> = { daily_reward: "Daily reward" };
+const KIND_LABEL: Record<string, string> = {
+  daily_reward: "Daily reward",
+  recharge: "Credit recharge",
+  admin_grant: "Admin adjustment",
+  extension_prompt: "Extension prompt",
+};
 
 function copy(text: string, what: string) {
   navigator.clipboard.writeText(text).then(() => toast.success(`${what} copied`), () => toast.error("Could not copy. Please copy it manually."));
