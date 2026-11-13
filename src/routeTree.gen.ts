@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ErrorFixRouteImport } from './routes/error-fix'
 import { Route as ExtensionRouteImport } from './routes/extension'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -17,6 +18,11 @@ import { Route as ProfileRouteImport } from './routes/profile'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ErrorFixRoute = ErrorFixRouteImport.update({
+  id: '/error-fix',
+  path: '/error-fix',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExtensionRoute = ExtensionRouteImport.update({
@@ -37,12 +43,14 @@ const ProfileRoute = ProfileRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/error-fix': typeof ErrorFixRoute
   '/extension': typeof ExtensionRoute
   '/plan': typeof PlanRoute
   '/profile': typeof ProfileRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/error-fix': typeof ErrorFixRoute
   '/extension': typeof ExtensionRoute
   '/plan': typeof PlanRoute
   '/profile': typeof ProfileRoute
@@ -50,20 +58,22 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/error-fix': typeof ErrorFixRoute
   '/extension': typeof ExtensionRoute
   '/plan': typeof PlanRoute
   '/profile': typeof ProfileRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/extension' | '/plan' | '/profile'
+  fullPaths: '/' | '/error-fix' | '/extension' | '/plan' | '/profile'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/extension' | '/plan' | '/profile'
-  id: '__root__' | '/' | '/extension' | '/plan' | '/profile'
+  to: '/' | '/error-fix' | '/extension' | '/plan' | '/profile'
+  id: '__root__' | '/' | '/error-fix' | '/extension' | '/plan' | '/profile'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ErrorFixRoute: typeof ErrorFixRoute
   ExtensionRoute: typeof ExtensionRoute
   PlanRoute: typeof PlanRoute
   ProfileRoute: typeof ProfileRoute
@@ -76,6 +86,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/error-fix': {
+      id: '/error-fix'
+      path: '/error-fix'
+      fullPath: '/error-fix'
+      preLoaderRoute: typeof ErrorFixRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/extension': {
@@ -104,6 +121,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ErrorFixRoute: ErrorFixRoute,
   ExtensionRoute: ExtensionRoute,
   PlanRoute: PlanRoute,
   ProfileRoute: ProfileRoute,
