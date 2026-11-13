@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { Eye, EyeOff, Loader2, Mail, LogIn, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -50,8 +50,8 @@ function AuthPage() {
     if (user) navigate({ href: target, replace: true });
   }, [user, target, navigate]);
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const backUrl = `${window.location.origin}/auth?redirect=${encodeURIComponent(target)}`;
+  const set = (k: keyof typeof form) => (e: ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const backUrl = () => `${window.location.origin}/auth?redirect=${encodeURIComponent(target)}`;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -68,7 +68,7 @@ function AuthPage() {
         const { data, error } = await supabase.auth.signUp({
           email: form.email.trim(),
           password: form.password,
-          options: { emailRedirectTo: backUrl, data: { full_name: form.name.trim() } },
+          options: { emailRedirectTo: backUrl(), data: { full_name: form.name.trim() } },
         });
         if (error) throw error;
         if (data.user && data.user.identities?.length === 0) throw new Error("An account with this email already exists. Please log in.");
@@ -88,7 +88,7 @@ function AuthPage() {
   async function social(provider: "google" | "lovable") {
     setBusy(true);
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: backUrl });
+      const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: backUrl() });
       if (result.error) throw result.error;
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
@@ -181,7 +181,7 @@ function AuthPage() {
   );
 }
 
-function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
+function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id} className="text-navy">{label}</Label>
