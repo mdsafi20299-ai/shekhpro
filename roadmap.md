@@ -15,7 +15,7 @@
 - [ ] Assign permanent administrator: owner must identify their signed-in account; no auto-admin registration.
 
 ## prompt-10
-- [ ] Small draggable bubble, license key + Active, reference ask bar (in progress)
+- [x] Small draggable bubble, license key + Active, reference ask bar
 - [ ] Assign admin mdsafi20277@gmail.com (waits for that account to sign up)
 - [ ] Admin dashboard expansion (create/activate/deactivate/revoke, usage across accounts)
 - [ ] Extension uses profile credits
