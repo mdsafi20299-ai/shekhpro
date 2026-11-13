@@ -7,7 +7,7 @@ const Input = z.object({
 });
 
 export const explainError = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     const { explainBuildError } = await import("./error-fix.server");
     return explainBuildError(data.errorText, data.code);
