@@ -58,6 +58,15 @@
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
   --color-chart-1: var(--chart-1);
+  --color-navy: var(--navy);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-cyan: var(--brand-cyan);
+  --color-brand-purple: var(--brand-purple);
+  --color-brand-magenta: var(--brand-magenta);
+  --color-success: var(--success);
+  --color-gold: var(--gold);
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
@@ -74,25 +83,25 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
+  --background: oklch(0.97 0.02 240);
+  --foreground: oklch(0.2 0.06 268);
+  --card: oklch(1 0 0 / 0.72);
+  --card-foreground: oklch(0.2 0.06 268);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.6 0.22 255);
+  --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.968 0.007 247.896);
   --secondary-foreground: oklch(0.208 0.042 265.755);
   --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
+  --muted-foreground: oklch(0.48 0.06 262);
   --accent: oklch(0.968 0.007 247.896);
   --accent-foreground: oklch(0.208 0.042 265.755);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
+  --border: oklch(0.6 0.22 255 / 0.18);
   --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --ring: oklch(0.8 0.14 210);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -106,6 +115,17 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
+  --navy: oklch(0.18 0.05 265);
+  --brand-blue: oklch(0.6 0.22 255);
+  --brand-cyan: oklch(0.8 0.14 210);
+  --brand-purple: oklch(0.52 0.27 285);
+  --brand-magenta: oklch(0.64 0.27 320);
+  --success: oklch(0.6 0.14 160);
+  --gold: oklch(0.82 0.16 80);
+  --gradient-brand: linear-gradient(110deg, var(--brand-blue), var(--brand-purple) 70%, var(--brand-magenta));
+  --gradient-ring: conic-gradient(from 0deg, var(--brand-blue), var(--brand-cyan), var(--brand-purple), var(--brand-magenta), var(--brand-blue));
+  --shadow-glow: 0 14px 36px -10px oklch(0.52 0.27 285 / 0.55);
+  --shadow-glass: 0 10px 30px -12px oklch(0.6 0.22 255 / 0.35), inset 0 1px 0 oklch(1 0 0 / 0.8);
 }
 
 .dark {
@@ -153,3 +173,40 @@
     color: var(--color-foreground);
   }
 }
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background:
+      radial-gradient(60% 40% at 0% 0%, oklch(0.8 0.14 210 / 0.35), transparent 70%),
+      radial-gradient(50% 35% at 100% 30%, oklch(0.64 0.27 320 / 0.22), transparent 70%),
+      radial-gradient(70% 40% at 50% 100%, oklch(0.6 0.22 255 / 0.28), transparent 70%),
+      var(--color-background);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
+}
+
+@utility glass {
+  background: var(--color-card);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid oklch(1 0 0 / 0.7);
+  box-shadow: var(--shadow-glass);
+}
+@utility bg-gradient-brand { background-image: var(--gradient-brand); }
+@utility text-gradient-brand {
+  background-image: linear-gradient(90deg, var(--brand-blue), var(--brand-purple));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@utility shadow-glow { box-shadow: var(--shadow-glow); }
+@utility logo-ring {
+  position: relative; border-radius: 9999px; padding: 3px; background: var(--gradient-ring);
+  box-shadow: 0 10px 30px -8px oklch(0.52 0.27 285 / 0.6);
+}
+
+@keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes orbit { to { transform: rotate(360deg); } }
+@utility animate-float { animation: float-y 4.5s ease-in-out infinite; }
+@utility animate-orbit { animation: orbit 14s linear infinite; }
