@@ -10,14 +10,21 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ErrorFixRouteImport } from './routes/error-fix'
 import { Route as ExtensionRouteImport } from './routes/extension'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ApiPublicLicenseRouteImport } from './routes/api/public/license'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ErrorFixRoute = ErrorFixRouteImport.update({
@@ -40,43 +47,78 @@ const ProfileRoute = ProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLicenseRoute = ApiPublicLicenseRouteImport.update({
+  id: '/api/public/license',
+  path: '/api/public/license',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/error-fix': typeof ErrorFixRoute
   '/extension': typeof ExtensionRoute
   '/plan': typeof PlanRoute
   '/profile': typeof ProfileRoute
+  '/api/public/license': typeof ApiPublicLicenseRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/error-fix': typeof ErrorFixRoute
   '/extension': typeof ExtensionRoute
   '/plan': typeof PlanRoute
   '/profile': typeof ProfileRoute
+  '/api/public/license': typeof ApiPublicLicenseRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/error-fix': typeof ErrorFixRoute
   '/extension': typeof ExtensionRoute
   '/plan': typeof PlanRoute
   '/profile': typeof ProfileRoute
+  '/api/public/license': typeof ApiPublicLicenseRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/error-fix' | '/extension' | '/plan' | '/profile'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/error-fix'
+    | '/extension'
+    | '/plan'
+    | '/profile'
+    | '/api/public/license'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/error-fix' | '/extension' | '/plan' | '/profile'
-  id: '__root__' | '/' | '/error-fix' | '/extension' | '/plan' | '/profile'
+  to:
+    | '/'
+    | '/admin'
+    | '/error-fix'
+    | '/extension'
+    | '/plan'
+    | '/profile'
+    | '/api/public/license'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/error-fix'
+    | '/extension'
+    | '/plan'
+    | '/profile'
+    | '/api/public/license'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   ErrorFixRoute: typeof ErrorFixRoute
   ExtensionRoute: typeof ExtensionRoute
   PlanRoute: typeof PlanRoute
   ProfileRoute: typeof ProfileRoute
+  ApiPublicLicenseRoute: typeof ApiPublicLicenseRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -86,6 +128,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/error-fix': {
@@ -116,15 +165,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/license': {
+      id: '/api/public/license'
+      path: '/api/public/license'
+      fullPath: '/api/public/license'
+      preLoaderRoute: typeof ApiPublicLicenseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   ErrorFixRoute: ErrorFixRoute,
   ExtensionRoute: ExtensionRoute,
   PlanRoute: PlanRoute,
   ProfileRoute: ProfileRoute,
+  ApiPublicLicenseRoute: ApiPublicLicenseRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
