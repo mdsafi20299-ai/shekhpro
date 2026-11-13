@@ -23,7 +23,7 @@ export async function handleLicense(body: unknown) {
   }
   const result = input.action === "activate"
     ? await supabaseAdmin.rpc("shekh_activate", { p_code_hash: await hashSecret(input.code), p_device_hash: deviceHash })
-    : await supabaseAdmin.rpc("shekh_prepare", { p_device_hash: deviceHash, p_request_id: input.requestId });
+    : await supabaseAdmin.rpc("shekh_prepare", { p_device_hash: deviceHash, p_request_id: input.requestId, p_text: input.text });
   if (result.error) throw new Error(result.error.message);
   return { active: true, ...(result.data as Record<string, unknown>) };
 }

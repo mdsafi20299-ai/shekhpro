@@ -17,8 +17,9 @@ export const getAccount = createServerFn({ method: "GET" }).middleware([requireS
     sb.from("licenses").select("id,code_label,credits,initial_credits,status,activated_at,claimed_at").eq("owner_user_id", context.userId).order("claimed_at", { ascending: false }),
     sb.from("extension_versions").select("version,created_at").eq("published", true).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     sb.from("payment_requests").select("id,pack_label,amount_bdt,credits,method,sender_number,trx_id,status,admin_note,created_at").eq("user_id", context.userId).order("created_at", { ascending: false }).limit(20),
+    sb.from("prompt_history").select("id,text,source,created_at").eq("user_id", context.userId).order("created_at", { ascending: false }).limit(30),
   ]);
-  for (const r of [profile, trial, wallet, tx, licenses, version, payments]) if (r.error) throw new Error("Could not load your account.");
+  for (const r of [profile, trial, wallet, tx, licenses, version, payments, prompts]) if (r.error) throw new Error("Could not load your account.");
   return {
     userId: context.userId,
     account: sync.data as unknown as Sync,
