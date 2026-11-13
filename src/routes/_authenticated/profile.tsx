@@ -112,6 +112,8 @@ function ProfilePage() {
 
       <TrialCard trial={trial} />
 
+      <RechargeCard payments={a.payments} />
+
       <LicenseCard licenses={a.licenses} />
 
       <Card icon={History} title="Credit History">
