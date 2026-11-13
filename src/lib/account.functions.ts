@@ -28,8 +28,35 @@ export const getAccount = createServerFn({ method: "GET" }).middleware([requireS
     transactions: tx.data ?? [],
     licenses: licenses.data ?? [],
     latestVersion: version.data,
+    payments: payments.data ?? [],
   };
 });
+
+const rechargeInput = z.object({
+  packId: z.string().trim().min(1).max(40),
+  packLabel: z.string().trim().min(1).max(80),
+  amountBdt: z.number().int().positive().max(1000000),
+  credits: z.number().int().positive().max(1000000),
+  method: z.enum(["bkash", "nagad"]),
+  senderNumber: z.string().trim().regex(/^01\d{9}$/, "Enter a valid 11-digit mobile number."),
+  trxId: z.string().trim().min(4).max(40),
+});
+
+export const submitRecharge = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((v: unknown) => rechargeInput.parse(v))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("payment_requests").insert({
+      user_id: context.userId,
+      pack_label: data.packLabel,
+      amount_bdt: data.amountBdt,
+      credits: data.credits,
+      method: data.method,
+      sender_number: data.senderNumber,
+      trx_id: data.trxId,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
 
 export const startTrial = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { data, error } = await context.supabase.rpc("shekh_start_trial");
