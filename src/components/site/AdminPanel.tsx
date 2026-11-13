@@ -1,16 +1,23 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminOverview, manageLicense } from "@/lib/licenses.functions";
+import { adminOverview, manageLicense, grantUserCredits, reviewPayment } from "@/lib/licenses.functions";
+import { formatBdt } from "@/lib/plans";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+
+type AdminUser = { user_id: string; email: string; full_name: string | null; balance: number; created_at: string };
+type Payment = {
+  id: string; user_id: string; pack_label: string; amount_bdt: number; credits: number;
+  method: string; sender_number: string; trx_id: string; status: string; admin_note: string | null; created_at: string;
+};
 
 export function AdminPanel() {
   const overview = useServerFn(adminOverview);
   const manage = useServerFn(manageLicense);
   const query = useQuery({ queryKey: ["shekh-admin"], queryFn: () => overview(), retry: false });
-  const [tab, setTab] = useState("licenses");
+  const [tab, setTab] = useState("users");
   const [code, setCode] = useState("");
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
@@ -26,21 +33,113 @@ export function AdminPanel() {
   const data = query.data;
   if (!data) return null;
   const licenses = data.licenses.filter(l => l.code_label.toLowerCase().includes(search.toLowerCase()));
+  const pendingPayments = data.payments.filter(p => p.status === "pending");
   return <section className="space-y-5">
     <h1 className="font-display text-3xl font-bold text-navy">Administration</h1>
-    <div className="grid grid-cols-3 gap-3 border-y border-border py-4 text-center">
+    <div className="grid grid-cols-2 gap-3 border-y border-border py-4 text-center sm:grid-cols-4">
+      <div><strong className="block text-xl">{data.users.length}</strong>Accounts</div>
       <div><strong className="block text-xl">{data.licenses.length}</strong>Licenses</div>
-      <div><strong className="block text-xl">{data.licenses.filter(l => l.activated_at).length}</strong>Activations</div>
+      <div><strong className="block text-xl">{pendingPayments.length}</strong>Pending payments</div>
       <div><strong className="block text-xl">{data.licenses.reduce((n,l) => n+l.initial_credits-l.credits,0)}</strong>Credits used</div>
     </div>
-    <div className="flex flex-wrap gap-2">{["licenses","users","transactions","versions"].map(t => <Button key={t} variant={tab===t ? "default" : "outline"} onClick={() => setTab(t)} className="capitalize">{t}</Button>)}</div>
+    <div className="flex flex-wrap gap-2">{["users","payments","licenses","transactions","versions"].map(t => <Button key={t} variant={tab===t ? "default" : "outline"} onClick={() => setTab(t)} className="capitalize">{t}{t==="payments" && pendingPayments.length>0 ? ` (${pendingPayments.length})` : ""}</Button>)}</div>
+    {tab==="users" && <UsersTab users={data.users} refetch={query.refetch} />}
+    {tab==="payments" && <PaymentsTab payments={data.payments} refetch={query.refetch} />}
     {tab==="licenses" && <>
       <div className="flex gap-2"><Input aria-label="New license code" value={code} onChange={e => setCode(e.target.value)} placeholder="New license code"/><Button disabled={busy || code.trim().length<6} onClick={create}>Create</Button></div>
       <Input aria-label="Search licenses" placeholder="Search licenses" value={search} onChange={e=>setSearch(e.target.value)}/>
       <div className="divide-y divide-border">{licenses.map(l=><div key={l.id} className="flex flex-wrap items-center gap-2 py-3"><span className="min-w-0 flex-1 break-all font-semibold">{l.code_label}<small className="block font-normal text-muted-foreground">{l.status} · {l.credits}/{l.initial_credits} credits</small></span><Button variant="outline" size="sm" onClick={async()=>{try{await manage({data:{action:"status",id:l.id,status:["active","unused"].includes(l.status)?"disabled":"active"}}); await query.refetch();}catch(e){toast.error(e instanceof Error?e.message:"Update failed");}}}>{["active","unused"].includes(l.status)?"Disable":"Enable"}</Button></div>)}</div>
     </>}
-    {tab==="users" && <div className="divide-y divide-border">{data.licenses.filter(l=>l.activated_at).map(l=><div className="py-3" key={l.id}><strong>{l.code_label}</strong><p>{l.credits} remaining · {(l.initial_credits-l.credits)/2} prompts prepared</p><small className="text-muted-foreground">Activated {new Date(l.activated_at ?? "").toLocaleString()}</small></div>)}<p className="text-sm text-muted-foreground">Extension activations are bound to a browser installation, not Lovable accounts.</p></div>}
     {tab==="transactions" && <div className="divide-y divide-border">{data.transactions.length===0 && <p>No transactions yet.</p>}{data.transactions.map(t=><div className="py-3" key={t.id}><strong>{t.amount} credits · Balance {t.balance}</strong><p className="text-sm">Manual prompt prepared · {new Date(t.created_at).toLocaleString()}</p></div>)}</div>}
     {tab==="versions" && data.versions.map(v=><div key={v.id} className="border-y border-border py-4"><strong>Version {v.version}</strong><p>{v.published?"Published package":"Draft"}</p><p className="break-all text-sm text-muted-foreground">{v.download_path}</p></div>)}
   </section>;
+}
+
+function UsersTab({ users, refetch }: { users: AdminUser[]; refetch: () => Promise<unknown> }) {
+  const grant = useServerFn(grantUserCredits);
+  const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState<AdminUser | null>(null);
+  const [amount, setAmount] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const filtered = users.filter(u =>
+    u.email.toLowerCase().includes(search.toLowerCase()) ||
+    (u.full_name ?? "").toLowerCase().includes(search.toLowerCase()) ||
+    u.user_id.startsWith(search)
+  );
+  async function submit(sign: 1 | -1) {
+    if (!selected) return;
+    const n = Math.abs(parseInt(amount, 10));
+    if (!n) { toast.error("Enter a credit amount."); return; }
+    setBusy(true);
+    try {
+      const r = await grant({ data: { userId: selected.user_id, amount: sign * n, note: note.trim() || undefined } });
+      toast.success(`${selected.email} now has ${r.balance} credits`);
+      setAmount(""); setNote("");
+      await refetch();
+      setSelected((s) => (s ? { ...s, balance: r.balance } : s));
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Could not update credits"); }
+    finally { setBusy(false); }
+  }
+  return <div className="space-y-4">
+    <Input aria-label="Search users" placeholder="Search by email, name or ID" value={search} onChange={e => setSearch(e.target.value)} />
+    {filtered.length === 0 && <p className="text-sm text-muted-foreground">No registered accounts yet.</p>}
+    <div className="divide-y divide-border">
+      {filtered.map(u => <div key={u.user_id} className="flex flex-wrap items-center gap-2 py-3">
+        <span className="min-w-0 flex-1">
+          <strong className="block truncate">{u.full_name || u.email}</strong>
+          <small className="block truncate text-muted-foreground">{u.email} · {u.balance} credits · joined {new Date(u.created_at).toLocaleDateString()}</small>
+        </span>
+        <Button variant="outline" size="sm" onClick={() => setSelected(u)}>Give credits</Button>
+      </div>)}
+    </div>
+    {selected && <div className="glass space-y-3 rounded-2xl p-4">
+      <p className="font-semibold text-navy">{selected.email} <span className="font-normal text-muted-foreground">· balance {selected.balance}</span></p>
+      <div className="flex flex-wrap gap-2">
+        {[50, 100, 500, 1000].map(n => <Button key={n} variant="outline" size="sm" onClick={() => setAmount(String(n))}>+{n}</Button>)}
+        <Input aria-label="Credit amount" className="w-28" inputMode="numeric" placeholder="Amount" value={amount} onChange={e => setAmount(e.target.value.replace(/[^0-9]/g, ""))} />
+      </div>
+      <Input aria-label="Note" placeholder="Note (e.g. bKash TrxID, bonus reason)" value={note} onChange={e => setNote(e.target.value)} />
+      <div className="flex gap-2">
+        <Button disabled={busy} onClick={() => submit(1)}>Add credits</Button>
+        <Button disabled={busy} variant="destructive" onClick={() => submit(-1)}>Deduct</Button>
+        <Button variant="ghost" onClick={() => setSelected(null)}>Close</Button>
+      </div>
+    </div>}
+  </div>;
+}
+
+function PaymentsTab({ payments, refetch }: { payments: Payment[]; refetch: () => Promise<unknown> }) {
+  const review = useServerFn(reviewPayment);
+  const [note, setNote] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState("");
+  async function act(p: Payment, approve: boolean) {
+    setBusy(p.id);
+    try {
+      await review({ data: { requestId: p.id, approve, note: (note[p.id] ?? "").trim() || undefined } });
+      toast.success(approve ? `Approved — ${p.credits} credits added` : "Request rejected");
+      await refetch();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Could not review payment"); }
+    finally { setBusy(""); }
+  }
+  if (payments.length === 0) return <p className="text-sm text-muted-foreground">No payment requests yet.</p>;
+  return <div className="divide-y divide-border">
+    {payments.map(p => <div key={p.id} className="space-y-2 py-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="min-w-0 flex-1">
+          <strong>{p.pack_label} · {p.credits} credits · {formatBdt(p.amount_bdt)}</strong>
+          <small className="block text-muted-foreground">
+            {p.method === "bkash" ? "bKash" : "Nagad"} · from {p.sender_number} · TrxID {p.trx_id} · {new Date(p.created_at).toLocaleString()}
+          </small>
+          {p.admin_note && <small className="block text-muted-foreground">Note: {p.admin_note}</small>}
+        </span>
+        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${p.status === "pending" ? "bg-primary/10 text-primary" : p.status === "approved" ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>{p.status}</span>
+      </div>
+      {p.status === "pending" && <div className="flex flex-wrap gap-2">
+        <Input aria-label="Review note" className="min-w-40 flex-1" placeholder="Note (optional)" value={note[p.id] ?? ""} onChange={e => setNote(s => ({ ...s, [p.id]: e.target.value }))} />
+        <Button size="sm" disabled={busy === p.id} onClick={() => act(p, true)}>Approve</Button>
+        <Button size="sm" variant="destructive" disabled={busy === p.id} onClick={() => act(p, false)}>Reject</Button>
+      </div>}
+    </div>)}
+  </div>;
 }

@@ -9,15 +9,16 @@ export const getAccount = createServerFn({ method: "GET" }).middleware([requireS
   const sb = context.supabase;
   const sync = await sb.rpc("shekh_account_sync");
   if (sync.error) throw new Error(sync.error.message);
-  const [profile, trial, wallet, tx, licenses, version] = await Promise.all([
+  const [profile, trial, wallet, tx, licenses, version, payments] = await Promise.all([
     sb.from("profiles").select("full_name,avatar_url,created_at").eq("id", context.userId).maybeSingle(),
     sb.from("account_trials").select("kind,started_at,expires_at").eq("user_id", context.userId).maybeSingle(),
     sb.from("account_wallets").select("balance,total_received,total_used").eq("user_id", context.userId).maybeSingle(),
-    sb.from("account_transactions").select("id,amount,balance,kind,created_at").eq("user_id", context.userId).order("created_at", { ascending: false }).limit(30),
+    sb.from("account_transactions").select("id,amount,balance,kind,note,created_at").eq("user_id", context.userId).order("created_at", { ascending: false }).limit(30),
     sb.from("licenses").select("id,code_label,credits,initial_credits,status,activated_at,claimed_at").eq("owner_user_id", context.userId).order("claimed_at", { ascending: false }),
     sb.from("extension_versions").select("version,created_at").eq("published", true).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    sb.from("payment_requests").select("id,pack_label,amount_bdt,credits,method,sender_number,trx_id,status,admin_note,created_at").eq("user_id", context.userId).order("created_at", { ascending: false }).limit(20),
   ]);
-  for (const r of [profile, trial, wallet, tx, licenses, version]) if (r.error) throw new Error("Could not load your account.");
+  for (const r of [profile, trial, wallet, tx, licenses, version, payments]) if (r.error) throw new Error("Could not load your account.");
   return {
     userId: context.userId,
     account: sync.data as unknown as Sync,
@@ -27,8 +28,35 @@ export const getAccount = createServerFn({ method: "GET" }).middleware([requireS
     transactions: tx.data ?? [],
     licenses: licenses.data ?? [],
     latestVersion: version.data,
+    payments: payments.data ?? [],
   };
 });
+
+const rechargeInput = z.object({
+  packId: z.string().trim().min(1).max(40),
+  packLabel: z.string().trim().min(1).max(80),
+  amountBdt: z.number().int().positive().max(1000000),
+  credits: z.number().int().positive().max(1000000),
+  method: z.enum(["bkash", "nagad"]),
+  senderNumber: z.string().trim().regex(/^01\d{9}$/, "Enter a valid 11-digit mobile number."),
+  trxId: z.string().trim().min(4).max(40),
+});
+
+export const submitRecharge = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((v: unknown) => rechargeInput.parse(v))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("payment_requests").insert({
+      user_id: context.userId,
+      pack_label: data.packLabel,
+      amount_bdt: data.amountBdt,
+      credits: data.credits,
+      method: data.method,
+      sender_number: data.senderNumber,
+      trx_id: data.trxId,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
 
 export const startTrial = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { data, error } = await context.supabase.rpc("shekh_start_trial");

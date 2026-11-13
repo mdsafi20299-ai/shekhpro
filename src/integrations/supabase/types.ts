@@ -21,6 +21,7 @@ export type Database = {
           created_at: string
           id: string
           kind: string
+          note: string | null
           reward_day: string | null
           user_id: string
         }
@@ -30,6 +31,7 @@ export type Database = {
           created_at?: string
           id?: string
           kind: string
+          note?: string | null
           reward_day?: string | null
           user_id: string
         }
@@ -39,6 +41,7 @@ export type Database = {
           created_at?: string
           id?: string
           kind?: string
+          note?: string | null
           reward_day?: string | null
           user_id?: string
         }
@@ -196,6 +199,54 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_requests: {
+        Row: {
+          admin_note: string | null
+          amount_bdt: number
+          created_at: string
+          credits: number
+          id: string
+          method: string
+          pack_label: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          sender_number: string
+          status: string
+          trx_id: string
+          user_id: string
+        }
+        Insert: {
+          admin_note?: string | null
+          amount_bdt: number
+          created_at?: string
+          credits: number
+          id?: string
+          method: string
+          pack_label: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sender_number: string
+          status?: string
+          trx_id: string
+          user_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          amount_bdt?: number
+          created_at?: string
+          credits?: number
+          id?: string
+          method?: string
+          pack_label?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sender_number?: string
+          status?: string
+          trx_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -248,10 +299,28 @@ export type Database = {
         Args: { p_code_hash: string; p_device_hash: string }
         Returns: Json
       }
+      shekh_admin_grant_credit: {
+        Args: { p_amount: number; p_note?: string; p_target: string }
+        Returns: Json
+      }
+      shekh_admin_users: {
+        Args: never
+        Returns: {
+          balance: number
+          created_at: string
+          email: string
+          full_name: string
+          user_id: string
+        }[]
+      }
       shekh_claim_license: { Args: { p_code_hash: string }; Returns: Json }
       shekh_is_admin: { Args: never; Returns: boolean }
       shekh_prepare: {
         Args: { p_device_hash: string; p_request_id: string }
+        Returns: Json
+      }
+      shekh_review_payment: {
+        Args: { p_approve: boolean; p_note?: string; p_request_id: string }
         Returns: Json
       }
       shekh_start_trial: { Args: never; Returns: Json }

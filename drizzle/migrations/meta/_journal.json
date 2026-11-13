@@ -15,6 +15,13 @@
       "when": 1794561454512,
       "tag": "0001_accounts_trials_wallets",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794566929953,
+      "tag": "0002_admin_credits_payments_sync",
+      "breakpoints": true
     }
   ]
 }
