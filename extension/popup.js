@@ -1,4 +1,4 @@
-const DEFAULTS = { bubbleEnabled: true, bubblePosition: "bottom-right", theme: "light", sound: true, autoOpen: false };
+const DEFAULTS = { bubbleEnabled: true, bubblePosition: "bottom-right", theme: "dark", sound: true, autoOpen: false };
 const $ = (id) => document.getElementById(id);
 let activeTab = null;
 
@@ -27,7 +27,10 @@ async function refreshStatus() {
     return;
   }
   $("open-assistant").disabled = false;
-  if (s.chatInputFound) {
+  if (s.manualOnly) {
+    setPill(pill, "Manual send ready", "ok");
+    detail.textContent = "Open the assistant, activate a license, then prepare and copy your prompt.";
+  } else if (s.chatInputFound) {
     setPill(pill, "Connected to Lovable", "ok");
     detail.textContent = s.projectId ? "Project " + s.projectId : "Lovable home – messages start a new project.";
   } else if (s.loggedOut) {

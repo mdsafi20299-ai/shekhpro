@@ -2,11 +2,28 @@
 const DEFAULT_SETTINGS = {
   bubbleEnabled: true,
   bubblePosition: "bottom-right",
-  theme: "light",
+  theme: "dark",
   sound: true,
   autoOpen: false,
 };
 const LOVABLE_RE = /^https:\/\/lovable\.dev\//;
+const LICENSE_URL = "https://id-preview--b3f0420e-5246-48a7-b17d-99da206e483d.lovable.app/api/public/license";
+
+async function licenseRequest(msg) {
+  let { deviceToken } = await chrome.storage.local.get("deviceToken");
+  if (!deviceToken) {
+    deviceToken = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, "0")).join("");
+    await chrome.storage.local.set({ deviceToken });
+  }
+  const payload = { action: msg.action, deviceToken };
+  if (msg.action === "activate") payload.code = msg.code;
+  if (msg.action === "prepare") { payload.requestId = msg.requestId; payload.text = msg.text; }
+  const response = await fetch(LICENSE_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  if (!response.headers.get("content-type")?.includes("application/json")) throw new Error("License service is not publicly available yet. The owner needs to publish Shekh Pro.");
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error || "License request failed.");
+  return body;
+}
 
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   const { settings } = await chrome.storage.local.get("settings");
@@ -34,6 +51,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id) return false;
   (async () => {
     switch (msg && msg.type) {
+      case "license": {
+        try { sendResponse(await licenseRequest(msg)); }
+        catch (e) { sendResponse({ error: e.message || "License service unavailable." }); }
+        break;
+      }
       case "getSettings": {
         const { settings } = await chrome.storage.local.get("settings");
         sendResponse({ ok: true, settings: { ...DEFAULT_SETTINGS, ...(settings || {}) } });

@@ -9,7 +9,7 @@
 
   // ---------------------------------------------------------------- constants
   const VERSION = chrome.runtime.getManifest().version;
-  const DEFAULTS = { bubbleEnabled: true, bubblePosition: "bottom-right", theme: "light", sound: true, autoOpen: false };
+  const DEFAULTS = { bubbleEnabled: true, bubblePosition: "bottom-right", theme: "dark", sound: true, autoOpen: false };
   const TEXT_EXT = ["txt", "md", "json", "css", "scss", "js", "jsx", "ts", "tsx", "html", "htm", "xml", "csv", "yml", "yaml", "svg", "sql", "py", "env.example"];
   const BINARY_EXT = ["png", "jpg", "jpeg", "webp", "gif", "pdf"];
   const MAX_TEXT_BYTES = 512 * 1024; // 512 KB per text file
@@ -94,247 +94,22 @@
     });
   }
 
-  // ---------------------------------------------------------------- Lovable detection
-  const NEGATIVE_INPUT = /search|filter|find|rename|email|password|url|domain|title|name of/;
-  const POSITIVE_INPUT = /ask|lovable|message|chat|prompt|build|idea|describe|create|want|change|edit|instruction/;
-
-  function findChatInput() {
-    const nodes = document.querySelectorAll('textarea, [contenteditable="true"], [contenteditable=""], [role="textbox"]');
-    let best = null;
-    let bestScore = -Infinity;
-    for (const el of nodes) {
-      if (isOurs(el) || !isVisible(el)) continue;
-      if (el.disabled || el.readOnly || el.getAttribute("aria-disabled") === "true") continue;
-      // Skip nested editables inside another editable we will already consider.
-      if (el.parentElement && el.parentElement.closest('[contenteditable="true"]')) continue;
-      const label = labelOf(el);
-      let score = 0;
-      if (NEGATIVE_INPUT.test(label)) score -= 12;
-      if (POSITIVE_INPUT.test(label)) score += 5;
-      if (el.closest("form")) score += 4;
-      if (findSendButton(el)) score += 4;
-      const r = el.getBoundingClientRect();
-      if (r.width > 240) score += 2;
-      if (projectId() && r.top > window.innerHeight * 0.45) score += 1; // editor chat sits low in the left column
-      if (el.tagName === "TEXTAREA" || el.isContentEditable) score += 1;
-      if (score > bestScore) {
-        bestScore = score;
-        best = el;
-      }
-    }
-    return bestScore >= 5 ? best : null;
+  // Manual-first: never type, attach or click inside Lovable's editor.
+  let license = { active: false };
+  let mode = "build";
+  let pendingRequest = null;
+  async function licenseCall(action, extra = {}) {
+    const result = await chrome.runtime.sendMessage({ type: "license", action, ...extra });
+    if (!result || result.error) throw new Error(result?.error || "License service unavailable.");
+    license = result;
+    updateLicense();
+    return result;
   }
-
-  const NEGATIVE_BTN = /attach|upload|file|image|photo|voice|mic|record|stop|cancel|plan|mode|select|menu|more|settings|close|visual|edit|history|share|publish/;
-  const POSITIVE_BTN = /send|submit|go|ask|build|start/;
-
-  function findSendButton(input) {
-    let scope = input;
-    let best = null;
-    let bestScore = -Infinity;
-    for (let depth = 0; depth < 7 && scope && scope !== document.body; depth++) {
-      scope = scope.parentElement;
-      if (!scope) break;
-      const buttons = scope.querySelectorAll('button, [role="button"]');
-      for (const b of buttons) {
-        if (isOurs(b)) continue;
-        const r = b.getBoundingClientRect();
-        if (r.width < 12 || r.height < 12) continue;
-        const label = [b.getAttribute("aria-label"), b.getAttribute("title"), b.getAttribute("data-testid"), b.id, norm(b.textContent)]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-        let score = 0;
-        if (b.getAttribute("type") === "submit") score += 5;
-        if (POSITIVE_BTN.test(label)) score += 5;
-        if (NEGATIVE_BTN.test(label)) score -= 10;
-        if (b.querySelector("svg") && norm(b.textContent).length === 0) score += 1;
-        // The send button is usually the right-most button in the composer.
-        const ir = input.getBoundingClientRect();
-        if (r.left > ir.left + ir.width * 0.5) score += 1;
-        score -= depth * 0.3;
-        if (score > bestScore) {
-          bestScore = score;
-          best = b;
-        }
-      }
-      if (bestScore >= 5) break;
-    }
-    return bestScore >= 4 ? best : null;
+  function updateLicense() {
+    $(".sp-activation").hidden = !!license.active;
+    $(".sp-workspace").hidden = !license.active;
+    $(".sp-credit").textContent = license.active ? `Credits: ${license.credits} / ${license.initialCredits}` : "License activation";
   }
-
-  function looksLoggedOut() {
-    const els = document.querySelectorAll("a, button");
-    for (const el of els) {
-      if (isOurs(el)) continue;
-      const t = norm(el.textContent).toLowerCase();
-      if ((t === "log in" || t === "sign in" || t === "login") && isVisible(el)) return true;
-    }
-    return false;
-  }
-
-  function composerRoot(input) {
-    return input.closest("form") || input.parentElement?.parentElement?.parentElement || input.parentElement || document.body;
-  }
-
-  // ---------------------------------------------------------------- writing into Lovable's box
-  function setNativeValue(el, value) {
-    const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-    const setter = Object.getOwnPropertyDescriptor(proto, "value").set;
-    setter.call(el, value); // bypass React's value tracker so onChange fires
-    el.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: value }));
-    el.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-
-  async function writeIntoInput(el, text) {
-    el.focus();
-    if (el.tagName === "TEXTAREA" || el.tagName === "INPUT") {
-      setNativeValue(el, text);
-    } else {
-      // Rich editors (ProseMirror / Lexical / Slate) listen for real editing commands.
-      const sel = window.getSelection();
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      sel.removeAllRanges();
-      sel.addRange(range);
-      let ok = false;
-      try {
-        ok = document.execCommand("insertText", false, text);
-      } catch (_) {}
-      if (!ok || norm(readValue(el)) !== norm(text)) {
-        const dt = new DataTransfer();
-        dt.setData("text/plain", text);
-        el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
-      }
-    }
-    await sleep(120);
-    return norm(readValue(el)) === norm(text);
-  }
-
-  function countAttachmentMarkers(root) {
-    // Images/thumbnails or chips with file names that appear in the composer after attaching.
-    let n = root.querySelectorAll("img, [data-attachment], [class*='attachment'], [class*='Attachment'], [class*='thumbnail']").length;
-    return n;
-  }
-
-  async function attachBinaryFiles(input, files) {
-    if (!files.length) return { ok: true, method: "none" };
-    const root = composerRoot(input);
-    const before = countAttachmentMarkers(root);
-    const textBefore = norm(root.innerText);
-    const dt = new DataTransfer();
-    files.forEach((f) => dt.items.add(f));
-
-    const verify = async () => {
-      const ok = await waitFor(() => {
-        if (!root.isConnected) return false;
-        if (countAttachmentMarkers(root) > before) return true;
-        const t = norm(root.innerText);
-        return t !== textBefore && files.some((f) => t.includes(f.name));
-      }, 4000);
-      return !!ok;
-    };
-
-    // 1) Lovable's own hidden file input in the composer (its normal attach workflow).
-    let fileInput = root.querySelector('input[type="file"]');
-    if (!fileInput) {
-      let s = input;
-      for (let i = 0; i < 7 && s && !fileInput; i++) {
-        s = s.parentElement;
-        fileInput = s && s.querySelector('input[type="file"]');
-      }
-    }
-    if (fileInput) {
-      try {
-        fileInput.files = dt.files;
-        fileInput.dispatchEvent(new Event("input", { bubbles: true }));
-        fileInput.dispatchEvent(new Event("change", { bubbles: true }));
-        if (await verify()) return { ok: true, method: "file-input" };
-      } catch (_) {}
-    }
-    // 2) Paste the files into the chat box (Lovable accepts pasted images).
-    try {
-      input.focus();
-      const pdt = new DataTransfer();
-      files.forEach((f) => pdt.items.add(f));
-      input.dispatchEvent(new ClipboardEvent("paste", { clipboardData: pdt, bubbles: true, cancelable: true }));
-      if (await verify()) return { ok: true, method: "paste" };
-    } catch (_) {}
-    // 3) Drag-and-drop onto the composer.
-    try {
-      const ddt = new DataTransfer();
-      files.forEach((f) => ddt.items.add(f));
-      for (const type of ["dragenter", "dragover", "drop"]) {
-        root.dispatchEvent(new DragEvent(type, { dataTransfer: ddt, bubbles: true, cancelable: true }));
-      }
-      if (await verify()) return { ok: true, method: "drop" };
-    } catch (_) {}
-    return { ok: false };
-  }
-
-  async function pressSend(input) {
-    const btn = await waitFor(() => {
-      const b = findSendButton(input);
-      return b && !b.disabled && b.getAttribute("aria-disabled") !== "true" ? b : null;
-    }, 4000);
-    if (btn) {
-      btn.click();
-      return "button";
-    }
-    const form = input.closest("form");
-    if (form && typeof form.requestSubmit === "function") {
-      form.requestSubmit();
-      return "form";
-    }
-    const opts = { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true };
-    input.dispatchEvent(new KeyboardEvent("keydown", opts));
-    input.dispatchEvent(new KeyboardEvent("keypress", opts));
-    input.dispatchEvent(new KeyboardEvent("keyup", opts));
-    return "enter";
-  }
-
-  // Confirm Lovable actually took the message: its box clears (or is re-rendered empty).
-  async function confirmAccepted(input, text) {
-    const target = norm(text).slice(0, 80);
-    const ok = await waitFor(() => {
-      const el = input.isConnected ? input : findChatInput();
-      const v = norm(readValue(el));
-      return !v.includes(target) ? true : null;
-    }, 7000);
-    return !!ok;
-  }
-
-  async function deliver(text, files) {
-    const startKey = pageKey();
-    const input = await waitFor(findChatInput, 9000);
-    if (!input) {
-      if (looksLoggedOut()) throw err("not-logged-in", "You're not signed in to Lovable. Sign in, open a project, then try again.");
-      if (!projectId()) throw err("no-editor", "No Lovable chat box found on this page. Open a project (or the Lovable home page prompt) and try again.");
-      throw err("input-not-found", "Lovable's chat box wasn't found. The editor may still be loading, or Lovable changed its layout. Use “Copy & focus” to send it yourself.");
-    }
-    const existing = norm(readValue(input));
-    if (existing) throw err("draft-present", "Lovable's chat box already has text in it. Send or clear it there first, so nothing gets overwritten.");
-
-    const binary = await attachBinaryFiles(input, files);
-    if (!binary.ok) throw err("attach-failed", "Lovable didn't accept the attached file(s) automatically. Nothing was sent. Remove the files and send text only, or drag them into Lovable's chat yourself.");
-    if (pageKey() !== startKey) throw err("project-changed", "You switched projects while sending, so it was stopped.");
-
-    const written = await writeIntoInput(input, text);
-    if (!written) throw err("write-failed", "Couldn't type into Lovable's chat box. Lovable may have changed. Use “Copy & focus” to send it yourself.");
-    if (pageKey() !== startKey) throw err("project-changed", "You switched projects while sending, so it was stopped.");
-
-    await pressSend(input);
-    const accepted = await confirmAccepted(input, text);
-    if (!accepted) throw err("not-confirmed", "Lovable didn't confirm the message. It may still be in Lovable's chat box — check there before sending again.");
-    return { method: binary.method };
-  }
-
-  function err(code, message) {
-    const e = new Error(message);
-    e.code = code;
-    return e;
-  }
-
   // ---------------------------------------------------------------- UI
   const host = document.createElement("div");
   host.id = "shekh-pro-root";
@@ -344,7 +119,7 @@
 
   shadow.innerHTML = `
     <link rel="stylesheet" href="${chrome.runtime.getURL("styles.css")}">
-    <div class="sp" data-theme="light" data-pos="bottom-right">
+    <div class="sp" data-theme="dark" data-pos="bottom-right">
       <button class="sp-bubble" type="button" aria-label="Open Shekh Pro assistant" title="Shekh Pro">
         <span class="sp-ring"></span>
         <img alt="Shekh Pro" src="${logoUrl}">
@@ -354,8 +129,10 @@
           <img class="sp-head-logo" alt="" src="${logoUrl}">
           <div class="sp-head-text">
             <strong>Shekh Pro</strong>
-            <span class="sp-target"></span>
+            <span class="sp-credit">License activation</span><span class="sp-target"></span>
           </div>
+          <button class="sp-icon sp-light" type="button" aria-label="Light mode" title="Light mode">☀</button>
+          <button class="sp-icon sp-dark" type="button" aria-label="Dark mode" title="Dark mode">☾</button>
           <button class="sp-icon sp-min" type="button" aria-label="Minimize" title="Minimize">
             <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
           </button>
@@ -364,6 +141,8 @@
           </button>
         </header>
         <div class="sp-body">
+          <form class="sp-activation"><img src="${logoUrl}" alt="Shekh Pro"><h2>Activate Shekh Pro</h2><input class="sp-license-input" aria-label="License key" placeholder="Enter license key" required maxlength="100"><button class="sp-activate" type="submit">Activate</button><p>Free trial · 50 credits · 2 per prompt</p></form>
+          <div class="sp-workspace" hidden>
           <div class="sp-messages" aria-live="polite"></div>
           <div class="sp-toast" role="alert" hidden></div>
           <div class="sp-attachments"></div>
@@ -373,15 +152,17 @@
             </button>
             <input class="sp-file" type="file" multiple hidden
               accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.md,.json,.css,.scss,.js,.jsx,.ts,.tsx,.html,.htm,.xml,.csv,.yml,.yaml,.svg,.sql,.py">
-            <textarea class="sp-input" rows="1" placeholder="Ask Shekh Pro to build or edit your project..." aria-label="Message"></textarea>
-            <button class="sp-send" type="submit" aria-label="Send" title="Send (Enter)">
+            <textarea class="sp-input" rows="1" placeholder="Ask anything..." aria-label="Message"></textarea>
+            <button class="sp-send" type="submit" aria-label="Prepare prompt" title="Prepare prompt (2 credits)">
               <svg class="sp-send-icon" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
               <span class="sp-spinner" aria-hidden="true"></span>
             </button>
           </form>
+          <div class="sp-modes"><button type="button" data-mode="build" aria-pressed="true">◈ Build</button><button type="button" data-mode="chat" aria-pressed="false">♧ Chat</button><button type="button" data-mode="plan" aria-pressed="false">▦ Plan</button></div>
           <div class="sp-foot">
-            <span>Enter to send · Shift+Enter for new line</span>
-            <button type="button" class="sp-link sp-manual">Copy &amp; focus</button>
+            <span>Manual send · 2 credits per preparation</span>
+            <button type="button" class="sp-link sp-manual">Copy prompt</button>
+          </div>
           </div>
         </div>
       </section>
@@ -422,8 +203,9 @@
     panel.classList.remove("is-min");
     bubble.classList.add("is-hidden");
     updateTarget();
+    licenseCall("status").catch(e => showToast(e.message));
     renderHistory();
-    setTimeout(() => textarea.focus(), 50);
+    setTimeout(() => (license.active ? textarea : $(".sp-license-input")).focus(), 50);
   }
   function closePanel() {
     panel.hidden = true;
@@ -456,8 +238,8 @@
       img.alt = "";
       const p = document.createElement("p");
       p.textContent = projectId()
-        ? "Tell Shekh Pro what to change. Your message goes straight into this project's Lovable chat."
-        : "Describe a new app. Shekh Pro puts it into Lovable's home prompt to start a new project.";
+        ? "Build something great."
+        : "Your next idea starts here.";
       empty.append(img, p);
       messagesEl.append(empty);
       return;
@@ -478,7 +260,7 @@
       if (m.status) {
         const s = document.createElement("div");
         s.className = "sp-msg-status sp-" + m.status;
-        s.textContent = m.status === "sent" ? "✓ Delivered to Lovable" : m.status === "failed" ? "✕ " + (m.error || "Not sent") : "Sending…";
+        s.textContent = m.status === "prepared" ? "✓ Prepared — paste and send in Lovable" : m.status === "failed" ? "✕ " + (m.error || "Not sent") : "Sending…";
         row.append(s);
       }
       messagesEl.append(row);
@@ -521,7 +303,7 @@
       n.textContent = a.name;
       const meta = document.createElement("span");
       meta.className = "sp-chip-meta";
-      meta.textContent = formatSize(a.size) + (a.kind === "text" ? " · added as text" : " · uploaded to Lovable");
+      meta.textContent = formatSize(a.size) + (a.kind === "text" ? " · added as text" : " · attach manually in Lovable");
       info.append(n, meta);
       if (a.progress < 100) {
         const bar = document.createElement("span");
@@ -621,59 +403,35 @@
   }
 
   async function onSend() {
-    if (sending) return; // no duplicate submissions
+    if (sending) return;
     const text = textarea.value.trim();
-    if (!text) {
-      showToast("Type an instruction first.", "info");
-      return;
-    }
-    if (attachments.some((a) => a.progress < 100)) {
-      showToast("Wait for attachments to finish loading.", "info");
-      return;
-    }
+    if (!text) return showToast("Type a prompt first.", "info");
+    if (!license.active) return showToast("Activate a license first.");
+    if (attachments.some(a => a.progress < 100)) return showToast("Wait for files to load.");
     setSending(true);
-    const files = attachments.map((a) => a.name);
-    const msg = { id: uid(), role: "user", text, files, status: "sending", at: Date.now() };
-    addMessage(msg);
     try {
-      const fullText = buildMessage(text);
-      const binaries = attachments.filter((a) => a.kind === "binary").map((a) => a.file);
-      await deliver(fullText, binaries);
-      msg.status = "sent";
+      const fullText = buildMessage(mode === "plan" ? "Prepare a project plan for: " + text : text);
+      // Clipboard availability is checked before charging; a network retry keeps the same id.
+      await navigator.clipboard.writeText(fullText);
+      const fingerprint = mode + fullText;
+      if (!pendingRequest || pendingRequest.fingerprint !== fingerprint) pendingRequest = { fingerprint, id: crypto.randomUUID() };
+      await licenseCall("prepare", { requestId: pendingRequest.id, text: fullText });
+      addMessage({ id: pendingRequest.id, role: "user", text, files: attachments.map(a => a.name), status: "prepared", at: Date.now() });
+      pendingRequest = null;
       textarea.value = "";
       autoresize();
-      attachments.forEach((a) => a.preview && URL.revokeObjectURL(a.preview));
-      attachments = [];
-      renderAttachments();
-      showToast("Delivered to Lovable.", "success");
-      if (settings.sound) chime();
-    } catch (e) {
-      msg.status = "failed";
-      msg.error = e.message || "Message submission failed.";
-      showToast(msg.error, "error");
-    } finally {
-      saveHistory();
-      renderHistory();
-      setSending(false);
-      textarea.focus();
-    }
+      showToast(attachments.some(a => a.kind === "binary") ? "Prompt copied. Paste and send in Lovable; attach images or PDFs there manually." : "Prompt copied. Paste and send in Lovable. Delivery is not verified.", "info");
+      attachments.forEach(a => a.preview && URL.revokeObjectURL(a.preview));
+      attachments = []; renderAttachments();
+    } catch (e) { showToast(e.message || "Preparation failed. No delivery claimed."); }
+    finally { setSending(false); }
   }
-
   async function manualFallback() {
-    const text = buildMessage(textarea.value.trim());
-    if (!text.trim()) return showToast("Type an instruction first.", "info");
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch (_) {
-      return showToast("Couldn't copy to the clipboard. Select the text and copy it yourself.");
-    }
-    const input = findChatInput();
-    if (input) {
-      input.focus();
-      showToast("Copied. Lovable's chat box is focused — press Ctrl+V (⌘V) and send.", "info");
-    } else {
-      showToast("Copied. Open Lovable's chat box, paste it with Ctrl+V (⌘V) and send.", "info");
-    }
+    const last = history[history.length - 1];
+    if (textarea.value.trim()) return onSend();
+    if (!last) return showToast("Type a prompt first.", "info");
+    try { await navigator.clipboard.writeText(last.text); showToast("Copied again. Paste into Lovable yourself.", "info"); }
+    catch (_) { showToast("Clipboard unavailable. Select and copy your prompt."); }
   }
 
   function chime() {
@@ -700,6 +458,14 @@
   }
 
   // ---------------------------------------------------------------- events
+  $(".sp-activation").addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = $(".sp-activate"); if (btn.disabled) return; btn.disabled = true;
+    try { await licenseCall("activate", { code: $(".sp-license-input").value.trim() }); $(".sp-license-input").value = ""; textarea.focus(); }
+    catch(e) { showToast(e.message); } finally { btn.disabled = false; }
+  });
+  for (const theme of ["light", "dark"]) $(".sp-" + theme).addEventListener("click", () => chrome.storage.local.set({ settings: { ...settings, theme } }));
+  shadow.querySelectorAll("[data-mode]").forEach(btn => btn.addEventListener("click", () => { mode=btn.dataset.mode; shadow.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b===btn))); }));
   bubble.addEventListener("click", openPanel);
   $(".sp-close").addEventListener("click", closePanel);
   $(".sp-min").addEventListener("click", () => panel.classList.toggle("is-min"));
@@ -750,13 +516,14 @@
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id) return false;
     if (msg.type === "status") {
-      const input = findChatInput();
+      const input = null;
       sendResponse({
         ok: true,
         projectId: projectId(),
         page: projectId() ? "editor" : "home",
         chatInputFound: !!input,
-        loggedOut: !input && looksLoggedOut(),
+        loggedOut: false,
+        manualOnly: true,
         version: VERSION,
       });
     } else if (msg.type === "openPanel") {
