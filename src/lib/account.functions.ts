@@ -9,7 +9,7 @@ export const getAccount = createServerFn({ method: "GET" }).middleware([requireS
   const sb = context.supabase;
   const sync = await sb.rpc("shekh_account_sync");
   if (sync.error) throw new Error(sync.error.message);
-  const [profile, trial, wallet, tx, licenses, version, payments] = await Promise.all([
+  const [profile, trial, wallet, tx, licenses, version, payments, prompts] = await Promise.all([
     sb.from("profiles").select("full_name,avatar_url,created_at").eq("id", context.userId).maybeSingle(),
     sb.from("account_trials").select("kind,started_at,expires_at").eq("user_id", context.userId).maybeSingle(),
     sb.from("account_wallets").select("balance,total_received,total_used").eq("user_id", context.userId).maybeSingle(),
