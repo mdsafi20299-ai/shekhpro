@@ -39,7 +39,7 @@ export const startTrial = createServerFn({ method: "POST" }).middleware([require
 export const claimLicense = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator((v: unknown) => z.object({ code: z.string().trim().min(4).max(100) }).parse(v))
   .handler(async ({ data, context }) => {
-    const res = await context.supabase.rpc("shekh_claim_license", { p_code_hash: await hashSecret(data.code.trim().toUpperCase()) });
+    const res = await context.supabase.rpc("shekh_claim_license", { p_code_hash: await hashSecret(data.code.trim()) });
     if (res.error) throw new Error(res.error.message);
     return res.data as unknown as { label: string; already: boolean };
   });
