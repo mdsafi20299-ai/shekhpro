@@ -1,5 +1,5 @@
 /* Shekh Pro – content script for https://lovable.dev
- * Injects a floating assistant (inside a closed-off Shadow DOM so it never touches
+ * Injects a floating assistant (inside its own Shadow DOM so it never touches
  * Lovable's own styles) and delivers messages into Lovable's own chat box using
  * normal DOM interactions: typing into the box and pressing Lovable's send button.
  */
@@ -339,7 +339,7 @@
   const host = document.createElement("div");
   host.id = "shekh-pro-root";
   host.style.cssText = "all: initial; position: fixed; z-index: 2147483646; inset: auto;";
-  const shadow = host.attachShadow({ mode: "closed" });
+  const shadow = host.attachShadow({ mode: "open" });
   const logoUrl = chrome.runtime.getURL("assets/logo.png");
 
   shadow.innerHTML = `
