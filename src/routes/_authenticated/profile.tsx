@@ -8,8 +8,9 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { getAccount, startTrial, claimLicense, updateProfileName } from "@/lib/account.functions";
+import { getAccount, startTrial, claimLicense, updateProfileName, submitRecharge } from "@/lib/account.functions";
 import { trialStatus, maskKey, DAILY_REWARD } from "@/lib/account-rules";
+import { CREDIT_PACKS, SUPPORT_WHATSAPP, formatBdt } from "@/lib/plans";
 import { useAuth, displayName } from "@/lib/auth-context";
 import { UserAvatar } from "@/components/site/AppShell";
 import { DownloadButton } from "@/components/site/DownloadButton";
