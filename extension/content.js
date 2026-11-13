@@ -416,7 +416,7 @@
       const fingerprint = mode + fullText;
       if (!pendingRequest || pendingRequest.fingerprint !== fingerprint) pendingRequest = { fingerprint, id: crypto.randomUUID() };
       await licenseCall("prepare", { requestId: pendingRequest.id, text: fullText });
-      addMessage({ id: pendingRequest.id, role: "user", text, files: attachments.map(a => a.name), status: "prepared", at: Date.now() });
+      addMessage({ id: pendingRequest.id, role: "user", text, fullText, files: attachments.map(a => a.name), status: "prepared", at: Date.now() });
       pendingRequest = null;
       textarea.value = "";
       autoresize();
@@ -430,7 +430,7 @@
     const last = history[history.length - 1];
     if (textarea.value.trim()) return onSend();
     if (!last) return showToast("Type a prompt first.", "info");
-    try { await navigator.clipboard.writeText(last.text); showToast("Copied again. Paste into Lovable yourself.", "info"); }
+    try { await navigator.clipboard.writeText(last.fullText || last.text); showToast("Copied again. Paste into Lovable yourself.", "info"); }
     catch (_) { showToast("Clipboard unavailable. Select and copy your prompt."); }
   }
 

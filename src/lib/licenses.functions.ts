@@ -27,7 +27,10 @@ export const manageLicense = createServerFn({ method: "POST" }).middleware([requ
       const { error } = await supabaseAdmin.from("licenses").insert({ code_hash: await hashSecret(data.code), code_label: data.code });
       if (error) throw new Error(error.message);
     } else {
-      const { error } = await supabaseAdmin.from("licenses").update({ status: data.status }).eq("id", data.id);
+      const { data: license } = await supabaseAdmin.from("licenses").select("device_hash").eq("id", data.id).single();
+      if (!license) throw new Error("License not found.");
+      const status = data.status === "active" && !license.device_hash ? "unused" : data.status;
+      const { error } = await supabaseAdmin.from("licenses").update({ status }).eq("id", data.id);
       if (error) throw new Error(error.message);
     }
     return { ok: true };
