@@ -74,6 +74,8 @@ export type Database = {
       account_wallets: {
         Row: {
           balance: number
+          last_claim_day: string | null
+          streak: number
           total_received: number
           total_used: number
           updated_at: string
@@ -81,6 +83,8 @@ export type Database = {
         }
         Insert: {
           balance?: number
+          last_claim_day?: string | null
+          streak?: number
           total_received?: number
           total_used?: number
           updated_at?: string
@@ -88,6 +92,8 @@ export type Database = {
         }
         Update: {
           balance?: number
+          last_claim_day?: string | null
+          streak?: number
           total_received?: number
           total_used?: number
           updated_at?: string
@@ -253,6 +259,8 @@ export type Database = {
           created_at: string
           full_name: string | null
           id: string
+          referral_code: string | null
+          referred_by: string | null
           updated_at: string
         }
         Insert: {
@@ -260,6 +268,8 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id: string
+          referral_code?: string | null
+          referred_by?: string | null
           updated_at?: string
         }
         Update: {
@@ -267,7 +277,33 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id?: string
+          referral_code?: string | null
+          referred_by?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      prompt_history: {
+        Row: {
+          created_at: string
+          id: string
+          source: string
+          text: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          source?: string
+          text: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          source?: string
+          text?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -313,12 +349,23 @@ export type Database = {
           user_id: string
         }[]
       }
+      shekh_apply_referral: { Args: { p_code: string }; Returns: Json }
+      shekh_claim_daily: { Args: never; Returns: Json }
       shekh_claim_license: { Args: { p_code_hash: string }; Returns: Json }
       shekh_is_admin: { Args: never; Returns: boolean }
-      shekh_prepare: {
-        Args: { p_device_hash: string; p_request_id: string }
-        Returns: Json
-      }
+      shekh_prepare:
+        | {
+            Args: { p_device_hash: string; p_request_id: string }
+            Returns: Json
+          }
+        | {
+            Args: {
+              p_device_hash: string
+              p_request_id: string
+              p_text?: string
+            }
+            Returns: Json
+          }
       shekh_review_payment: {
         Args: { p_approve: boolean; p_note?: string; p_request_id: string }
         Returns: Json
