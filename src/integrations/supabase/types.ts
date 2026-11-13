@@ -14,13 +14,136 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      credit_transactions: {
+        Row: {
+          amount: number
+          balance: number
+          created_at: string
+          id: string
+          kind: string
+          license_id: string
+          request_id: string
+        }
+        Insert: {
+          amount: number
+          balance: number
+          created_at?: string
+          id?: string
+          kind: string
+          license_id: string
+          request_id: string
+        }
+        Update: {
+          amount?: number
+          balance?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          license_id?: string
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_transactions_license_id_fkey"
+            columns: ["license_id"]
+            isOneToOne: false
+            referencedRelation: "licenses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      extension_versions: {
+        Row: {
+          created_at: string
+          download_path: string
+          id: string
+          published: boolean
+          version: string
+        }
+        Insert: {
+          created_at?: string
+          download_path: string
+          id?: string
+          published?: boolean
+          version: string
+        }
+        Update: {
+          created_at?: string
+          download_path?: string
+          id?: string
+          published?: boolean
+          version?: string
+        }
+        Relationships: []
+      }
+      licenses: {
+        Row: {
+          activated_at: string | null
+          code_hash: string
+          code_label: string
+          created_at: string
+          credits: number
+          device_hash: string | null
+          id: string
+          initial_credits: number
+          status: string
+        }
+        Insert: {
+          activated_at?: string | null
+          code_hash: string
+          code_label: string
+          created_at?: string
+          credits?: number
+          device_hash?: string | null
+          id?: string
+          initial_credits?: number
+          status?: string
+        }
+        Update: {
+          activated_at?: string | null
+          code_hash?: string
+          code_label?: string
+          created_at?: string
+          credits?: number
+          device_hash?: string | null
+          id?: string
+          initial_credits?: number
+          status?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      shekh_activate: {
+        Args: { p_code_hash: string; p_device_hash: string }
+        Returns: Json
+      }
+      shekh_is_admin: { Args: never; Returns: boolean }
+      shekh_prepare: {
+        Args: { p_device_hash: string; p_request_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
