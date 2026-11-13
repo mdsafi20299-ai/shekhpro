@@ -14,6 +14,84 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_transactions: {
+        Row: {
+          amount: number
+          balance: number
+          created_at: string
+          id: string
+          kind: string
+          reward_day: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          balance: number
+          created_at?: string
+          id?: string
+          kind: string
+          reward_day?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          balance?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          reward_day?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      account_trials: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          kind: string
+          started_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          kind: string
+          started_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          kind?: string
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      account_wallets: {
+        Row: {
+          balance: number
+          total_received: number
+          total_used: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          total_received?: number
+          total_used?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          total_received?: number
+          total_used?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       credit_transactions: {
         Row: {
           amount: number
@@ -79,6 +157,7 @@ export type Database = {
       licenses: {
         Row: {
           activated_at: string | null
+          claimed_at: string | null
           code_hash: string
           code_label: string
           created_at: string
@@ -86,10 +165,12 @@ export type Database = {
           device_hash: string | null
           id: string
           initial_credits: number
+          owner_user_id: string | null
           status: string
         }
         Insert: {
           activated_at?: string | null
+          claimed_at?: string | null
           code_hash: string
           code_label: string
           created_at?: string
@@ -97,10 +178,12 @@ export type Database = {
           device_hash?: string | null
           id?: string
           initial_credits?: number
+          owner_user_id?: string | null
           status?: string
         }
         Update: {
           activated_at?: string | null
+          claimed_at?: string | null
           code_hash?: string
           code_label?: string
           created_at?: string
@@ -108,7 +191,32 @@ export type Database = {
           device_hash?: string | null
           id?: string
           initial_credits?: number
+          owner_user_id?: string | null
           status?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -135,15 +243,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      shekh_account_sync: { Args: never; Returns: Json }
       shekh_activate: {
         Args: { p_code_hash: string; p_device_hash: string }
         Returns: Json
       }
+      shekh_claim_license: { Args: { p_code_hash: string }; Returns: Json }
       shekh_is_admin: { Args: never; Returns: boolean }
       shekh_prepare: {
         Args: { p_device_hash: string; p_request_id: string }
         Returns: Json
       }
+      shekh_start_trial: { Args: never; Returns: Json }
     }
     Enums: {
       [_ in never]: never
