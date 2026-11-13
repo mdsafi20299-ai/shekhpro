@@ -128,11 +128,10 @@
         <header class="sp-head">
           <img class="sp-head-logo" alt="" src="${logoUrl}">
           <div class="sp-head-text">
-            <strong>Shekh Pro</strong>
-            <span class="sp-credit">License activation</span><span class="sp-target"></span>
+            <strong>Shekh <em>Pro</em> <i class="sp-verified" aria-hidden="true">✓</i></strong>
+            <span class="sp-sub">AI Assistant • Build • Chat • Plan</span><span class="sp-credit">License activation</span><span class="sp-target" hidden></span>
           </div>
-          <button class="sp-icon sp-light" type="button" aria-label="Light mode" title="Light mode">☀</button>
-          <button class="sp-icon sp-dark" type="button" aria-label="Dark mode" title="Dark mode">☾</button>
+          <div class="sp-theme" role="group" aria-label="Theme"><button class="sp-light" type="button" aria-label="Light mode">☀ Light</button><button class="sp-dark" type="button" aria-label="Dark mode">☾ Dark</button></div>
           <button class="sp-icon sp-min" type="button" aria-label="Minimize" title="Minimize">
             <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
           </button>
@@ -141,22 +140,22 @@
           </button>
         </header>
         <div class="sp-body">
-          <form class="sp-activation"><img src="${logoUrl}" alt="Shekh Pro"><h2>Activate Shekh Pro</h2><input class="sp-license-input" aria-label="License key" placeholder="Enter license key" required maxlength="100"><button class="sp-activate" type="submit">Activate</button><p>Free trial · 50 credits · 2 per prompt</p></form>
+          <form class="sp-activation"><img src="${logoUrl}" alt="Shekh Pro"><h2>Activate Shekh Pro</h2><input class="sp-license-input" aria-label="License key" placeholder="Enter license key" required maxlength="100"><button class="sp-activate" type="submit">Active</button><p class="sp-act-msg" role="alert"></p><p>Free trial · 50 credits · 2 per prompt</p></form>
           <div class="sp-workspace" hidden>
           <div class="sp-messages" aria-live="polite"></div>
           <div class="sp-toast" role="alert" hidden></div>
           <div class="sp-attachments"></div>
           <form class="sp-composer">
-            <button class="sp-attach" type="button" aria-label="Attach files" title="Attach files">
-              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-            </button>
+            <div class="sp-ask"><span class="sp-spark" aria-hidden="true">✦</span><textarea class="sp-input" rows="2" placeholder="Ask anything..." aria-label="Message"></textarea></div>
             <input class="sp-file" type="file" multiple hidden
               accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.md,.json,.css,.scss,.js,.jsx,.ts,.tsx,.html,.htm,.xml,.csv,.yml,.yaml,.svg,.sql,.py">
-            <textarea class="sp-input" rows="1" placeholder="Ask anything..." aria-label="Message"></textarea>
-            <button class="sp-send" type="submit" aria-label="Prepare prompt" title="Prepare prompt (2 credits)">
-              <svg class="sp-send-icon" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
-              <span class="sp-spinner" aria-hidden="true"></span>
-            </button>
+            <div class="sp-row">
+              <button class="sp-attach" type="button" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg>Attach File</button>
+              <button class="sp-send" type="submit" aria-label="Prepare prompt (2 credits)">
+                <svg class="sp-send-icon" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg><span class="sp-send-label">Send</span>
+                <span class="sp-spinner" aria-hidden="true"></span>
+              </button>
+            </div>
           </form>
           <div class="sp-modes"><button type="button" data-mode="build" aria-pressed="true">◈ Build</button><button type="button" data-mode="chat" aria-pressed="false">♧ Chat</button><button type="button" data-mode="plan" aria-pressed="false">▦ Plan</button></div>
           <div class="sp-foot">
@@ -461,12 +460,26 @@
   $(".sp-activation").addEventListener("submit", async e => {
     e.preventDefault();
     const btn = $(".sp-activate"); if (btn.disabled) return; btn.disabled = true;
-    try { await licenseCall("activate", { code: $(".sp-license-input").value.trim() }); $(".sp-license-input").value = ""; textarea.focus(); }
-    catch(e) { showToast(e.message); } finally { btn.disabled = false; }
+    try { await licenseCall("activate", { code: $(".sp-license-input").value.trim() }); $(".sp-license-input").value = ""; $(".sp-act-msg").textContent = ""; showToast("License active", "success"); textarea.focus(); }
+    catch(e) { const m = /invalid|redeemed|not found/i.test(e.message) ? "Invalid license key" : e.message; showToast(m); $(".sp-act-msg").textContent = m; } finally { btn.disabled = false; }
   });
   for (const theme of ["light", "dark"]) $(".sp-" + theme).addEventListener("click", () => chrome.storage.local.set({ settings: { ...settings, theme } }));
   shadow.querySelectorAll("[data-mode]").forEach(btn => btn.addEventListener("click", () => { mode=btn.dataset.mode; shadow.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b===btn))); }));
-  bubble.addEventListener("click", openPanel);
+  // Draggable bubble: drag anywhere, tap to open. Position persists.
+  let drag = null, moved = false;
+  function placeAt(x, y) {
+    const w = 46, m = 6;
+    x = Math.max(m, Math.min(window.innerWidth - w - m, x)); y = Math.max(m, Math.min(window.innerHeight - w - m, y));
+    root.style.left = x + "px"; root.style.top = y + "px"; root.style.right = "auto"; root.style.bottom = "auto";
+    root.dataset.side = x > window.innerWidth / 2 ? "right" : "left";
+    root.dataset.vside = y > window.innerHeight / 2 ? "bottom" : "top";
+    return { x, y };
+  }
+  bubble.addEventListener("pointerdown", e => { drag = { dx: e.clientX - bubble.getBoundingClientRect().left, dy: e.clientY - bubble.getBoundingClientRect().top, sx: e.clientX, sy: e.clientY }; moved = false; bubble.setPointerCapture(e.pointerId); });
+  bubble.addEventListener("pointermove", e => { if (!drag) return; if (Math.hypot(e.clientX-drag.sx, e.clientY-drag.sy) > 5) moved = true; if (moved) placeAt(e.clientX - drag.dx, e.clientY - drag.dy); });
+  bubble.addEventListener("pointerup", () => { if (drag && moved) { const r = bubble.getBoundingClientRect(); chrome.storage.local.set({ bubblePos: { x: r.left / window.innerWidth, y: r.top / window.innerHeight } }); } drag = null; });
+  bubble.addEventListener("click", e => { if (moved) { e.preventDefault(); moved = false; return; } openPanel(); });
+  chrome.storage.local.get("bubblePos").then(d => { if (d.bubblePos) placeAt(d.bubblePos.x * window.innerWidth, d.bubblePos.y * window.innerHeight); });
   $(".sp-close").addEventListener("click", closePanel);
   $(".sp-min").addEventListener("click", () => panel.classList.toggle("is-min"));
   $(".sp-head").addEventListener("dblclick", () => panel.classList.toggle("is-min"));
