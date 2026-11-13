@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Shekh Pro</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="pp">
+    <header class="pp-head">
+      <img src="assets/logo.png" alt="Shekh Pro logo">
+      <div>
+        <h1>Shekh <span>Pro</span></h1>
+        <p>AI assistant for Lovable.dev</p>
+      </div>
+    </header>
+
+    <section class="pp-card">
+      <div class="pp-row"><span>Extension</span><strong class="pp-pill ok" id="ext-status">Active</strong></div>
+      <div class="pp-row"><span>Lovable</span><strong class="pp-pill" id="lov-status">Checking…</strong></div>
+      <p class="pp-detail" id="lov-detail"></p>
+    </section>
+
+    <div class="pp-actions">
+      <button id="open-lovable" class="pp-btn ghost" type="button">Open Lovable</button>
+      <button id="open-assistant" class="pp-btn" type="button" disabled>Open Assistant</button>
+    </div>
+
+    <details class="pp-card pp-settings" id="settings">
+      <summary>Settings</summary>
+      <label class="pp-toggle"><span>Floating bubble</span><input type="checkbox" id="s-bubble"></label>
+      <label class="pp-select"><span>Bubble position</span>
+        <select id="s-pos"><option value="bottom-right">Bottom right</option><option value="bottom-left">Bottom left</option></select>
+      </label>
+      <label class="pp-select"><span>Theme</span>
+        <select id="s-theme"><option value="light">Light</option><option value="dark">Dark</option></select>
+      </label>
+      <label class="pp-toggle"><span>Sound notifications</span><input type="checkbox" id="s-sound"></label>
+      <label class="pp-toggle"><span>Auto-open assistant</span><input type="checkbox" id="s-auto"></label>
+      <button id="clear" class="pp-btn danger" type="button">Clear chat history</button>
+      <p class="pp-saved" id="saved" hidden>Saved</p>
+    </details>
+
+    <details class="pp-card pp-privacy">
+      <summary>Privacy</summary>
+      <p>Shekh Pro only runs on lovable.dev. Your messages and files go straight into Lovable's own chat box in your browser — nothing is sent to any other server. Chat history and settings stay on this computer (Chrome local storage). Shekh Pro never reads your password.</p>
+    </details>
+
+    <footer class="pp-foot">Version <span id="version"></span></footer>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
