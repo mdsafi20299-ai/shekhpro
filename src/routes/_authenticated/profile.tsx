@@ -493,7 +493,7 @@ function TimeCard({ t, lang }: { t: T; lang: string }) {
   );
 }
 
-function ReferralCard({ t, code, count }: { t: T; code?: string; count: number }) {
+function ReferralCard({ t, code, count }: { t: T; code: string | undefined; count: number }) {
   if (!code) return null;
   return (
     <Card icon={Users} title={t("referral")}>
