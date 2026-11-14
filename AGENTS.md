@@ -2,7 +2,7 @@
 
 - Chrome extension source lives in `extension/`; after any change re-zip it into `public/downloads/shekh-pro-extension.zip` — the website's download button serves that file.
 - The extension's floating UI renders inside a Shadow DOM and is styled only by `extension/styles.css` — keeps Lovable's page styles and ours isolated.
-- The extension prepares prompts for manual sending and never reports Lovable delivery — copying cannot prove editor acceptance.
+- The extension types into Lovable's own chat box and clicks its send button, tagging messages with a "Shekh Pro" prefix; it reports "sent" only when the box clears, otherwise falls back to clipboard — the user asked for direct sending.
 - Plan prices live in `src/lib/plans.ts` with tests in `src/test/plans.test.ts` — one source of truth for the Plan page.
 - Shared header and bottom nav are in `src/components/site/AppShell.tsx`, wrapped around `<Outlet />` in `__root.tsx`.
 - AI calls go through server-only `src/lib/ai/*.server.ts` helpers called from `*.functions.ts` server functions — keeps the AI key off the browser.

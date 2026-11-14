@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { hashSecret } from "./licenses.server";
 
-type Sync = { email: string; createdAt: string; verified: boolean; special: boolean; rewardedToday: boolean; rewardDay: string };
+type Sync = { email: string; createdAt: string; verified: boolean; special: boolean; rewardedToday: boolean; rewardDay: string; referralCode?: string; referralCount?: number; streak?: number; claimedToday?: boolean };
 
 export const getAccount = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const sb = context.supabase;
@@ -30,6 +30,7 @@ export const getAccount = createServerFn({ method: "GET" }).middleware([requireS
     licenses: licenses.data ?? [],
     latestVersion: version.data,
     payments: payments.data ?? [],
+    prompts: prompts.data ?? [],
   };
 });
 
@@ -79,4 +80,18 @@ export const updateProfileName = createServerFn({ method: "POST" }).middleware([
     const { error } = await context.supabase.from("profiles").update({ full_name: data.fullName, updated_at: new Date().toISOString() }).eq("id", context.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+export const claimDaily = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { data, error } = await context.supabase.rpc("shekh_claim_daily");
+  if (error) throw new Error(error.message);
+  return data as unknown as { reward: number; streak: number; balance: number };
+});
+
+export const applyReferral = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((v: unknown) => z.object({ code: z.string().trim().min(3).max(20) }).parse(v))
+  .handler(async ({ data, context }) => {
+    const { data: r, error } = await context.supabase.rpc("shekh_apply_referral", { p_code: data.code });
+    if (error) throw new Error(error.message);
+    return r as unknown as { applied: boolean; reason?: string };
   });

@@ -1,14 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   BadgeCheck, Copy, Eye, EyeOff, Gift, KeyRound, Loader2, LogOut, Wallet, History, Puzzle, UserRound,
-  ShieldCheck, LifeBuoy, Crown, Infinity as InfinityIcon, CalendarClock, Bug,
+  ShieldCheck, LifeBuoy, Crown, Infinity as InfinityIcon, CalendarClock, Bug, Flame, Clock, MessageSquareText, Users, Languages,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { getAccount, startTrial, claimLicense, updateProfileName, submitRecharge } from "@/lib/account.functions";
+import { getAccount, startTrial, claimLicense, updateProfileName, submitRecharge, claimDaily, applyReferral } from "@/lib/account.functions";
+import { useLang, type TKey } from "@/lib/i18n";
 import { trialStatus, maskKey, DAILY_REWARD } from "@/lib/account-rules";
 import { CREDIT_PACKS, SUPPORT_WHATSAPP, formatBdt } from "@/lib/plans";
 import { useAuth, displayName } from "@/lib/auth-context";
@@ -53,6 +54,19 @@ function ProfilePage() {
   const navigate = useNavigate();
   const fetchAccount = useServerFn(getAccount);
   const q = useQuery({ queryKey: ["account"], queryFn: () => fetchAccount() });
+  const { lang, setLang, t } = useLang();
+  const applyRef = useServerFn(applyReferral);
+  const refTried = useRef(false);
+  useEffect(() => {
+    if (!q.data || refTried.current) return;
+    const code = localStorage.getItem("shekh_pending_ref");
+    if (!code) return;
+    refTried.current = true;
+    localStorage.removeItem("shekh_pending_ref");
+    applyRef({ data: { code } })
+      .then((r) => { if (r.applied) { toast.success("Referral applied — 5 bonus credits added"); qc.invalidateQueries({ queryKey: ["account"] }); } })
+      .catch((e) => toast.error(e instanceof Error ? e.message : "Referral code could not be applied"));
+  }, [q.data, applyRef, qc]);
 
   async function signOut() {
     await qc.cancelQueries();
@@ -77,33 +91,41 @@ function ProfilePage() {
   return (
     <div className="space-y-5">
       {/* Header */}
+      <div className="flex justify-end">
+        <button onClick={() => setLang(lang === "en" ? "bn" : "en")} className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-navy ring-1 ring-border" aria-label="Switch language">
+          <Languages className="size-4 text-primary" /> {lang === "en" ? "বাংলা" : "English"}
+        </button>
+      </div>
       <section className="glass flex flex-col items-center rounded-[1.75rem] p-6 text-center">
         <span className="logo-ring size-28 p-1"><UserAvatar className="size-full text-4xl" /></span>
         <h1 className="mt-4 flex items-center gap-1.5 font-display text-2xl font-extrabold text-navy">
           {name} {a.account.verified && <BadgeCheck className="size-6 text-primary" aria-label="Verified account" />}
         </h1>
-        <p className="break-all text-sm text-muted-foreground">{a.account.email}</p>
+        <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-gradient-brand px-4 py-1.5 text-sm font-bold text-primary-foreground shadow">
+          <Crown className="size-4" /> {name} · {trial.state === "unlimited" ? "Pro ∞" : a.wallet.balance + " " + t("credits")}
+        </div>
+        <p className="mt-2 break-all text-sm text-muted-foreground">{a.account.email}</p>
         <div className="mt-3 flex flex-wrap justify-center gap-2 text-xs font-semibold">
           <span className="rounded-full bg-primary/10 px-3 py-1 text-primary">
             {trial.state === "unlimited" ? "Unlimited trial" : trial.state === "active" ? "Free trial active" : trial.state === "expired" ? "Trial expired" : "Standard account"}
           </span>
-          <span className="rounded-full bg-card px-3 py-1 text-navy ring-1 ring-border">Member since {fmtDate(a.account.createdAt)}</span>
+          <span className="rounded-full bg-card px-3 py-1 text-navy ring-1 ring-border">{t("member")} {fmtDate(a.account.createdAt)}</span>
           <button onClick={() => copy(a.userId, "User ID")} className="inline-flex items-center gap-1 rounded-full bg-card px-3 py-1 text-navy ring-1 ring-border">
             ID {a.userId.slice(0, 8)}… <Copy className="size-3" />
           </button>
         </div>
         <div className="mt-5 grid w-full grid-cols-3 gap-2">
-          <Stat label="Credits" value={a.wallet.balance} />
-          <Stat label="Licenses" value={a.licenses.length} />
-          <Stat label="Trial days" value={trial.state === "unlimited" ? "∞" : trial.state === "active" ? trial.daysLeft : 0} />
+          <Stat label={t("credits")} value={a.wallet.balance} />
+          <Stat label={t("licenses")} value={a.licenses.length} />
+          <Stat label={t("trialDays")} value={trial.state === "unlimited" ? "∞" : trial.state === "active" ? trial.daysLeft : 0} />
         </div>
       </section>
 
-      <Card icon={Wallet} title="Credit Wallet">
+      <Card icon={Wallet} title={t("wallet")}>
         <div className="grid grid-cols-3 gap-2">
-          <Stat label="Available" value={a.wallet.balance} />
-          <Stat label="Received" value={a.wallet.total_received} />
-          <Stat label="Used" value={a.wallet.total_used} />
+          <Stat label={t("available")} value={a.wallet.balance} />
+          <Stat label={t("received")} value={a.wallet.total_received} />
+          <Stat label={t("used")} value={a.wallet.total_used} />
         </div>
         {a.account.special ? (
           <p className="mt-3 text-sm text-muted-foreground">
@@ -115,13 +137,35 @@ function ProfilePage() {
         )}
       </Card>
 
+      <DailyBonusCard t={t} streak={a.account.streak ?? 0} claimed={!!a.account.claimedToday} />
+
+      <TimeCard t={t} lang={lang} />
+
+      <ReferralCard t={t} code={a.account.referralCode} count={a.account.referralCount ?? 0} />
+
       <TrialCard trial={trial} />
 
       <RechargeCard payments={a.payments} />
 
       <LicenseCard licenses={a.licenses} />
 
-      <Card icon={History} title="Credit History">
+      <Card icon={MessageSquareText} title={t("promptHistory")}>
+        {a.prompts.length === 0 ? <p className="text-sm text-muted-foreground">{t("noPrompts")}</p> : (
+          <ul className="max-h-80 space-y-2 overflow-y-auto">
+            {a.prompts.map((p) => (
+              <li key={p.id} className="rounded-2xl bg-card p-3 ring-1 ring-border">
+                <p className="line-clamp-3 whitespace-pre-wrap text-sm text-navy">{p.text}</p>
+                <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
+                  <span>{p.source} · {fmtDateTime(p.created_at)}</span>
+                  <button className="inline-flex items-center gap-1 font-semibold text-primary" onClick={() => copy(p.text, "Prompt")}><Copy className="size-3" /> {t("copy")}</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <Card icon={History} title={t("history")}>
         {a.transactions.length === 0 ? (
           <p className="text-sm text-muted-foreground">No credit activity yet.</p>
         ) : (
@@ -159,13 +203,13 @@ function ProfilePage() {
 
       <div className="flex flex-wrap justify-center gap-2">
         <Button asChild variant="outline"><Link to="/admin">Administration</Link></Button>
-        <Button variant="destructive" onClick={signOut}><LogOut className="size-4" /> Logout</Button>
+        <Button variant="destructive" onClick={signOut}><LogOut className="size-4" /> {t("logout")}</Button>
       </div>
     </div>
   );
 }
 
-function Card({ icon: Icon, title, children, id }: { icon: typeof Wallet; title: string; children: ReactNode; id?: string }) {
+function Card({ icon: Icon, title, children, id }: { icon: typeof Wallet; title: ReactNode; children: ReactNode; id?: string }) {
   return (
     <section id={id} className="glass scroll-mt-24 rounded-[1.75rem] p-5">
       <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-navy">
@@ -394,6 +438,74 @@ function PasswordCard({ hasEmailLogin }: { hasEmailLogin: boolean }) {
       ) : (
         <p className="text-sm text-muted-foreground">You sign in with Google or Lovable, so there's no Shekh Pro password to change.</p>
       )}
+    </Card>
+  );
+}
+
+type T = (k: TKey) => string;
+
+function DailyBonusCard({ t, streak, claimed }: { t: T; streak: number; claimed: boolean }) {
+  const qc = useQueryClient();
+  const claim = useServerFn(claimDaily);
+  const m = useMutation({
+    mutationFn: () => claim(),
+    onSuccess: (r) => { toast.success(`+${r.reward} credits · day ${r.streak}`); qc.invalidateQueries({ queryKey: ["account"] }); },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not claim the bonus"),
+  });
+  const day = streak % 7 === 0 && streak > 0 && claimed ? 7 : streak % 7;
+  return (
+    <Card icon={Flame} title={t("dailyBonus")}>
+      <div className="mb-3 grid grid-cols-7 gap-1.5">
+        {Array.from({ length: 7 }, (_, i) => (
+          <div key={i} className={"grid h-10 place-items-center rounded-xl text-xs font-bold ring-1 ring-border " + (i < day ? "bg-gradient-brand text-primary-foreground" : "bg-card text-muted-foreground")}>
+            {i === 6 ? "25" : "5"}
+          </div>
+        ))}
+      </div>
+      <p className="mb-3 text-sm text-muted-foreground">{t("streak")}: <span className="font-bold text-navy">{streak}</span> · {t("bonusRule")}</p>
+      <Button className="w-full" disabled={claimed || m.isPending} onClick={() => m.mutate()}>
+        {m.isPending && <Loader2 className="size-4 animate-spin" />} {claimed ? t("claimed") : t("claim")}
+      </Button>
+    </Card>
+  );
+}
+
+function TimeCard({ t, lang }: { t: T; lang: string }) {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => { setNow(new Date()); const id = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(id); }, []);
+  const loc = lang === "bn" ? "bn-BD" : "en-GB";
+  let left = "";
+  if (now) {
+    const dhaka = new Date(now.getTime() + 6 * 3600_000);
+    const secs = 86400 - (dhaka.getUTCHours() * 3600 + dhaka.getUTCMinutes() * 60 + dhaka.getUTCSeconds());
+    left = `${Math.floor(secs / 3600)}h ${Math.floor((secs % 3600) / 60)}m`;
+  }
+  return (
+    <Card icon={Clock} title={t("time")}>
+      <div className="text-center">
+        <div className="font-display text-4xl font-extrabold text-navy tabular-nums">
+          {now ? now.toLocaleTimeString(loc, { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "--:--:--"}
+        </div>
+        <p className="text-sm text-muted-foreground">{now ? now.toLocaleDateString(loc, { timeZone: "Asia/Dhaka", weekday: "long", day: "numeric", month: "long", year: "numeric" }) : ""} · {t("dhakaTime")}</p>
+        <p className="mt-2 text-sm font-semibold text-primary">{t("resetIn")}: {left}</p>
+      </div>
+    </Card>
+  );
+}
+
+function ReferralCard({ t, code, count }: { t: T; code: string | undefined; count: number }) {
+  if (!code) return null;
+  return (
+    <Card icon={Users} title={t("referral")}>
+      <p className="text-sm text-muted-foreground">{t("referralRule")}</p>
+      <div className="mt-3 flex items-center justify-between rounded-2xl bg-card p-3 ring-1 ring-border">
+        <span className="text-sm text-muted-foreground">{t("yourCode")}</span>
+        <span className="font-mono text-lg font-bold text-navy">{code}</span>
+      </div>
+      <p className="mt-2 text-sm text-navy"><span className="font-bold">{count}</span> {t("friends")}</p>
+      <Button variant="outline" className="mt-3 w-full" onClick={() => copy(`${window.location.origin}/auth?mode=signup&ref=${code}`, "Invite link")}>
+        <Copy className="size-4" /> {t("copyLink")}
+      </Button>
     </Card>
   );
 }
