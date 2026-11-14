@@ -194,3 +194,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .sp-modes button { padding: 8px 4px; font-size: 13px; }
   .sp-foot { padding: 5px 12px 8px; }
 }
+
+.sp-lang{border:1px solid rgba(8,215,245,.4);background:transparent;color:#08D7F5;border-radius:999px;padding:4px 8px;font:600 11px system-ui;cursor:pointer;margin-right:4px}
+.sp-msg-status.sp-sent{color:#087BFF;font-weight:700}

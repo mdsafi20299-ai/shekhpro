@@ -131,7 +131,7 @@
             <strong>Shekh <em>Pro</em> <i class="sp-verified" aria-hidden="true">✓</i></strong>
             <span class="sp-sub">AI Assistant • Build • Chat • Plan</span><span class="sp-credit">License activation</span><span class="sp-target" hidden></span>
           </div>
-          <div class="sp-theme" role="group" aria-label="Theme"><button class="sp-light" type="button" aria-label="Light mode">☀ Light</button><button class="sp-dark" type="button" aria-label="Dark mode">☾ Dark</button></div>
+          <button class="sp-lang" type="button" aria-label="Language">বাং</button><div class="sp-theme" role="group" aria-label="Theme"><button class="sp-light" type="button" aria-label="Light mode">☀ Light</button><button class="sp-dark" type="button" aria-label="Dark mode">☾ Dark</button></div>
           <button class="sp-icon sp-min" type="button" aria-label="Minimize" title="Minimize">
             <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
           </button>
@@ -159,7 +159,7 @@
           </form>
           <div class="sp-modes"><button type="button" data-mode="build" aria-pressed="true">◈ Build</button><button type="button" data-mode="chat" aria-pressed="false">♧ Chat</button><button type="button" data-mode="plan" aria-pressed="false">▦ Plan</button></div>
           <div class="sp-foot">
-            <span>Manual send · 2 credits per preparation</span>
+            <span class="sp-foot-note">Sends to Lovable as Shekh Pro · 2 credits</span>
             <button type="button" class="sp-link sp-manual">Copy prompt</button>
           </div>
           </div>
@@ -259,7 +259,7 @@
       if (m.status) {
         const s = document.createElement("div");
         s.className = "sp-msg-status sp-" + m.status;
-        s.textContent = m.status === "prepared" ? "✓ Prepared — paste and send in Lovable" : m.status === "failed" ? "✕ " + (m.error || "Not sent") : "Sending…";
+        s.textContent = m.status === "sent" ? T().statusSent : m.status === "prepared" ? T().statusPrepared : m.status === "failed" ? "✕ " + (m.error || "Not sent") : "Sending…";
         row.append(s);
       }
       messagesEl.append(row);
@@ -401,6 +401,39 @@
     textarea.readOnly = on;
   }
 
+  // ---------------------------------------------------------------- Lovable delivery
+  const TAG = "🔵 Shekh Pro ✓";
+  function findLovableInput() {
+    const cands = [...document.querySelectorAll('form textarea, textarea[name="chatinput"], textarea, [contenteditable="true"]')]
+      .filter(el => !host.contains(el) && el.offsetParent !== null);
+    return cands[cands.length - 1] || null;
+  }
+  function setNativeValue(el, value) {
+    if (el.tagName === "TEXTAREA") {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set;
+      setter.call(el, value);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    } else {
+      el.focus();
+      document.execCommand("selectAll", false);
+      document.execCommand("insertText", false, value);
+    }
+  }
+  async function deliverToLovable(text) {
+    const input = findLovableInput();
+    if (!input) return false;
+    input.focus();
+    setNativeValue(input, TAG + "\n" + text);
+    await new Promise(r => setTimeout(r, 250));
+    const root = input.closest("form") || input.parentElement?.parentElement?.parentElement || document;
+    const btn = [...root.querySelectorAll('button[type="submit"], button[aria-label*="send" i], button#chatinput-send-message-button')].find(b => !b.disabled);
+    if (btn) btn.click();
+    else input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
+    await new Promise(r => setTimeout(r, 600));
+    const left = input.tagName === "TEXTAREA" ? input.value : input.textContent;
+    return !left || !left.includes(TAG);
+  }
+
   async function onSend() {
     if (sending) return;
     const text = textarea.value.trim();
@@ -411,15 +444,17 @@
     try {
       const fullText = buildMessage(mode === "plan" ? "Prepare a project plan for: " + text : text);
       // Clipboard availability is checked before charging; a network retry keeps the same id.
-      await navigator.clipboard.writeText(fullText);
+      try { await navigator.clipboard.writeText(fullText); } catch (_) {}
       const fingerprint = mode + fullText;
       if (!pendingRequest || pendingRequest.fingerprint !== fingerprint) pendingRequest = { fingerprint, id: crypto.randomUUID() };
       await licenseCall("prepare", { requestId: pendingRequest.id, text: fullText });
-      addMessage({ id: pendingRequest.id, role: "user", text, fullText, files: attachments.map(a => a.name), status: "prepared", at: Date.now() });
+      const sent = await deliverToLovable(fullText);
+      addMessage({ id: pendingRequest.id, role: "user", text, fullText, files: attachments.map(a => a.name), status: sent ? "sent" : "prepared", at: Date.now() });
       pendingRequest = null;
       textarea.value = "";
       autoresize();
-      showToast(attachments.some(a => a.kind === "binary") ? "Prompt copied. Paste and send in Lovable; attach images or PDFs there manually." : "Prompt copied. Paste and send in Lovable. Delivery is not verified.", "info");
+      if (sent) showToast(T().sentOk, "success");
+      else showToast(T().sentFail, "info");
       attachments.forEach(a => a.preview && URL.revokeObjectURL(a.preview));
       attachments = []; renderAttachments();
     } catch (e) { showToast(e.message || "Preparation failed. No delivery claimed."); }
@@ -455,6 +490,30 @@
     textarea.style.height = "auto";
     textarea.style.height = Math.min(textarea.scrollHeight, 160) + "px";
   }
+
+  // ---------------------------------------------------------------- language
+  const I18N = {
+    en: { ph: "Ask anything...", attach: "Attach File", send: "Send", act: "Activate Shekh Pro", actBtn: "Active", key: "Enter license key", copy: "Copy prompt", foot: "Sends to Lovable as Shekh Pro · 2 credits", sub: "AI Assistant • Build • Chat • Plan", sentOk: "Sent to Lovable as Shekh Pro", sentFail: "Lovable's chat box wasn't found — prompt copied, paste it in Lovable.", statusSent: "✓ Sent to Lovable", statusPrepared: "✓ Copied — paste in Lovable", lang: "বাং" },
+    bn: { ph: "যেকোনো কিছু লিখুন...", attach: "ফাইল যুক্ত করুন", send: "পাঠান", act: "Shekh Pro চালু করুন", actBtn: "চালু করুন", key: "লাইসেন্স কি লিখুন", copy: "প্রম্পট কপি", foot: "Shekh Pro হিসেবে Lovable-এ যাবে · ২ ক্রেডিট", sub: "এআই সহকারী • বিল্ড • চ্যাট • প্ল্যান", sentOk: "Shekh Pro হিসেবে Lovable-এ পাঠানো হয়েছে", sentFail: "Lovable-এর চ্যাট বক্স পাওয়া যায়নি — প্রম্পট কপি হয়েছে, Lovable-এ পেস্ট করুন।", statusSent: "✓ Lovable-এ পাঠানো হয়েছে", statusPrepared: "✓ কপি হয়েছে — Lovable-এ পেস্ট করুন", lang: "EN" },
+  };
+  let lang = "en";
+  const T = () => I18N[lang];
+  function applyLang() {
+    const t = T();
+    textarea.placeholder = t.ph;
+    $(".sp-attach").lastChild.textContent = t.attach;
+    $(".sp-send-label").textContent = t.send;
+    $(".sp-activation h2").textContent = t.act;
+    $(".sp-activate").textContent = t.actBtn;
+    $(".sp-license-input").placeholder = t.key;
+    $(".sp-manual").textContent = t.copy;
+    $(".sp-foot-note").textContent = t.foot;
+    $(".sp-sub").textContent = t.sub;
+    $(".sp-lang").textContent = t.lang;
+    renderHistory();
+  }
+  $(".sp-lang").addEventListener("click", () => { lang = lang === "en" ? "bn" : "en"; chrome.storage.local.set({ lang }); applyLang(); });
+  chrome.storage.local.get("lang").then(r => { if (r.lang === "bn") { lang = "bn"; applyLang(); } });
 
   // ---------------------------------------------------------------- events
   $(".sp-activation").addEventListener("submit", async e => {
