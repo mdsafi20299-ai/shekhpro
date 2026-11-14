@@ -14,13 +14,14 @@ import { Logo } from "@/components/site/Logo";
 import { GoogleIcon } from "@/components/site/GoogleIcon";
 
 type Mode = "login" | "signup" | "forgot";
-type Search = { redirect?: string; mode?: Mode };
+type Search = { redirect?: string; mode?: Mode; ref?: string };
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): Search => {
     const out: Search = {};
     if (typeof s["redirect"] === "string") out.redirect = s["redirect"];
     if (s["mode"] === "signup" || s["mode"] === "forgot") out.mode = s["mode"];
+    if (typeof s["ref"] === "string" && /^[A-Za-z0-9-]{3,20}$/.test(s["ref"])) { out.ref = s["ref"].toUpperCase(); out.mode = out.mode ?? "signup"; }
     return out;
   },
   head: () => ({
@@ -45,7 +46,7 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "", terms: false });
+  const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "", terms: false, ref: search.ref ?? "" });
 
   // Once a session exists (password, OAuth return or email link), continue where the visitor was going.
   useEffect(() => {
@@ -67,6 +68,8 @@ function AuthPage() {
         if (form.password.length < 8) throw new Error("Password must be at least 8 characters.");
         if (form.password !== form.confirm) throw new Error("Passwords do not match.");
         if (!form.terms) throw new Error("Please accept the Terms & Conditions.");
+        // Referral is applied on the profile page once the session exists (server checks validity).
+        if (form.ref.trim()) localStorage.setItem("shekh_pending_ref", form.ref.trim().toUpperCase());
         const { data, error } = await supabase.auth.signUp({
           email: form.email.trim(),
           password: form.password,
@@ -89,6 +92,7 @@ function AuthPage() {
 
   async function social(provider: "google" | "lovable") {
     setBusy(true);
+    if (mode === "signup" && form.ref.trim()) localStorage.setItem("shekh_pending_ref", form.ref.trim().toUpperCase());
     try {
       const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: backUrl() });
       if (result.error) throw result.error;
@@ -137,6 +141,9 @@ function AuthPage() {
             <form onSubmit={submit} className="space-y-4">
               {mode === "signup" && (
                 <Field id="name" label="Full name"><Input id="name" required maxLength={80} autoComplete="name" value={form.name} onChange={set("name")} /></Field>
+              )}
+              {mode === "signup" && (
+                <Field id="ref" label="Referral code (optional)"><Input id="ref" maxLength={20} placeholder="SP-XXXXXX" value={form.ref} onChange={set("ref")} /></Field>
               )}
               <Field id="email" label="Email address"><Input id="email" type="email" required autoComplete="email" value={form.email} onChange={set("email")} /></Field>
               {mode !== "forgot" && (
