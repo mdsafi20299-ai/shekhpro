@@ -94,7 +94,7 @@
     });
   }
 
-  // Manual-first: never type, attach or click inside Lovable's editor.
+  // Sends into Lovable's own chat box when found; falls back to copy.
   let license = { active: false };
   let mode = "build";
   let pendingRequest = null;
@@ -595,7 +595,7 @@
         page: projectId() ? "editor" : "home",
         chatInputFound: !!input,
         loggedOut: false,
-        manualOnly: true,
+        manualOnly: false,
         version: VERSION,
       });
     } else if (msg.type === "openPanel") {
