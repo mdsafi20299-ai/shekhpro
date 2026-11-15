@@ -4,11 +4,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   BadgeCheck, Copy, Eye, EyeOff, Gift, KeyRound, Loader2, LogOut, Wallet, History, Puzzle, UserRound,
-  ShieldCheck, LifeBuoy, Crown, Infinity as InfinityIcon, CalendarClock, Bug, Flame, Clock, MessageSquareText, Users, Languages,
+  ShieldCheck, LifeBuoy, Crown, Infinity as InfinityIcon, CalendarClock, Bug, Clock, MessageSquareText, Users, Languages,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { getAccount, startTrial, createMyKey, updateProfileName, submitRecharge, claimDaily, applyReferral } from "@/lib/account.functions";
+import { getAccount, startTrial, createMyKey, updateProfileName, submitRecharge, applyReferral } from "@/lib/account.functions";
 import { useLang, type TKey } from "@/lib/i18n";
 import { trialStatus, maskKey, DAILY_REWARD } from "@/lib/account-rules";
 import { CREDIT_PACKS, SUPPORT_WHATSAPP, formatBdt } from "@/lib/plans";
