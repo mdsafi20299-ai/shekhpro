@@ -352,6 +352,10 @@ export type Database = {
       shekh_apply_referral: { Args: { p_code: string }; Returns: Json }
       shekh_claim_daily: { Args: never; Returns: Json }
       shekh_claim_license: { Args: { p_code_hash: string }; Returns: Json }
+      shekh_create_my_key: {
+        Args: { p_code_hash: string; p_label: string }
+        Returns: Json
+      }
       shekh_is_admin: { Args: never; Returns: boolean }
       shekh_prepare:
         | {
