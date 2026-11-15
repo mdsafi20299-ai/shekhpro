@@ -96,12 +96,12 @@ function ProfilePage() {
           <Languages className="size-4 text-primary" /> {lang === "en" ? "বাংলা" : "English"}
         </button>
       </div>
-      <section className="glass flex flex-col items-center rounded-[1.75rem] p-6 text-center">
-        <span className="logo-ring size-28 p-1"><UserAvatar className="size-full text-4xl" /></span>
-        <h1 className="mt-4 flex items-center gap-1.5 font-display text-2xl font-extrabold text-navy">
-          {name} {a.account.verified && <BadgeCheck className="size-6 text-primary" aria-label="Verified account" />}
+      <section className="glass flex flex-col items-center rounded-[1.5rem] p-4 text-center">
+        <span className="logo-ring size-16 p-1"><UserAvatar className="size-full text-2xl" /></span>
+        <h1 className="mt-2 flex items-center gap-1.5 font-display text-lg font-extrabold text-navy">
+          {name} {a.account.verified && <BadgeCheck className="size-5 text-primary" aria-label="Verified account" />}
         </h1>
-        <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-gradient-brand px-4 py-1.5 text-sm font-bold text-primary-foreground shadow">
+        <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-gradient-brand px-3 py-1 text-xs font-bold text-primary-foreground shadow">
           <Crown className="size-4" /> {name} · {trial.state === "unlimited" ? "Pro ∞" : a.wallet.balance + " " + t("credits")}
         </div>
         <p className="mt-2 break-all text-sm text-muted-foreground">{a.account.email}</p>
@@ -114,7 +114,7 @@ function ProfilePage() {
             ID {a.userId.slice(0, 8)}… <Copy className="size-3" />
           </button>
         </div>
-        <div className="mt-5 grid w-full grid-cols-3 gap-2">
+        <div className="mt-3 grid w-full grid-cols-3 gap-2">
           <Stat label={t("credits")} value={a.wallet.balance} />
           <Stat label={t("licenses")} value={a.licenses.length} />
           <Stat label={t("trialDays")} value={trial.state === "unlimited" ? "∞" : trial.state === "active" ? trial.daysLeft : 0} />
@@ -200,7 +200,6 @@ function ProfilePage() {
       </Card>
 
       <div className="flex flex-wrap justify-center gap-2">
-        <Button asChild variant="outline"><Link to="/admin">Administration</Link></Button>
         <Button variant="destructive" onClick={signOut}><LogOut className="size-4" /> {t("logout")}</Button>
       </div>
     </div>

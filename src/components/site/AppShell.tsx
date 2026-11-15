@@ -1,6 +1,8 @@
-import type { ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
-import { Home, Puzzle, Crown, UserRound, LogIn } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { Home, Puzzle, Crown, UserRound, LogIn, LogOut } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "./Logo";
 import { useAuth, displayName, avatarUrl } from "@/lib/auth-context";
 
@@ -45,8 +47,51 @@ function AccountButton() {
   );
 }
 
+// Admin accounts skip the main app and land straight on the admin panel (the panel itself re-checks the role on the server).
+function useIsAdmin() {
+  const { user } = useAuth();
+  const [admin, setAdmin] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!user) { setAdmin(false); return; }
+    let live = true;
+    setAdmin(null);
+    supabase.rpc("shekh_is_admin").then(({ data }) => { if (live) setAdmin(!!data); });
+    return () => { live = false; };
+  }, [user]);
+  return admin;
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+  const isAdmin = useIsAdmin();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (isAdmin && pathname !== "/admin") navigate({ to: "/admin", replace: true });
+  }, [isAdmin, pathname, navigate]);
+  async function signOut() {
+    await qc.cancelQueries();
+    qc.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  }
+  if (isAdmin) {
+    return (
+      <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col px-4 pb-10 pt-4">
+        <header className="glass sticky top-3 z-30 flex items-center justify-between gap-2 rounded-full px-3 py-2">
+          <span className="flex items-center gap-2 pl-1">
+            <Logo className="size-11" />
+            <span className="font-display text-lg font-bold text-navy">Shekh <span className="text-gradient-brand">Pro</span> Admin</span>
+          </span>
+          <button onClick={signOut} className="inline-flex items-center gap-1.5 rounded-full bg-destructive px-3 py-2 text-sm font-semibold text-destructive-foreground">
+            <LogOut className="size-4" /> Logout
+          </button>
+        </header>
+        <main className="flex-1 pt-6">{pathname === "/admin" ? children : null}</main>
+      </div>
+    );
+  }
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col px-4 pb-32 pt-4">
       <header className="glass sticky top-3 z-30 flex items-center justify-between gap-2 rounded-full px-3 py-2">
