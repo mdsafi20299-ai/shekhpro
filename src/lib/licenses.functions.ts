@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { hashSecret } from "./licenses.server";
+import { randomLicenseKey } from "./license-key";
 
 export const adminOverview = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { data: admin } = await context.supabase.rpc("shekh_is_admin");
@@ -45,15 +46,17 @@ export const reviewPayment = createServerFn({ method: "POST" }).middleware([requ
 
 export const manageLicense = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator((value: unknown) => z.discriminatedUnion("action", [
-    z.object({ action: z.literal("create"), code: z.string().trim().min(6).max(100) }),
+    z.object({ action: z.literal("create"), code: z.string().trim().min(6).max(100).optional(), credits: z.number().int().min(0).max(100000).default(50) }),
     z.object({ action: z.literal("status"), id: z.string().uuid(), status: z.enum(["disabled", "revoked", "active"]) }),
   ]).parse(value)).handler(async ({ data, context }) => {
     const { data: admin } = await context.supabase.rpc("shekh_is_admin");
     if (!admin) throw new Error("Administrator access is required.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (data.action === "create") {
-      const { error } = await supabaseAdmin.from("licenses").insert({ code_hash: await hashSecret(data.code), code_label: data.code });
-      if (error) throw new Error(error.message);
+      const code = data.code ?? randomLicenseKey();
+      const { error } = await supabaseAdmin.from("licenses").insert({ code_hash: await hashSecret(code), code_label: code, credits: data.credits, initial_credits: data.credits });
+      if (error) throw new Error(error.code === "23505" ? "That key already exists." : error.message);
+      return { ok: true, code, credits: data.credits };
     } else {
       const { data: license } = await supabaseAdmin.from("licenses").select("device_hash").eq("id", data.id).single();
       if (!license) throw new Error("License not found.");
