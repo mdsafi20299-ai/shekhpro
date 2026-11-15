@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { getAccount, startTrial, claimLicense, updateProfileName, submitRecharge, claimDaily, applyReferral } from "@/lib/account.functions";
+import { getAccount, startTrial, createMyKey, updateProfileName, submitRecharge, claimDaily, applyReferral } from "@/lib/account.functions";
 import { useLang, type TKey } from "@/lib/i18n";
 import { trialStatus, maskKey, DAILY_REWARD } from "@/lib/account-rules";
 import { CREDIT_PACKS, SUPPORT_WHATSAPP, formatBdt } from "@/lib/plans";
@@ -137,8 +137,6 @@ function ProfilePage() {
         )}
       </Card>
 
-      <DailyBonusCard t={t} streak={a.account.streak ?? 0} claimed={!!a.account.claimedToday} />
-
       <TimeCard t={t} lang={lang} />
 
       <ReferralCard t={t} code={a.account.referralCode} count={a.account.referralCount ?? 0} />
@@ -147,7 +145,7 @@ function ProfilePage() {
 
       <RechargeCard payments={a.payments} />
 
-      <LicenseCard licenses={a.licenses} />
+      <LicenseCard licenses={a.licenses} balance={a.wallet.balance} unlimited={trial.state === "unlimited"} />
 
       <Card icon={MessageSquareText} title={t("promptHistory")}>
         {a.prompts.length === 0 ? <p className="text-sm text-muted-foreground">{t("noPrompts")}</p> : (
@@ -353,24 +351,28 @@ function RechargeCard({ payments }: { payments: Payment[] }) {
   );
 }
 
-function LicenseCard({ licenses }: { licenses: License[] }) {
+function LicenseCard({ licenses, balance, unlimited }: { licenses: License[]; balance: number; unlimited: boolean }) {
   const qc = useQueryClient();
-  const claim = useServerFn(claimLicense);
-  const [code, setCode] = useState("");
+  const create = useServerFn(createMyKey);
   const [shown, setShown] = useState<Record<string, boolean>>({});
   const m = useMutation({
-    mutationFn: (c: string) => claim({ data: { code: c } }),
-    onSuccess: (r) => { toast.success(r.already ? "This key is already on your account" : "License key added to your account"); setCode(""); qc.invalidateQueries({ queryKey: ["account"] }); },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not add that key"),
+    mutationFn: () => create(),
+    onSuccess: (r) => { toast.success(r.created ? "Your key is ready — paste it in the extension" : "You already have a key"); qc.invalidateQueries({ queryKey: ["account"] }); },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not create a key"),
   });
+  const hasCredit = unlimited || balance >= 2;
   return (
-    <Card icon={KeyRound} title="License Keys">
-      <form className="flex gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); if (code.trim()) m.mutate(code.trim()); }}>
-        <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Enter license key" aria-label="License key" autoComplete="off" />
-        <Button type="submit" disabled={m.isPending || !code.trim()} className="bg-gradient-brand">{m.isPending ? <Loader2 className="size-4 animate-spin" /> : "Activate"}</Button>
-      </form>
+    <Card icon={KeyRound} title="Create Key">
+      {licenses.length === 0 && (
+        <Button className="w-full bg-gradient-brand" disabled={m.isPending} onClick={() => m.mutate()}>
+          {m.isPending ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />} Create Key
+        </Button>
+      )}
+      {!hasCredit && (
+        <p className="mt-3 text-sm text-muted-foreground">Your key needs credits to work. <Link to="/plan" className="font-semibold text-primary">Buy a plan</Link></p>
+      )}
       {licenses.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground">No license keys on your account yet.</p>
+        <p className="mt-3 text-sm text-muted-foreground">Press Create Key to get your extension key. It uses your account credits.</p>
       ) : (
         <ul className="mt-4 space-y-2">
           {licenses.map((l) => (
@@ -384,7 +386,7 @@ function LicenseCard({ licenses }: { licenses: License[] }) {
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
                 {l.status === "active" ? "Used in the extension" : l.status === "unused" ? "Ready to use in the extension" : `Status: ${l.status}`}
-                {" · "}{l.credits}/{l.initial_credits} credits · added {fmtDate(l.claimed_at)}
+                {" · "}uses account credits · added {fmtDate(l.claimed_at)}
               </p>
             </li>
           ))}
@@ -443,32 +445,6 @@ function PasswordCard({ hasEmailLogin }: { hasEmailLogin: boolean }) {
 }
 
 type T = (k: TKey) => string;
-
-function DailyBonusCard({ t, streak, claimed }: { t: T; streak: number; claimed: boolean }) {
-  const qc = useQueryClient();
-  const claim = useServerFn(claimDaily);
-  const m = useMutation({
-    mutationFn: () => claim(),
-    onSuccess: (r) => { toast.success(`+${r.reward} credits · day ${r.streak}`); qc.invalidateQueries({ queryKey: ["account"] }); },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not claim the bonus"),
-  });
-  const day = streak % 7 === 0 && streak > 0 && claimed ? 7 : streak % 7;
-  return (
-    <Card icon={Flame} title={t("dailyBonus")}>
-      <div className="mb-3 grid grid-cols-7 gap-1.5">
-        {Array.from({ length: 7 }, (_, i) => (
-          <div key={i} className={"grid h-10 place-items-center rounded-xl text-xs font-bold ring-1 ring-border " + (i < day ? "bg-gradient-brand text-primary-foreground" : "bg-card text-muted-foreground")}>
-            {i === 6 ? "25" : "5"}
-          </div>
-        ))}
-      </div>
-      <p className="mb-3 text-sm text-muted-foreground">{t("streak")}: <span className="font-bold text-navy">{streak}</span> · {t("bonusRule")}</p>
-      <Button className="w-full" disabled={claimed || m.isPending} onClick={() => m.mutate()}>
-        {m.isPending && <Loader2 className="size-4 animate-spin" />} {claimed ? t("claimed") : t("claim")}
-      </Button>
-    </Card>
-  );
-}
 
 function TimeCard({ t, lang }: { t: T; lang: string }) {
   const [now, setNow] = useState<Date | null>(null);
