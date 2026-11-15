@@ -43,6 +43,13 @@
       "when": 1794720173727,
       "tag": "0005_claim_requires_credits",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794722827547,
+      "tag": "0006_create_my_key",
+      "breakpoints": true
     }
   ]
 }

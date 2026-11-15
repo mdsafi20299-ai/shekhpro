@@ -95,3 +95,11 @@ export const applyReferral = createServerFn({ method: "POST" }).middleware([requ
     if (error) throw new Error(error.message);
     return r as unknown as { applied: boolean; reason?: string };
   });
+
+export const createMyKey = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { randomLicenseKey } = await import("./license-key");
+  const code = randomLicenseKey();
+  const { data, error } = await context.supabase.rpc("shekh_create_my_key", { p_code_hash: await hashSecret(code), p_label: code });
+  if (error) throw new Error(error.message);
+  return data as unknown as { label: string; created: boolean };
+});

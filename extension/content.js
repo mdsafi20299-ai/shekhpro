@@ -98,6 +98,10 @@
   let license = { active: false };
   let mode = "build";
   let pendingRequest = null;
+  // Out of credits → open the Buy Plan page.
+  function maybeBuyPlan(msg) {
+    if (/credit|recharge|balance/i.test(msg || "")) { try { window.open("https://shekhpro.lovable.app/plan", "_blank"); } catch (_) {} }
+  }
   async function licenseCall(action, extra = {}) {
     const result = await chrome.runtime.sendMessage({ type: "license", action, ...extra });
     if (!result || result.error) throw new Error(result?.error || "License service unavailable.");
@@ -499,7 +503,7 @@
       showNote((file ? T().noteFile : T().noteText) + " · " + T().creditsLeft + " " + res.credits);
     } catch (err) {
       armed = input; // let the next press send normally
-      showNote((err && err.message) || "Shekh Pro couldn't prepare this prompt.", "error");
+      showNote((err && err.message) || "Shekh Pro couldn't prepare this prompt.", "error"); maybeBuyPlan(err && err.message);
     } finally { converting = false; }
   }
   document.addEventListener("click", (e) => {
@@ -538,7 +542,7 @@
       else showToast(T().sentFail, "info");
       attachments.forEach(a => a.preview && URL.revokeObjectURL(a.preview));
       attachments = []; renderAttachments();
-    } catch (e) { showToast(e.message || "Preparation failed. No delivery claimed."); }
+    } catch (e) { showToast(e.message || "Preparation failed. No delivery claimed."); maybeBuyPlan(e.message); }
     finally { setSending(false); }
   }
   async function manualFallback() {
@@ -601,7 +605,7 @@
     e.preventDefault();
     const btn = $(".sp-activate"); if (btn.disabled) return; btn.disabled = true;
     try { await licenseCall("activate", { code: $(".sp-license-input").value.trim() }); $(".sp-license-input").value = ""; $(".sp-act-msg").textContent = ""; showToast("License active", "success"); textarea.focus(); }
-    catch(e) { const m = /invalid|redeemed|not found/i.test(e.message) ? "Invalid license key" : e.message; showToast(m); $(".sp-act-msg").textContent = m; } finally { btn.disabled = false; }
+    catch(e) { const m = /invalid|redeemed|not found/i.test(e.message) ? "Invalid license key" : e.message; showToast(m); $(".sp-act-msg").textContent = m; maybeBuyPlan(e.message); } finally { btn.disabled = false; }
   });
   for (const theme of ["light", "dark"]) $(".sp-" + theme).addEventListener("click", () => chrome.storage.local.set({ settings: { ...settings, theme } }));
   shadow.querySelectorAll("[data-mode]").forEach(btn => btn.addEventListener("click", () => { mode=btn.dataset.mode; shadow.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b===btn))); }));
