@@ -29,6 +29,20 @@
       "when": 1794567658114,
       "tag": "0003_referrals_streak_prompt_history",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794719967972,
+      "tag": "0004_license_requires_credits",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794720173727,
+      "tag": "0005_claim_requires_credits",
+      "breakpoints": true
     }
   ]
 }

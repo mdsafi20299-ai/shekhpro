@@ -19,12 +19,20 @@ export function AdminPanel() {
   const query = useQuery({ queryKey: ["shekh-admin"], queryFn: () => overview(), retry: false });
   const [tab, setTab] = useState("users");
   const [code, setCode] = useState("");
+  const [keyCredits, setKeyCredits] = useState("50");
+  const [newKey, setNewKey] = useState<{ code: string; credits: number } | null>(null);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
-  async function create() {
+  async function create(random: boolean) {
     if (busy) return;
+    const credits = parseInt(keyCredits || "0", 10) || 0;
     setBusy(true);
-    try { await manage({ data: { action: "create", code } }); setCode(""); await query.refetch(); toast.success("License created with 50 credits"); }
+    try {
+      const r = await manage({ data: { action: "create", credits, ...(random ? {} : { code: code.trim() }) } });
+      if ("code" in r && r.code) setNewKey({ code: r.code, credits });
+      setCode(""); await query.refetch();
+      toast.success(credits >= 2 ? `Key created with ${credits} credits` : "Key created with 0 credits — it won't work until it has credits");
+    }
     catch (error) { toast.error(error instanceof Error ? error.message : "Could not create license"); }
     finally { setBusy(false); }
   }
@@ -46,9 +54,22 @@ export function AdminPanel() {
     {tab==="users" && <UsersTab users={data.users} refetch={query.refetch} />}
     {tab==="payments" && <PaymentsTab payments={data.payments} refetch={query.refetch} />}
     {tab==="licenses" && <>
-      <div className="flex gap-2"><Input aria-label="New license code" value={code} onChange={e => setCode(e.target.value)} placeholder="New license code"/><Button disabled={busy || code.trim().length<6} onClick={create}>Create</Button></div>
+      <div className="glass space-y-3 rounded-2xl p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="text-sm font-semibold text-navy" htmlFor="key-credits">Credits</label>
+          <Input id="key-credits" className="w-28" inputMode="numeric" value={keyCredits} onChange={e => setKeyCredits(e.target.value.replace(/[^0-9]/g, ""))} />
+          <Button disabled={busy} onClick={() => create(true)}>Create Key</Button>
+        </div>
+        <div className="flex gap-2"><Input aria-label="Custom license code" value={code} onChange={e => setCode(e.target.value)} placeholder="Or type your own key"/><Button variant="outline" disabled={busy || code.trim().length<6} onClick={() => create(false)}>Create</Button></div>
+        <p className="text-xs text-muted-foreground">A key works only while it has at least 2 credits (one prompt).</p>
+        {newKey && <div className="flex flex-wrap items-center gap-2 rounded-xl bg-primary/10 p-3">
+          <code className="min-w-0 flex-1 break-all font-bold text-primary">{newKey.code}</code>
+          <span className="text-xs text-navy">{newKey.credits} credits</span>
+          <Button size="sm" variant="outline" onClick={() => navigator.clipboard.writeText(newKey.code).then(() => toast.success("Key copied"), () => toast.error("Copy failed — select the key"))}>Copy</Button>
+        </div>}
+      </div>
       <Input aria-label="Search licenses" placeholder="Search licenses" value={search} onChange={e=>setSearch(e.target.value)}/>
-      <div className="divide-y divide-border">{licenses.map(l=><div key={l.id} className="flex flex-wrap items-center gap-2 py-3"><span className="min-w-0 flex-1 break-all font-semibold">{l.code_label}<small className="block font-normal text-muted-foreground">{l.status} · {l.credits}/{l.initial_credits} credits</small></span><Button variant="outline" size="sm" onClick={async()=>{try{await manage({data:{action:"status",id:l.id,status:["active","unused"].includes(l.status)?"disabled":"active"}}); await query.refetch();}catch(e){toast.error(e instanceof Error?e.message:"Update failed");}}}>{["active","unused"].includes(l.status)?"Disable":"Enable"}</Button></div>)}</div>
+      <div className="divide-y divide-border">{licenses.map(l=><div key={l.id} className="flex flex-wrap items-center gap-2 py-3"><span className="min-w-0 flex-1 break-all font-semibold">{l.code_label}<small className="block font-normal text-muted-foreground">{l.status} · {l.credits}/{l.initial_credits} credits{l.credits < 2 && !["disabled","revoked"].includes(l.status) ? " · no credits, won't work" : ""}</small></span><Button variant="outline" size="sm" onClick={async()=>{try{await manage({data:{action:"status",id:l.id,status:["active","unused"].includes(l.status)?"disabled":"active"}}); await query.refetch();}catch(e){toast.error(e instanceof Error?e.message:"Update failed");}}}>{["active","unused"].includes(l.status)?"Disable":"Enable"}</Button></div>)}</div>
     </>}
     {tab==="transactions" && <div className="divide-y divide-border">{data.transactions.length===0 && <p>No transactions yet.</p>}{data.transactions.map(t=><div className="py-3" key={t.id}><strong>{t.amount} credits · Balance {t.balance}</strong><p className="text-sm">Manual prompt prepared · {new Date(t.created_at).toLocaleString()}</p></div>)}</div>}
     {tab==="versions" && data.versions.map(v=><div key={v.id} className="border-y border-border py-4"><strong>Version {v.version}</strong><p>{v.published?"Published package":"Draft"}</p><p className="break-all text-sm text-muted-foreground">{v.download_path}</p></div>)}

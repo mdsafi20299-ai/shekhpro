@@ -24,3 +24,9 @@
 - [ ] Extension uses profile credits
 - [ ] Buy credits page: bKash/Nagad manual + WhatsApp 01867143323
 - [ ] Compact mobile layouts
+
+## prompt-18
+- [x] Lovable Ask Bar: 1st Send → Prompt.txt + "Prompt" label (2 credits, saved to account history), 2nd Send sends as Shekh Pro
+- [x] Extension Ask Bar sends as Prompt.txt
+- [x] Admin Create Key: random keys with chosen credits; 0-credit keys refused
+- [ ] Live check on lovable.dev (needs the user to load v1.4.0 and publish)

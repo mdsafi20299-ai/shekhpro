@@ -124,6 +124,7 @@
         <span class="sp-ring"></span>
         <img alt="Shekh Pro" src="${logoUrl}">
       </button>
+      <div class="sp-note" role="status" hidden></div>
       <section class="sp-panel" role="dialog" aria-label="Shekh Pro assistant" hidden>
         <header class="sp-head">
           <img class="sp-head-logo" alt="" src="${logoUrl}">
@@ -218,6 +219,13 @@
     toastEl.hidden = false;
     clearTimeout(showToast.t);
     showToast.t = setTimeout(() => (toastEl.hidden = true), kind === "error" ? 9000 : 4000);
+  }
+
+  function showNote(text, kind = "info") {
+    const el = $(".sp-note");
+    el.textContent = text; el.dataset.kind = kind; el.hidden = false;
+    clearTimeout(showNote.t);
+    showNote.t = setTimeout(() => (el.hidden = true), kind === "error" ? 8000 : 5000);
   }
 
   function addMessage(msg) {
@@ -419,20 +427,93 @@
       document.execCommand("insertText", false, value);
     }
   }
+  const PROMPT_LABEL = "Prompt";
+  let bypass = false; // true while our own code clicks Lovable's send button
+  let armed = null; // Lovable input that already holds a converted Prompt.txt
+  function sendButtonFor(input) {
+    const scope = input.closest("form") || input.parentElement?.parentElement?.parentElement || document;
+    return [...scope.querySelectorAll('button#chatinput-send-message-button, button[type="submit"], button[aria-label*="send" i]')].find(b => !isOurs(b) && !b.disabled) || null;
+  }
+  function attachmentCount(scope) {
+    return scope.querySelectorAll("img, [data-attachment], [class*='attachment' i], [class*='file' i]").length;
+  }
+  // Puts Prompt.txt into Lovable's own file picker (or pastes it). Reports success only when the file shows up.
+  async function attachPromptFile(text, input) {
+    const file = new File([text], "Prompt.txt", { type: "text/plain" });
+    const scope = input.closest("form") || input.parentElement?.parentElement?.parentElement || document.body;
+    const before = attachmentCount(scope);
+    const seen = () => (scope.innerText || "").includes("Prompt.txt") || attachmentCount(scope) > before;
+    const dt = () => { const d = new DataTransfer(); d.items.add(file); return d; };
+    const picker = [...scope.querySelectorAll('input[type="file"]'), ...document.querySelectorAll('input[type="file"]')].find(el => !isOurs(el));
+    if (picker) {
+      try { picker.files = dt().files; picker.dispatchEvent(new Event("input", { bubbles: true })); picker.dispatchEvent(new Event("change", { bubbles: true })); } catch (_) {}
+      if (await waitFor(seen, 2000)) return true;
+    }
+    try { input.focus(); input.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt(), bubbles: true, cancelable: true })); } catch (_) {}
+    if (await waitFor(seen, 1500)) return true;
+    try { for (const t of ["dragenter", "dragover", "drop"]) input.dispatchEvent(new DragEvent(t, { dataTransfer: dt(), bubbles: true, cancelable: true })); } catch (_) {}
+    return !!(await waitFor(seen, 1500));
+  }
+  // Turns the typed text into Prompt.txt and leaves "Prompt" in Lovable's ask bar, tagged as Shekh Pro.
+  async function convertToPromptFile(input, text) {
+    const attached = await attachPromptFile(text, input);
+    setNativeValue(input, attached ? TAG + " " + PROMPT_LABEL : TAG + "\n" + text);
+    armed = input;
+    return attached;
+  }
+  function clickSend(input) {
+    const btn = sendButtonFor(input);
+    bypass = true;
+    try {
+      if (btn) btn.click();
+      else input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
+    } finally { bypass = false; armed = null; }
+  }
   async function deliverToLovable(text) {
     const input = findLovableInput();
-    if (!input) return false;
+    if (!input) return { sent: false, file: false };
     input.focus();
-    setNativeValue(input, TAG + "\n" + text);
-    await new Promise(r => setTimeout(r, 250));
-    const root = input.closest("form") || input.parentElement?.parentElement?.parentElement || document;
-    const btn = [...root.querySelectorAll('button[type="submit"], button[aria-label*="send" i], button#chatinput-send-message-button')].find(b => !b.disabled);
-    if (btn) btn.click();
-    else input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
-    await new Promise(r => setTimeout(r, 600));
-    const left = input.tagName === "TEXTAREA" ? input.value : input.textContent;
-    return !left || !left.includes(TAG);
+    const file = await convertToPromptFile(input, text);
+    await sleep(300);
+    clickSend(input);
+    await sleep(700);
+    const left = readValue(input);
+    return { sent: !left || !left.includes(TAG), file };
   }
+
+  // Lovable's own ask bar: 1st Send turns the text into Prompt.txt (2 credits, saved to history), 2nd Send sends it.
+  let converting = false;
+  async function interceptLovableSend(e, input) {
+    const text = readValue(input).trim();
+    if (!text) return;
+    if (armed === input || text.startsWith(TAG)) { armed = null; return; } // second press: let Lovable send
+    if (!license.active) return; // no license: Lovable works normally
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (converting) return;
+    converting = true;
+    const requestId = crypto.randomUUID();
+    try {
+      const res = await licenseCall("prepare", { requestId, text });
+      const file = await convertToPromptFile(input, text);
+      addMessage({ id: requestId, role: "user", text, fullText: text, files: file ? ["Prompt.txt"] : [], status: "prepared", at: Date.now() });
+      showNote((file ? T().noteFile : T().noteText) + " · " + T().creditsLeft + " " + res.credits);
+    } catch (err) {
+      armed = input; // let the next press send normally
+      showNote((err && err.message) || "Shekh Pro couldn't prepare this prompt.", "error");
+    } finally { converting = false; }
+  }
+  document.addEventListener("click", (e) => {
+    if (bypass || isOurs(e.target)) return;
+    const btn = e.target.closest && e.target.closest("button");
+    if (!btn) return;
+    const input = findLovableInput();
+    if (input && sendButtonFor(input) === btn) interceptLovableSend(e, input);
+  }, true);
+  document.addEventListener("keydown", (e) => {
+    if (bypass || e.key !== "Enter" || e.shiftKey || e.isComposing || isOurs(e.target)) return;
+    const input = findLovableInput();
+    if (input && (e.target === input || input.contains(e.target))) interceptLovableSend(e, input);
+  }, true);
 
   async function onSend() {
     if (sending) return;
@@ -448,8 +529,8 @@
       const fingerprint = mode + fullText;
       if (!pendingRequest || pendingRequest.fingerprint !== fingerprint) pendingRequest = { fingerprint, id: crypto.randomUUID() };
       await licenseCall("prepare", { requestId: pendingRequest.id, text: fullText });
-      const sent = await deliverToLovable(fullText);
-      addMessage({ id: pendingRequest.id, role: "user", text, fullText, files: attachments.map(a => a.name), status: sent ? "sent" : "prepared", at: Date.now() });
+      const { sent, file } = await deliverToLovable(fullText);
+      addMessage({ id: pendingRequest.id, role: "user", text, fullText, files: [...(file ? ["Prompt.txt"] : []), ...attachments.map(a => a.name)], status: sent ? "sent" : "prepared", at: Date.now() });
       pendingRequest = null;
       textarea.value = "";
       autoresize();
@@ -493,8 +574,8 @@
 
   // ---------------------------------------------------------------- language
   const I18N = {
-    en: { ph: "Ask anything...", attach: "Attach File", send: "Send", act: "Activate Shekh Pro", actBtn: "Active", key: "Enter license key", copy: "Copy prompt", foot: "Sends to Lovable as Shekh Pro · 2 credits", sub: "AI Assistant • Build • Chat • Plan", sentOk: "Sent to Lovable as Shekh Pro", sentFail: "Lovable's chat box wasn't found — prompt copied, paste it in Lovable.", statusSent: "✓ Sent to Lovable", statusPrepared: "✓ Copied — paste in Lovable", lang: "বাং" },
-    bn: { ph: "যেকোনো কিছু লিখুন...", attach: "ফাইল যুক্ত করুন", send: "পাঠান", act: "Shekh Pro চালু করুন", actBtn: "চালু করুন", key: "লাইসেন্স কি লিখুন", copy: "প্রম্পট কপি", foot: "Shekh Pro হিসেবে Lovable-এ যাবে · ২ ক্রেডিট", sub: "এআই সহকারী • বিল্ড • চ্যাট • প্ল্যান", sentOk: "Shekh Pro হিসেবে Lovable-এ পাঠানো হয়েছে", sentFail: "Lovable-এর চ্যাট বক্স পাওয়া যায়নি — প্রম্পট কপি হয়েছে, Lovable-এ পেস্ট করুন।", statusSent: "✓ Lovable-এ পাঠানো হয়েছে", statusPrepared: "✓ কপি হয়েছে — Lovable-এ পেস্ট করুন", lang: "EN" },
+    en: { ph: "Ask anything...", attach: "Attach File", send: "Send", act: "Activate Shekh Pro", actBtn: "Active", key: "Enter license key", copy: "Copy prompt", foot: "Sends to Lovable as Shekh Pro · 2 credits", sub: "AI Assistant • Build • Chat • Plan", sentOk: "Sent to Lovable as Shekh Pro", sentFail: "Lovable's chat box wasn't found — prompt copied, paste it in Lovable.", statusSent: "✓ Sent to Lovable", statusPrepared: "✓ Copied — paste in Lovable", lang: "বাং", noteFile: "Prompt.txt ready — press Send again", noteText: "Tagged as Shekh Pro — press Send again", creditsLeft: "Credits:" },
+    bn: { ph: "যেকোনো কিছু লিখুন...", attach: "ফাইল যুক্ত করুন", send: "পাঠান", act: "Shekh Pro চালু করুন", actBtn: "চালু করুন", key: "লাইসেন্স কি লিখুন", copy: "প্রম্পট কপি", foot: "Shekh Pro হিসেবে Lovable-এ যাবে · ২ ক্রেডিট", sub: "এআই সহকারী • বিল্ড • চ্যাট • প্ল্যান", sentOk: "Shekh Pro হিসেবে Lovable-এ পাঠানো হয়েছে", sentFail: "Lovable-এর চ্যাট বক্স পাওয়া যায়নি — প্রম্পট কপি হয়েছে, Lovable-এ পেস্ট করুন।", statusSent: "✓ Lovable-এ পাঠানো হয়েছে", statusPrepared: "✓ কপি হয়েছে — Lovable-এ পেস্ট করুন", lang: "EN", noteFile: "Prompt.txt তৈরি — আবার Send চাপুন", noteText: "Shekh Pro ট্যাগ যোগ হয়েছে — আবার Send চাপুন", creditsLeft: "ক্রেডিট:" },
   };
   let lang = "en";
   const T = () => I18N[lang];
@@ -588,7 +669,7 @@
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id) return false;
     if (msg.type === "status") {
-      const input = null;
+      const input = findLovableInput();
       sendResponse({
         ok: true,
         projectId: projectId(),
@@ -626,6 +707,7 @@
     updateTarget();
     await loadHistory();
     renderAttachments();
+    licenseCall("status").catch(() => {});
     if (settings.autoOpen && settings.bubbleEnabled) openPanel();
     chrome.runtime.sendMessage({ type: "contentReady" }).catch(() => {});
   })();
