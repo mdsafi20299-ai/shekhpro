@@ -23,6 +23,28 @@
       lines.push("", kind === "improve" ? "Prompt to improve:" : "Idea:", text);
       return lines.join("\n");
     },
+    safeFilename(name, lang, index) {
+      const ext = { js: "js", jsx: "jsx", ts: "ts", tsx: "tsx", javascript: "js", typescript: "ts", html: "html", css: "css", json: "json", sql: "sql", py: "py", python: "py", bash: "sh", sh: "sh", md: "md", yaml: "yml", yml: "yml" }[String(lang || "").toLowerCase()] || "txt";
+      const base = String(name || "").split(/[\\/]/).pop().replace(/[^\w.\-]/g, "").replace(/^\.+/, "").slice(0, 80);
+      return base && /\.[a-z0-9]{1,8}$/i.test(base) ? base : "shekh-pro-" + (index + 1) + "." + ext;
+    },
+    codeBlocks(text) {
+      const src = String(text || ""), out = [], re = /```([^\n`]*)\n([\s\S]*?)```/g;
+      let m;
+      while ((m = re.exec(src))) {
+        const info = m[1].trim().split(/\s+/), lang = (info[0] || "").split(":")[0];
+        let file = (info[0] || "").includes(":") ? info[0].split(":").slice(1).join(":") : info.slice(1).join(" ").replace(/^(title|file(name)?)=/i, "").replace(/["']/g, "");
+        if (!file) { const prev = src.slice(0, m.index).trimEnd().split("\n").pop() || ""; const f = prev.match(/([\w.\-/]+\.[a-z0-9]{1,8})\b/i); if (f) file = f[1]; }
+        out.push({ lang, path: file || "", filename: rules.safeFilename(file, lang, out.length), code: m[2].replace(/\n$/, "") });
+      }
+      return out;
+    },
+    errorReport(lines) {
+      const seen = new Set(), keep = [];
+      for (const raw of lines || []) { const line = String(raw || "").replace(/\s+\n/g, "\n").trim().slice(0, 800); if (line && !seen.has(line)) { seen.add(line); keep.push(line); } }
+      if (!keep.length) return "";
+      return ("Fix these errors from my Lovable project:\n\n" + keep.slice(-15).join("\n\n")).slice(0, 6000);
+    },
   };
   root.ShekhWorkflow = rules;
 })(globalThis);
