@@ -201,6 +201,7 @@ export type Database = {
           download_path: string
           id: string
           published: boolean
+          release_notes: string
           version: string
         }
         Insert: {
@@ -208,6 +209,7 @@ export type Database = {
           download_path: string
           id?: string
           published?: boolean
+          release_notes?: string
           version: string
         }
         Update: {
@@ -215,6 +217,7 @@ export type Database = {
           download_path?: string
           id?: string
           published?: boolean
+          release_notes?: string
           version?: string
         }
         Relationships: []
@@ -227,9 +230,13 @@ export type Database = {
           code_label: string
           created_at: string
           credits: number
+          device_browser: string | null
           device_hash: string | null
+          device_name: string | null
+          device_platform: string | null
           id: string
           initial_credits: number
+          last_active_at: string | null
           owner_user_id: string | null
           status: string
         }
@@ -240,9 +247,13 @@ export type Database = {
           code_label: string
           created_at?: string
           credits?: number
+          device_browser?: string | null
           device_hash?: string | null
+          device_name?: string | null
+          device_platform?: string | null
           id?: string
           initial_credits?: number
+          last_active_at?: string | null
           owner_user_id?: string | null
           status?: string
         }
@@ -253,9 +264,13 @@ export type Database = {
           code_label?: string
           created_at?: string
           credits?: number
+          device_browser?: string | null
           device_hash?: string | null
+          device_name?: string | null
+          device_platform?: string | null
           id?: string
           initial_credits?: number
+          last_active_at?: string | null
           owner_user_id?: string | null
           status?: string
         }
@@ -445,6 +460,7 @@ export type Database = {
             }
             Returns: Json
           }
+      shekh_release_device: { Args: { p_license_id: string }; Returns: Json }
       shekh_review_payment: {
         Args: { p_approve: boolean; p_note?: string; p_request_id: string }
         Returns: Json
