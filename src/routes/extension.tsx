@@ -114,7 +114,7 @@ const TROUBLESHOOTING = [
 
 function ExtensionPage() {
   const [platform, setPlatform] = useState<Platform>("desktop");
-  const current = PLATFORMS.find((p) => p.id === platform) ?? PLATFORMS[0];
+  const current = PLATFORMS.find((p) => p.id === platform) ?? PLATFORMS[0]!;
   const CurrentIcon = current.icon;
   return (
     <div className="space-y-8">
