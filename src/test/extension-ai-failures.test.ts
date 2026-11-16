@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -20,11 +20,12 @@ import { handleExtensionAI } from "@/lib/ai/extension.server";
 const jobId = "bd9a13d4-73f8-4ee5-a2f3-032e20c046a3";
 function request(action = "run", signal?: AbortSignal) {
   return new Request("http://localhost:8080/api/public/extension-ai", {
-    method: "POST", signal,
+    method: "POST", ...(signal ? { signal } : {}),
     body: JSON.stringify({ action, deviceToken: "a".repeat(64), jobId,
       ...(action === "run" ? { prompt: "Explain a simple function", task: "chat" } : {}) }),
   });
 }
+afterEach(() => vi.unstubAllEnvs());
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv("LOVABLE_API_KEY", "test-only-key");
@@ -74,6 +75,6 @@ describe("Internal AI completion-only debit boundary", () => {
     expect(events.at(-1).job).toMatchObject({ status: "completed", charged: 2 });
     const completed = mocks.rpc.mock.calls.filter(([name, args]) => name === "shekh_ai_finish" && args.p_status === "completed");
     expect(completed).toHaveLength(1);
-    expect(completed[0][1].p_response).toBe("Complete answer");
+    expect(completed[0]?.[1].p_response).toBe("Complete answer");
   });
 });
