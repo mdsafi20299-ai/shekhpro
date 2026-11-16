@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Shekh Pro \u2013 AI Assistant for Lovable",
   "short_name": "Shekh Pro",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Shekh Pro AI assistant for Lovable: prompt engine, code and bug-fix help, Prompt.txt and completion-only credits.",
   "permissions": [
     "storage"

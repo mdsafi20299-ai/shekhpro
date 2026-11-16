@@ -1,4 +1,11 @@
 # Shekh Pro work
+## Extension 2.3.0 — Shekh Pro AI only
+- [x] Remove Lovable Build mode and all Ask Bar injection / Send-click paths; use Shekh Pro AI only.
+- [x] Keep Prompt.txt preparation and internal Send; preserve complete-answer-only Shekh Pro credit charging.
+- [x] Make the extension popup, website page, release notes and README clearly state the credit-safe workflow.
+- [ ] Run focused and full tests; rebuild and inspect the downloadable ZIP.
+- [ ] Publish the 2.3.0 release record so installed extensions can discover the update.
+
 ## prompt-21 verification and publish
 - [x] Verify the reported hook error: named imports correct; regression test and build pass.
 - [x] Add deterministic route tests for cancellation/upstream network failure (no completion call), and one completion call only after output ends; all 38 tests pass. These use simulated upstream/storage, not live wallet failure injection.

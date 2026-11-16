@@ -63,8 +63,8 @@ async function refreshStatus() {
   $("open-assistant").disabled = false;
   onLovableReady = true;
   if (s.manualOnly) {
-    setPill(pill, "Manual send ready", "ok");
-    detail.textContent = "Open the assistant, activate a license, then prepare and copy your prompt.";
+    setPill(pill, "Shekh Pro AI ready", "ok");
+    detail.textContent = "Prompts go only to Shekh Pro AI. The extension never uses Lovable's Ask Bar or Send.";
   } else if (s.chatInputFound) {
     setPill(pill, "Connected to Lovable", "ok");
     detail.textContent = s.projectId ? "Project " + s.projectId : "Lovable home – messages start a new project.";

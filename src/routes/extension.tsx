@@ -13,9 +13,9 @@ export const Route = createFileRoute("/extension")({
   head: () => ({
     meta: [
       { title: "Shekh Pro Extension – AI assistant for Lovable on every device" },
-      { name: "description", content: "Download Shekh Pro 2.0: AI prompt engine, code and bug-fix help for Lovable. Install guides for desktop, Android and iPhone." },
-      { property: "og:title", content: "Shekh Pro Extension 2.0" },
-      { property: "og:description", content: "Your AI Development Assistant. Everywhere You Build. Install guides, release notes and troubleshooting." },
+      { name: "description", content: "Download Shekh Pro 2.3: prompt, code and bug-fix help using Shekh Pro AI. The extension does not submit to Lovable's Ask Bar." },
+      { property: "og:title", content: "Shekh Pro Extension 2.3" },
+      { property: "og:description", content: "Use Shekh Pro AI in a separate assistant on lovable.dev. Prompts stay out of Lovable's Ask Bar." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -42,11 +42,11 @@ function ResumeDownload() {
 }
 
 const FEATURES = [
-  { icon: Zap, text: "Floating AI assistant on Lovable.dev" },
+  { icon: Zap, text: "Floating Shekh Pro AI assistant on lovable.dev" },
   { icon: Wand2, text: "AI Prompt Engine · Improve & Generate" },
   { icon: Bug, text: "Code Assistant, Bug Fix & Project Planner" },
   { icon: Mic, text: "Voice input where the browser allows it" },
-  { icon: Paperclip, text: "Prompt.txt & TXT download" },
+  { icon: Paperclip, text: "Prompt.txt preparation & answer download" },
   { icon: ShieldCheck, text: "Secure keys · credits charged only after a complete answer" },
 ];
 
@@ -127,7 +127,7 @@ function ExtensionPage() {
           <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
             SHEKH <span className="text-gradient-brand">PRO</span> EXTENSION
           </h1>
-          <p className="mt-3 text-lg text-navy">Your AI Development Assistant. Everywhere You Build.</p>
+          <p className="mt-3 text-lg text-navy">Shekh Pro AI works in its own assistant. Prompts never go to Lovable’s Ask Bar or Send.</p>
           <div className="mt-5"><DownloadButton /></div>
         </div>
         <MockEditor />
@@ -215,7 +215,7 @@ function ExtensionPage() {
           ))}
         </ol>
         <p className="mt-3 text-sm text-muted-foreground">
-          A complete AI answer costs 2 Shekh Pro credits; failed or cancelled work costs nothing. Shekh Pro credits are separate from Lovable's own credits, and Lovable Build may use Lovable credits.
+          Prompt.txt prepares your request for Shekh Pro AI; Send returns the answer inside the extension. A complete answer costs 2 Shekh Pro credits; failed or cancelled work costs nothing. The extension never submits to Lovable’s AI or Ask Bar.
         </p>
       </section>
 

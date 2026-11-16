@@ -1,9 +1,10 @@
 /** Current extension release shown on the website. Keep in sync with extension/manifest.json. */
-export const EXTENSION_VERSION = "2.2.0";
+export const EXTENSION_VERSION = "2.3.0";
 
 export const RELEASE_NOTES = [
+  "Credit-safe mode: all prompts go to Shekh Pro AI; the extension never writes to Lovable's Ask Bar or clicks Lovable Send.",
+  "Prompt.txt prepares the complete request for Shekh Pro AI. Send returns the answer inside the extension; complete answers use 2 Shekh Pro credits, while failed or cancelled jobs use none.",
   "Primary and Secondary server buttons: if one server is down, Shekh Pro switches to the other automatically.",
-  "Lovable Build mode now places your prompt (or Prompt.txt) in Lovable's ask bar and Send submits it through Lovable. Lovable's own credits apply; Shekh Pro charges nothing for this.",
   "One-click Copy and Download for every code file in an AI answer.",
   "Bug Fix: Capture errors button collects error messages from the Lovable page for you.",
   "New popup dashboard: license, available and used credits, expiry, connected device and AI status.",
