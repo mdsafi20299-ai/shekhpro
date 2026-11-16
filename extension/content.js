@@ -474,12 +474,15 @@
       showToast("Automatic submission and result verification are unsupported. Use Lovable's own Send.", "info");
       return;
     }
-    const jobId = crypto.randomUUID(); runningJob = jobId;
+    const fingerprint = mode + ":" + prepared.text;
+    if (!pendingRequest || pendingRequest.fingerprint !== fingerprint) pendingRequest = { fingerprint, id: crypto.randomUUID() };
+    const jobId = pendingRequest.id; runningJob = jobId;
     setSending(true); status(lang === "bn" ? "কাজ চলছে" : "Processing");
     try {
       const result = await chrome.runtime.sendMessage({ type: "ai", action: "run", jobId, prompt: prepared.text, task: mode });
       if (!result || result.error) throw new Error(result?.error || "Internal AI connection lost. Recover history.");
       if (result.job) recordJob(result.job);
+      if (["completed", "failed", "cancelled"].includes(result.job?.status)) pendingRequest = null;
       if (result.job?.status === "completed") {
         textarea.value = ""; prepared = null; autoresize();
         attachments.forEach(a => a.preview && URL.revokeObjectURL(a.preview)); attachments = []; renderAttachments();

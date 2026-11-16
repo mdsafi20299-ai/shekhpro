@@ -13,7 +13,7 @@ export const Route = createFileRoute("/extension")({
       { title: "Download Shekh Pro for Chrome – Lovable.dev assistant" },
       { name: "description", content: "Download the Shekh Pro Chrome extension and install it in a minute. Works in Chrome, Edge, Brave, Arc and Opera." },
       { property: "og:title", content: "Download Shekh Pro for Chrome" },
-      { property: "og:description", content: "Install the Shekh Pro extension and chat with your Lovable projects from a floating assistant." },
+      { property: "og:description", content: "Install Shekh Pro Internal AI with completion-only credits, job recovery and Prompt.txt export." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -41,8 +41,8 @@ function ResumeDownload() {
 
 const FEATURES = [
   { icon: Zap, text: "Floating AI assistant on Lovable.dev" },
-  { icon: MessageSquareText, text: "Prepare prompts, then paste into Lovable" },
-  { icon: Paperclip, text: "Attach images, PDFs and code files" },
+  { icon: MessageSquareText, text: "Internal AI · code, bug fixes and plans" },
+  { icon: Paperclip, text: "Prompt.txt export · text/code attachments" },
   { icon: Crown, text: "Works with new & existing projects" },
   { icon: Palette, text: "Light & dark themes" },
   { icon: ShieldCheck, text: "Secure licenses · 50 trial credits" },
@@ -95,7 +95,7 @@ function ExtensionPage() {
         <DownloadButton />
         <div className="glass mx-auto flex w-fit items-center gap-3 rounded-full px-4 py-2 text-sm text-navy">
           <Chrome className="size-5 text-primary" /> Available for Google Chrome
-          <span className="h-4 w-px bg-border" /> Manifest V3 · v1.1.0
+          <span className="h-4 w-px bg-border" /> Manifest V3 · v1.6.0
         </div>
       </section>
 
@@ -127,7 +127,7 @@ function ExtensionPage() {
           ))}
         </ol>
         <p className="mt-4 text-sm text-muted-foreground">
-          Click the small Shekh Pro bubble, activate your license, then prepare a prompt for 2 credits. Paste it into Lovable and send it yourself. Attach images and PDFs directly in Lovable. Quttea is supported only if its version allows compatible Manifest V3 extensions.
+          Activate your key, write a prompt, press Prompt.txt, then Send in Shekh Pro AI. A complete AI answer costs 2 credits; failed or cancelled work costs nothing. Copy the result and apply it manually. Lovable Build uses Lovable's own Send and may use Lovable credits; Shekh Pro does not charge for unverified Lovable work. Quttea requires compatible Manifest V3 support.
         </p>
       </section>
     </div>
