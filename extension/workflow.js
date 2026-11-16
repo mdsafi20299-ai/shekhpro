@@ -9,7 +9,7 @@
     },
     hasPromptAttachment(input) {
       const form = input?.closest("form");
-      return !!form && [...form.querySelectorAll('[data-attachment], [title], [aria-label], button, span')].some(el => /(^|\s)Prompt\.txt(\s|$)/.test([el.textContent, el.getAttribute("title"), el.getAttribute("aria-label")].filter(Boolean).join(" "));
+      return !!form && [...form.querySelectorAll('[data-attachment], [title], [aria-label], button, span')].some(el => /(^|\s)Prompt\.txt(\s|$)/.test([el.textContent, el.getAttribute("title"), el.getAttribute("aria-label")].filter(Boolean).join(" ")));
     },
   };
   root.ShekhWorkflow = rules;
