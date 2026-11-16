@@ -16,9 +16,14 @@ export async function handleLicense(body: unknown) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const deviceHash = await hashSecret(input.deviceToken);
   if (input.action === "status") {
-    const { data, error } = await supabaseAdmin.from("licenses").select("credits,initial_credits,status,code_label").eq("device_hash", deviceHash).maybeSingle();
+    const { data, error } = await supabaseAdmin.from("licenses").select("credits,initial_credits,status,code_label,owner_user_id").eq("device_hash", deviceHash).maybeSingle();
     if (error) throw error;
     if (!data || data.status !== "active") return { active: false };
+    if (data.owner_user_id) {
+      const wallet = await supabaseAdmin.from("account_wallets").select("balance,total_received").eq("user_id", data.owner_user_id).maybeSingle();
+      if (wallet.error) throw new Error("Could not sync account credits.");
+      return { active: true, credits: wallet.data?.balance ?? 0, initialCredits: wallet.data?.total_received ?? 0, label: data.code_label };
+    }
     return { active: true, credits: data.credits, initialCredits: data.initial_credits, label: data.code_label };
   }
   const result = input.action === "activate"
