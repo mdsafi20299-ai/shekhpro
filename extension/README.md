@@ -1,6 +1,6 @@
 # Shekh Pro – AI Assistant for Lovable (Chrome extension, Manifest V3)
 
-Shekh Pro 2.1.0 adds one-click Copy/Download for each code file in an answer and a Bug Fix "Capture errors" button. 2.0.0 added a popup dashboard (license, credits, expiry, device, AI status), the AI Prompt Engine (Improve/Generate), Code Assistant and Bug Fix tasks, voice input, TXT download and an update notice. Updates install by downloading the new ZIP and reloading it in chrome://extensions.
+Shekh Pro 2.2.0 adds Primary/Secondary server buttons with automatic switching, and Lovable Build mode now places the prompt in Lovable's ask bar and Send submits it through Lovable (Lovable credits apply, no Shekh Pro charge). 2.1.0 added one-click Copy/Download for each code file in an answer and a Bug Fix "Capture errors" button. 2.0.0 added a popup dashboard (license, credits, expiry, device, AI status), the AI Prompt Engine (Improve/Generate), Code Assistant and Bug Fix tasks, voice input, TXT download and an update notice. Updates install by downloading the new ZIP and reloading it in chrome://extensions.
 Activate a license, write a prompt, press Prompt.txt, then Send. A validated complete AI answer
 costs 2 credits once; failed/cancelled jobs cost nothing. Internal AI does not use Lovable Ask/Build.
 The app owner's AI service has separate usage costs; Shekh Pro wallet credits do not pay Lovable editor credits.
@@ -27,8 +27,9 @@ The app owner's AI service has separate usage costs; Shekh Pro wallet credits do
   the message as code blocks, which always works.
 
 ## Lovable Build and manual apply
-- Lovable mode downloads an actual Prompt.txt; attach it yourself using Lovable's own file picker.
-- Send stays disabled until a visible Prompt.txt label is detected in a uniquely identified composer.
+- Lovable mode attaches Prompt.txt to Lovable's ask bar when possible (otherwise types the prompt there), tagged "🔵 Shekh Pro ✓".
+- Send then clicks Lovable's own Send after a one-time warning. Lovable's credits are used; Shekh Pro credits are not.
+- If Lovable's ask bar isn't found, Prompt.txt downloads instead and nothing is sent.
 - The extension never intercepts Lovable Send or writes into its editor. Use Lovable's own Send;
   Lovable credits may apply. Shekh Pro does not charge for unverified Lovable work.
 - Internal AI results can be inspected and copied; apply manually. No automatic edit or tested build is claimed.
