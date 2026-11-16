@@ -100,6 +100,7 @@
   let pendingRequest = null;
   let engine = "internal";
   let prepared = null;
+  let lovableConfirmed = false;
   let runningJob = null;
   // Out of credits → open the Buy Plan page.
   function maybeBuyPlan(msg) {
@@ -504,10 +505,22 @@
     if (engine === "internal") {
       prepared = { text, engine, file }; status(lang === "bn" ? "পাঠানোর জন্য প্রস্তুত" : "Waiting for Send");
     } else {
-      const url = URL.createObjectURL(file); const a = document.createElement("a"); a.href = url; a.download = "Prompt.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
-      prepared = { text, engine, file, attached: false };
-      showToast(lang === "bn" ? "Prompt.txt নিজে Lovable-এ যুক্ত করুন। Lovable ক্রেডিট খরচ হতে পারে; Shekh Pro চার্জ নেই।" : "Attach Prompt.txt yourself in Lovable. Lovable credits may apply; no Shekh Pro charge.", "info");
-      status("Attaching Prompt.txt");
+      const input = findLovableInput();
+      if (!input) {
+        const url = URL.createObjectURL(file); const a = document.createElement("a"); a.href = url; a.download = "Prompt.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+        prepared = { text, engine, file, attached: false };
+        showToast(lang === "bn" ? "Lovable-এর Ask Bar পাওয়া যায়নি। Prompt.txt ডাউনলোড হয়েছে, নিজে যুক্ত করুন।" : "Lovable's ask bar wasn't found. Prompt.txt downloaded; attach it yourself.", "info");
+        status("Ask bar not found");
+      } else {
+        const attached = workflow.attachFile(input, file);
+        const message = attached ? workflow.lovableMessage("Prompt.txt") : workflow.lovableMessage(text);
+        const injected = workflow.injectText(input, message);
+        prepared = { text, engine, file, attached, injected };
+        if (injected) {
+          status(lang === "bn" ? (attached ? "Prompt.txt যুক্ত · Send চাপুন" : "Ask Bar-এ বসানো হয়েছে · Send চাপুন") : (attached ? "Prompt.txt attached · Press Send" : "Inserted in Lovable ask bar · Press Send"));
+          showToast(lang === "bn" ? "Lovable-এর Ask Bar-এ বসানো হয়েছে। Send চাপলে Lovable-এর নিজের ক্রেডিট কাটবে; Shekh Pro চার্জ নেই।" : "Placed in Lovable's ask bar. Sending uses Lovable's own credits; no Shekh Pro charge.", "info");
+        } else { status("Could not insert"); showToast(lang === "bn" ? "Ask Bar-এ লেখা বসানো যায়নি। Copy prompt ব্যবহার করুন।" : "Couldn't type into Lovable's ask bar. Use Copy prompt."); }
+      }
     }
     setSending(false);
   }
@@ -535,9 +548,17 @@
     if (!license.active) return showToast("Activate a license first.");
     if (engine === "lovable") {
       const input = findLovableInput();
-      if (!workflow.hasPromptAttachment(input)) { prepared.attached = false; setSending(false); return showToast("Prompt.txt attachment not found. Nothing submitted or charged."); }
-      status(lang === "bn" ? "Lovable-এর নিজস্ব Send চাপুন; Shekh Pro চার্জ নেই।" : "Press Lovable's own Send. No Shekh Pro charge.");
-      showToast("Automatic submission and result verification are unsupported. Use Lovable's own Send.", "info");
+      if (!input || !prepared.injected) { prepared.injected = false; setSending(false); return showToast(lang === "bn" ? "Lovable-এর Ask Bar পাওয়া যায়নি। কিছু পাঠানো হয়নি।" : "Lovable's ask bar wasn't found. Nothing was sent."); }
+      if (!lovableConfirmed && !confirm(lang === "bn" ? "এই মেসেজ Lovable-এর নিজের Send দিয়ে যাবে এবং Lovable-এর ক্রেডিট কাটবে। চালিয়ে যাবেন?" : "This message goes through Lovable's own Send and uses Lovable's credits. Continue?")) return;
+      lovableConfirmed = true;
+      let btn = null;
+      for (let i = 0; i < 15 && !(btn = workflow.sendButton(input)); i++) await new Promise(r => setTimeout(r, 200));
+      if (!btn) { status("Lovable Send unavailable"); return showToast(lang === "bn" ? "Lovable-এর Send বাটন চালু নেই। Lovable-এ নিজে Send চাপুন।" : "Lovable's Send button isn't ready. Press Send in Lovable yourself."); }
+      btn.click();
+      status(lang === "bn" ? "✓ Lovable-এ পাঠানো হয়েছে · Shekh Pro চার্জ নেই" : "✓ Sent via Lovable · No Shekh Pro charge");
+      history.push({ id: uid(), role: "user", text: prepared.text, fullText: prepared.text, status: "sent to Lovable", at: Date.now() });
+      history = history.slice(-MAX_HISTORY); saveHistory(); renderHistory();
+      textarea.value = ""; prepared = null; autoresize(); setSending(false);
       return;
     }
     const fingerprint = mode + ":" + prepared.text;
@@ -578,7 +599,7 @@
     applyLang();
   }));
   setInterval(() => {
-    if (engine === "lovable" && prepared && !sending) {
+    if (engine === "lovable" && prepared && !prepared.injected && !sending) {
       prepared.attached = workflow.hasPromptAttachment(findLovableInput()); setSending(false);
       if (prepared.attached) status(lang === "bn" ? "Prompt.txt যুক্ত হয়েছে; Lovable Send অপেক্ষায়" : "Prompt.txt attached · Waiting for Lovable Send");
     }
@@ -623,7 +644,7 @@
     $(".sp-activate").textContent = t.actBtn;
     $(".sp-license-input").placeholder = t.key;
     $(".sp-manual").textContent = lang === "bn" ? "ফলাফল কপি" : "Copy result";
-    $(".sp-foot-note").textContent = engine === "internal" ? (lang === "bn" ? "সফল AI ফলাফলে ২ ক্রেডিট · Lovable Build নয়" : "2 credits after AI completion · No Lovable Build") : (lang === "bn" ? "Lovable ক্রেডিট খরচ হতে পারে · Shekh Pro চার্জ নেই" : "Lovable credits may apply · No Shekh Pro charge");
+    $(".sp-foot-note").textContent = engine === "internal" ? (lang === "bn" ? "সফল AI ফলাফলে ২ ক্রেডিট · Lovable Build নয়" : "2 credits after AI completion · No Lovable Build") : (lang === "bn" ? "Lovable-এর Ask Bar-এ যাবে · Lovable ক্রেডিট কাটবে · Shekh Pro চার্জ নেই" : "Goes through Lovable's ask bar · Uses Lovable credits · No Shekh Pro charge");
     $(".sp-sub").textContent = "Internal AI · Code · Bug Fix · Prompt Engine";
     $(".sp-txt").textContent = lang === "bn" ? "TXT ডাউনলোড" : "Download TXT";
     $(".sp-capture").textContent = lang === "bn" ? "এরর ধরুন" : "Capture errors";
