@@ -198,7 +198,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sp-lang{border:1px solid rgba(8,215,245,.4);background:transparent;color:#08D7F5;border-radius:999px;padding:4px 8px;font:600 11px system-ui;cursor:pointer;margin-right:4px}
 .sp-msg-status.sp-sent{color:#087BFF;font-weight:700}
 
-/* Floating note shown when Lovable's own Send is converted into Prompt.txt */
+/* Floating status note for Shekh Pro AI requests. */
 .sp-note { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); max-width: min(92vw, 420px); padding: 10px 16px; border-radius: 999px; font: 600 13px/1.35 system-ui, sans-serif; color: #fff; background: linear-gradient(135deg, #087BFF, #08D7F5); box-shadow: 0 10px 30px rgba(8,123,255,.35); z-index: 2147483647; text-align: center; }
 .sp-note[data-kind="error"] { background: linear-gradient(135deg, #D936F5, #762BFF); }
 .sp-note[hidden] { display: none; }
