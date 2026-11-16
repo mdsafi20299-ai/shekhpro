@@ -1,10 +1,12 @@
 # Shekh Pro work
 ## prompt-20 reliability upgrade
-- [ ] Verify reported mobile-hook error against current tests and diagnostics.
-- [ ] Add internal AI jobs with server-owned pending reservations, validated completion charges, cancellation and recovery.
-- [ ] Separate Internal AI / Lovable workflows; require real Prompt.txt preparation and prevent unverified Lovable charging.
-- [ ] Package next extension version and test success, failure, cancellation, duplicates, recovery and insufficient funds.
-- [ ] Live Lovable editor apply verification (blocked without a supported editor integration).
+- [x] Verify reported mobile-hook error: current named imports and regression test pass; phrase absent.
+- [x] Internal AI jobs with atomic pending reservations, complete-output charges, cancellation and durable recovery; real AI answer and one 2-credit receipt verified.
+- [x] Separate Internal AI / Lovable workflows; real Prompt.txt export, manual host attachment and no unverified Lovable charging.
+- [x] Package 1.6.0; 35 tests pass; real duplicate, cancellation, refresh recovery, insufficient available credits and unknown-device checks pass.
+- [ ] Live Lovable editor apply and host submission verification — blocked by absence of a supported editor/completion integration; manual apply only.
+- [ ] Remaining prompt-20 full matrix (actual Chrome worker restart, upstream timeout/network/backend failures, concurrent multiple-device live runs) — needs dedicated failure-testing environment; not claimed verified.
+- [ ] Deploy 1.6.0 server changes — published site still requires publishing this revision.
 
 - [x] Verify utility: no reported assignment present; string return contract and regression test added.
 - [x] Add compact manual-send assistant with activation and persisted themes.
