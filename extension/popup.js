@@ -1,13 +1,47 @@
+const SITE = "https://shekhpro.lovable.app";
 const DEFAULTS = { bubbleEnabled: true, bubblePosition: "bottom-right", theme: "dark", sound: true, autoOpen: false };
 const $ = (id) => document.getElementById(id);
 let activeTab = null;
-
-$("version").textContent = chrome.runtime.getManifest().version;
+let onLovableReady = false;
+const VERSION = chrome.runtime.getManifest().version;
+$("version").textContent = VERSION;
 
 function setPill(el, text, kind) {
   el.textContent = text;
   el.className = "pp-pill" + (kind ? " " + kind : "");
 }
+const fmtDate = (s) => s ? new Date(s).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—";
+
+async function loadDashboard() {
+  const conn = $("conn");
+  const res = await chrome.runtime.sendMessage({ type: "license", action: "status" });
+  if (!res || res.error) {
+    conn.textContent = "Offline"; conn.dataset.kind = "bad";
+    $("d-ai").textContent = "Unavailable";
+    $("d-license").textContent = res && res.error ? "Unknown" : "—";
+    return;
+  }
+  conn.textContent = "Connected"; conn.dataset.kind = "ok";
+  $("d-ai").textContent = res.active ? (res.unlimited || res.credits >= 2 ? "Ready" : "Needs credits") : "Activate key";
+  $("d-license").textContent = res.active ? "Active" : "Not activated";
+  $("d-credits").textContent = res.active ? String(res.credits) : "—";
+  $("d-used").textContent = res.active ? String(res.usedCredits ?? 0) : "—";
+  $("d-expiry").textContent = res.active ? (res.unlimited ? "Unlimited" : res.expiresAt ? fmtDate(res.expiresAt) : "No expiry") : "—";
+  $("d-device").textContent = res.active && res.device ? (res.device.name || "This device") : "—";
+  if (res.latestVersion && globalThis.ShekhWorkflow.newerVersion(res.latestVersion, VERSION)) {
+    $("update").hidden = false;
+    $("latest").textContent = res.latestVersion;
+    $("notes").textContent = res.releaseNotes || "A newer Shekh Pro version is available.";
+  }
+}
+$("get-update").addEventListener("click", () => { chrome.tabs.create({ url: SITE + "/extension" }); window.close(); });
+$("open-profile").addEventListener("click", () => { chrome.tabs.create({ url: SITE + "/profile" }); window.close(); });
+$("open-settings").addEventListener("click", () => { const d = $("settings"); d.open = !d.open; if (d.open) d.scrollIntoView({ behavior: "smooth" }); });
+document.querySelectorAll(".pp-features button").forEach((btn) => btn.addEventListener("click", async () => {
+  if (!onLovableReady) { setPill($("lov-status"), "Open Lovable first", "warn"); return; }
+  const res = await chrome.runtime.sendMessage({ type: "openPanel", tabId: activeTab.id, mode: { mode: btn.dataset.mode, kind: btn.dataset.kind, voice: !!btn.dataset.voice, txt: !!btn.dataset.txt } });
+  if (res && res.ok) window.close(); else setPill($("lov-status"), "Reload needed", "warn");
+}));
 
 async function refreshStatus() {
   [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -27,6 +61,7 @@ async function refreshStatus() {
     return;
   }
   $("open-assistant").disabled = false;
+  onLovableReady = true;
   if (s.manualOnly) {
     setPill(pill, "Manual send ready", "ok");
     detail.textContent = "Open the assistant, activate a license, then prepare and copy your prompt.";
@@ -89,3 +124,4 @@ $("clear").addEventListener("click", async () => {
 
 loadSettings();
 refreshStatus();
+loadDashboard().catch(() => { $("conn").textContent = "Offline"; });

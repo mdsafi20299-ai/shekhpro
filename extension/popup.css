@@ -33,3 +33,21 @@ input[type=checkbox]:checked::after { left: 18px; }
 .pp-saved { margin: 6px 0 0; text-align: center; color: #0b7d55; font-size: 12px; }
 .pp-privacy p { margin: 6px 0 2px; color: var(--muted); font-size: 12px; }
 .pp-foot { text-align: center; color: var(--muted); font-size: 11.5px; }
+body { width: 360px; }
+.pp-title { flex: 1; min-width: 0; }
+.pp-head h1 { letter-spacing: .02em; }
+.pp-conn[data-kind="ok"] { color: #0b7d55; font-weight: 600; }
+.pp-conn[data-kind="bad"] { color: #b42345; font-weight: 600; }
+.pp-icon { border: 0; background: #fff; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; font-size: 15px; box-shadow: 0 0 0 1px var(--line); }
+.pp-icon:hover { box-shadow: 0 0 0 1.5px var(--blue); }
+.pp-dash { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pp-stat { background: rgba(255,255,255,.85); border-radius: 12px; padding: 7px 8px; box-shadow: 0 0 0 1px var(--line); min-width: 0; }
+.pp-stat span { display: block; font-size: 10.5px; color: var(--muted); }
+.pp-stat strong { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-features { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pp-features button { border: 0; text-align: left; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--navy); background: #fff; border-radius: 10px; padding: 8px 9px; cursor: pointer; box-shadow: 0 0 0 1px var(--line); }
+.pp-features button:hover { box-shadow: 0 0 0 1.5px var(--purple); color: var(--purple); }
+.pp-update { border-radius: 14px; padding: 10px 12px; color: #fff; background: linear-gradient(135deg, var(--blue), var(--purple)); display: grid; gap: 6px; }
+.pp-update p { margin: 0; font-size: 12px; opacity: .92; }
+.pp-update small { font-size: 11px; opacity: .85; }
+.pp-update .pp-btn { background: #fff; color: var(--purple); box-shadow: none; }
