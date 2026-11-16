@@ -217,3 +217,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sp-panel { overflow-y: auto; }
 .sp-messages { min-height: 60px; max-height: 200px; }
 @media(max-width:480px) { .sp-panel { max-height: calc(100vh - 24px); height: auto; } .sp-head-logo { width: 30px; height: 30px; } .sp-sub { display: none; } }
+/* v2.0: six task modes, prompt engine fields, voice */
+.sp-modes { grid-template-columns: repeat(3,1fr); border-radius: 16px; }
+.sp-modes button[aria-pressed="true"] { border-radius: 12px; }
+.sp-engine-fields { margin: 6px 12px; display: grid; gap: 6px; }
+.sp-kind { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.sp-kind button { padding: 6px 4px; border: 0; background: var(--bg-solid); color: var(--muted); font-size: 12px; font-weight: 600; }
+.sp-kind button[aria-pressed="true"] { background: var(--user); color: var(--user-fg); }
+.sp-field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sp-engine-fields input, .sp-engine-fields textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 8px; background: var(--chip); color: var(--fg); padding: 6px 8px; font: inherit; font-size: 12px; resize: vertical; }
+.sp-voice { border: 1px solid var(--line); border-radius: 8px; background: var(--chip); color: var(--fg); padding: 6px 8px; font-size: 13px; }
+.sp-voice.is-on { background: linear-gradient(135deg, var(--blue), var(--purple, #762BFF)); color: #fff; animation: sp-pulse 1.2s infinite; }
+@keyframes sp-pulse { 50% { opacity: .65; } }
+.sp-foot { gap: 10px; flex-wrap: wrap; }
