@@ -60,3 +60,9 @@
 - [x] Bug Fix "Capture errors" collects visible page errors and page console errors
 - [x] AI asked to label each code block with its file path
 - [ ] Live check of 2.1.0 on lovable.dev (needs the user to load the new ZIP)
+
+## prompt-28 (server switch + Lovable ask bar)
+- [x] Primary / Secondary server buttons with automatic switching (tested with Primary down)
+- [x] Lovable Build: prompt / Prompt.txt placed in Lovable's ask bar, Send clicks Lovable's Send (Lovable credits apply, no Shekh Pro charge)
+- [x] Tested activation with an outside key and ask-bar send on a stand-in Lovable page
+- [ ] Live check on real lovable.dev editor (needs the user's signed-in Lovable account)
