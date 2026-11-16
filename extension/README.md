@@ -1,8 +1,9 @@
 # Shekh Pro – AI Assistant for Lovable (Chrome extension, Manifest V3)
 
-Shekh Pro 1.1.0 adds a compact floating assistant to https://lovable.dev. Activate a trial license,
-prepare a prompt, then paste and send it yourself in Lovable. Each preparation costs 2 credits;
-each initial license has 50 credits (25 preparations). Copying again costs nothing.
+Shekh Pro 1.6.0 adds Internal AI with pending jobs, recovery and completion-only charging.
+Activate a license, write a prompt, press Prompt.txt, then Send. A validated complete AI answer
+costs 2 credits once; failed/cancelled jobs cost nothing. Internal AI does not use Lovable Ask/Build.
+The app owner's AI service has separate usage costs; Shekh Pro wallet credits do not pay Lovable editor credits.
 
 ## Install (Developer mode)
 1. Unzip `shekh-pro-extension.zip`.
@@ -17,7 +18,7 @@ each initial license has 50 credits (25 preparations). Copying again costs nothi
 - A 42px bubble opens a 350px panel. Light/dark preferences and history survive browser restarts.
 - The extension does not write into or submit Lovable's editor. Manual sending works independently of editor layout changes.
 - License redemption and idempotent 2-credit charges are atomic server operations.
-- Licenses are bound to the browser installation by a random capability. Keep browser storage: clearing it loses that activation.
+- Licenses are bound to the browser installation by a random capability. Keep browser storage: clearing it loses that activation. Account-linked keys share the account wallet across keys/devices.
 - The service must be published before installed extensions can activate licenses.
 
 ## Attachments
@@ -25,15 +26,21 @@ each initial license has 50 credits (25 preparations). Copying again costs nothi
 - Text / code files (TXT, MD, JSON, CSS, JS, TS, HTML, CSV, YAML, SVG, …, max 512 KB) are added to
   the message as code blocks, which always works.
 
-## Fallback
-Use **Copy prompt** to prepare a new prompt or re-copy the last prepared prompt, then paste (Ctrl/⌘+V) and send in Lovable.
+## Lovable Build and manual apply
+- Lovable mode downloads an actual Prompt.txt; attach it yourself using Lovable's own file picker.
+- Send stays disabled until a visible Prompt.txt label is detected in a uniquely identified composer.
+- The extension never intercepts Lovable Send or writes into its editor. Use Lovable's own Send;
+  Lovable credits may apply. Shekh Pro does not charge for unverified Lovable work.
+- Internal AI results can be inspected and copied; apply manually. No automatic edit or tested build is claimed.
+- Recover (↻) reads durable server history; pending jobs are not submitted a second time. Orphaned
+  jobs expire after 20 minutes without a charge. Stop cancels the job; partial answers remain inspectable.
 
 ## Permissions
 - `storage` – settings and chat history, kept on your computer.
 - Host access to Lovable and the Shekh Pro license service only.
 
 ## Known limitations
-- Credits count prepared prompts, not successful Lovable delivery: the manual workflow cannot independently verify editor acceptance.
+- Internal AI charges only after a nonempty output with a normal completed finish; this is not proof that generated code builds or was applied.
 - Browser-installation activation is not an account-based license. Losing browser storage requires administrator assistance.
 - Quttea is supported only where its installed version supports compatible Manifest V3 extensions.
 - Lovable may limit which file types it accepts as attachments.
