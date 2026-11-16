@@ -1,4 +1,9 @@
 # Shekh Pro work
+## prompt-21 verification and publish
+- [ ] Verify the reported hook error with its regression test.
+- [ ] Test cancellation and upstream network failure: no completion debit.
+- [ ] Check Prompt.txt preparation/export in Chromium; live Lovable submission requires a signed-in editor session.
+- [ ] Request publishing after a current basic security check.
 ## prompt-20 reliability upgrade
 - [x] Verify reported mobile-hook error: current named imports and regression test pass; phrase absent.
 - [x] Internal AI jobs with atomic pending reservations, complete-output charges, cancellation and durable recovery; real AI answer and one 2-credit receipt verified.
