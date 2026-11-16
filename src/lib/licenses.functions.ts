@@ -8,7 +8,7 @@ export const adminOverview = createServerFn({ method: "GET" }).middleware([requi
   const { data: admin } = await context.supabase.rpc("shekh_is_admin");
   if (!admin) throw new Error("Administrator access is required.");
   const [licenses, transactions, versions, users, payments] = await Promise.all([
-    context.supabase.from("licenses").select("id,code_label,credits,initial_credits,status,activated_at,created_at").order("created_at", { ascending: false }).limit(100),
+    context.supabase.from("licenses").select("id,code_label,credits,initial_credits,status,activated_at,created_at,device_name,device_browser,device_platform,last_active_at").order("created_at", { ascending: false }).limit(100),
     context.supabase.from("credit_transactions").select("*").order("created_at", { ascending: false }).limit(100),
     context.supabase.from("extension_versions").select("*").order("created_at", { ascending: false }).limit(30),
     context.supabase.rpc("shekh_admin_users"),
