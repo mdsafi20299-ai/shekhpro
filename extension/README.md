@@ -1,9 +1,6 @@
 # Shekh Pro – AI Assistant for Lovable (Chrome extension, Manifest V3)
 
-Shekh Pro 2.2.0 adds Primary/Secondary server buttons with automatic switching, and Lovable Build mode now places the prompt in Lovable's ask bar and Send submits it through Lovable (Lovable credits apply, no Shekh Pro charge). 2.1.0 added one-click Copy/Download for each code file in an answer and a Bug Fix "Capture errors" button. 2.0.0 added a popup dashboard (license, credits, expiry, device, AI status), the AI Prompt Engine (Improve/Generate), Code Assistant and Bug Fix tasks, voice input, TXT download and an update notice. Updates install by downloading the new ZIP and reloading it in chrome://extensions.
-Activate a license, write a prompt, press Prompt.txt, then Send. A validated complete AI answer
-costs 2 credits once; failed/cancelled jobs cost nothing. Internal AI does not use Lovable Ask/Build.
-The app owner's AI service has separate usage costs; Shekh Pro wallet credits do not pay Lovable editor credits.
+Shekh Pro 2.3.0 sends prompts only to Shekh Pro AI. It never writes to Lovable's Ask Bar or clicks Lovable Send. Prompt.txt prepares the full request; Send runs it through Shekh Pro and shows the answer inside the extension. A validated complete response costs 2 Shekh Pro credits once; failed/cancelled jobs cost nothing. The AI service has separate operating costs; those are not Lovable editor credits. Previous releases added automatic Primary/Secondary failover, per-file copy/download, error capture, a dashboard, prompt generation, code and bug-fix modes, voice input, and device management. Updates install by downloading the ZIP and reloading it in chrome://extensions.
 
 ## Install (Developer mode)
 1. Unzip `shekh-pro-extension.zip`.
@@ -16,7 +13,7 @@ The app owner's AI service has separate usage costs; Shekh Pro wallet credits do
 - `content.js` runs only on lovable.dev. It draws the bubble and panel inside a Shadow DOM so
   Lovable's page is never restyled.
 - A 42px bubble opens a 350px panel. Light/dark preferences and history survive browser restarts.
-- The extension does not write into or submit Lovable's editor. Manual sending works independently of editor layout changes.
+- The extension never reads, writes to, or submits Lovable's Ask Bar; its AI requests go directly to Shekh Pro's service.
 - License redemption and idempotent 2-credit charges are atomic server operations.
 - Licenses are bound to the browser installation by a random capability. Keep browser storage: clearing it loses that activation. Account-linked keys share the account wallet across keys/devices.
 - The service must be published before installed extensions can activate licenses.
@@ -26,13 +23,10 @@ The app owner's AI service has separate usage costs; Shekh Pro wallet credits do
 - Text / code files (TXT, MD, JSON, CSS, JS, TS, HTML, CSV, YAML, SVG, …, max 512 KB) are added to
   the message as code blocks, which always works.
 
-## Lovable Build and manual apply
-- Lovable mode attaches Prompt.txt to Lovable's ask bar when possible (otherwise types the prompt there), tagged "🔵 Shekh Pro ✓".
-- Send then clicks Lovable's own Send after a one-time warning. Lovable's credits are used; Shekh Pro credits are not.
-- If Lovable's ask bar isn't found, Prompt.txt downloads instead and nothing is sent.
-- The extension never intercepts Lovable Send or writes into its editor. Use Lovable's own Send;
-  Lovable credits may apply. Shekh Pro does not charge for unverified Lovable work.
-- Internal AI results can be inspected and copied; apply manually. No automatic edit or tested build is claimed.
+## Credit-safe workflow
+- Write a request and press Prompt.txt to prepare the complete text, then press Send to run it with Shekh Pro AI.
+- The extension does not manipulate Lovable's Ask Bar and does not trigger Lovable Send. Lovable AI is not used by this workflow.
+- Inspect and copy/download the answer in the extension, then apply code manually. No automatic project edit or tested build is claimed.
 - Recover (↻) reads durable server history; pending jobs are not submitted a second time. Orphaned
   jobs expire after 20 minutes without a charge. Stop cancels the job; partial answers remain inspectable.
 

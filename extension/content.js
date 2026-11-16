@@ -1,7 +1,6 @@
-/* Shekh Pro – content script for https://lovable.dev
- * Injects a floating assistant (inside its own Shadow DOM so it never touches
- * Lovable's own styles) and delivers messages into Lovable's own chat box using
- * normal DOM interactions: typing into the box and pressing Lovable's send button.
+/* Shekh Pro – credit-free assistant overlay for https://lovable.dev.
+ * Prompts go only to Shekh Pro AI; this script never writes to Lovable's editor
+ * or triggers Lovable's Send button.
  */
 (() => {
   if (window.__shekhProLoaded) return;
@@ -46,17 +45,6 @@
     const cs = getComputedStyle(el);
     return cs.visibility !== "hidden" && cs.display !== "none" && Number(cs.opacity) > 0.05;
   }
-  function labelOf(el) {
-    return [el.getAttribute("placeholder"), el.getAttribute("aria-label"), el.getAttribute("data-placeholder"), el.getAttribute("title"), el.id, el.getAttribute("name")]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase();
-  }
-  function readValue(el) {
-    if (!el) return "";
-    if ("value" in el && (el.tagName === "TEXTAREA" || el.tagName === "INPUT")) return el.value;
-    return el.innerText || el.textContent || "";
-  }
   function formatSize(b) {
     if (b < 1024) return b + " B";
     if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
@@ -69,38 +57,10 @@
     return i >= 0 ? n.slice(i + 1) : "";
   }
 
-  // Wait until fn() returns something truthy, re-checking whenever the page changes.
-  function waitFor(fn, timeout = 8000) {
-    return new Promise((resolve) => {
-      const first = fn();
-      if (first) return resolve(first);
-      let done = false;
-      const finish = (v) => {
-        if (done) return;
-        done = true;
-        obs.disconnect();
-        clearInterval(iv);
-        clearTimeout(to);
-        resolve(v);
-      };
-      const check = () => {
-        const v = fn();
-        if (v) finish(v);
-      };
-      const obs = new MutationObserver(check);
-      obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
-      const iv = setInterval(check, 250);
-      const to = setTimeout(() => finish(null), timeout);
-    });
-  }
-
-  // Sends into Lovable's own chat box when found; falls back to copy.
   let license = { active: false };
   let mode = "build";
   let pendingRequest = null;
-  let engine = "internal";
   let prepared = null;
-  let lovableConfirmed = false;
   let runningJob = null;
   // Out of credits → open the Buy Plan page.
   function maybeBuyPlan(msg) {
@@ -151,7 +111,7 @@
         <div class="sp-body">
           <form class="sp-activation"><img src="${logoUrl}" alt="Shekh Pro"><h2>Activate Shekh Pro</h2><input class="sp-license-input" aria-label="License key" placeholder="Enter license key" required maxlength="100"><button class="sp-activate" type="submit">Active</button><p class="sp-act-msg" role="alert"></p><p>Free trial · 50 credits · 2 per prompt</p></form>
           <div class="sp-workspace" hidden>
-          <div class="sp-engine"><button type="button" data-engine="internal" aria-pressed="true">Shekh Pro AI</button><button type="button" data-engine="lovable" aria-pressed="false">Lovable Build</button></div><div class="sp-job-status" role="status">Ready</div><div class="sp-messages" aria-live="polite"></div>
+          <div class="sp-credit-safe" role="status">Shekh Pro AI only · Lovable Ask Bar untouched</div><div class="sp-job-status" role="status">Ready</div><div class="sp-messages" aria-live="polite"></div>
           <div class="sp-toast" role="alert" hidden></div>
           <div class="sp-engine-fields" hidden>
             <div class="sp-kind" role="group" aria-label="Prompt engine action"><button type="button" data-kind="improve" aria-pressed="true">Improve</button><button type="button" data-kind="generate" aria-pressed="false">Generate</button></div>
@@ -178,7 +138,7 @@
           </form>
           <div class="sp-modes"><button type="button" data-mode="build" aria-pressed="true">◈ Build</button><button type="button" data-mode="chat" aria-pressed="false">♧ Chat</button><button type="button" data-mode="plan" aria-pressed="false">▦ Plan</button><button type="button" data-mode="code" aria-pressed="false">⌘ Code</button><button type="button" data-mode="bugfix" aria-pressed="false">🐞 Bug Fix</button><button type="button" data-mode="prompt" aria-pressed="false">✎ Prompt</button></div>
           <div class="sp-foot">
-            <span class="sp-foot-note">Sends to Lovable as Shekh Pro · 2 credits</span>
+            <span class="sp-foot-note">Shekh Pro AI only · 2 credits after a complete answer</span>
             <button type="button" class="sp-link sp-manual">Copy prompt</button>
             <button type="button" class="sp-link sp-txt">Download TXT</button>
             <button type="button" class="sp-link sp-capture" hidden>Capture errors</button>
@@ -212,9 +172,8 @@
   }
 
   function updateTarget() {
-    const id = projectId();
-    $(".sp-target").textContent = id ? "Project · " + id.slice(0, 8) + (id.length > 8 ? "…" : "") : "Lovable home – new project";
-    $(".sp-target").title = id ? "Messages go to project " + id : "Messages go to the Lovable home prompt (creates a new project)";
+    $(".sp-target").textContent = "Shekh Pro AI only";
+    $(".sp-target").title = "Prompts stay in Shekh Pro; nothing is sent to Lovable's Ask Bar.";
   }
 
   function openPanel() {
@@ -379,7 +338,7 @@
       n.textContent = a.name;
       const meta = document.createElement("span");
       meta.className = "sp-chip-meta";
-      meta.textContent = formatSize(a.size) + (a.kind === "text" ? " · added as text" : " · attach manually in Lovable");
+      meta.textContent = formatSize(a.size) + (a.kind === "text" ? " · added as text" : " · preview only; not sent to AI");
       info.append(n, meta);
       if (a.progress < 100) {
         const bar = document.createElement("span");
@@ -491,7 +450,6 @@
 
   // Internal AI never writes to or submits the host's Ask/Build composer.
   const workflow = globalThis.ShekhWorkflow;
-  const findLovableInput = () => workflow.compatibleComposer(document);
   function status(text) { $(".sp-job-status").textContent = text; }
   function resetPreparation() { prepared = null; setSending(false); status(lang === "bn" ? "প্রস্তুত করুন" : "Ready"); }
   async function preparePrompt() {
@@ -502,26 +460,8 @@
     if (attachments.some(a => a.kind === "binary")) return showToast("Images/PDF are local previews only. Remove them; Internal AI accepts text files.");
     status(lang === "bn" ? "প্রম্পট তৈরি হচ্ছে" : "Preparing Prompt");
     const file = workflow.promptFile(text);
-    if (engine === "internal") {
-      prepared = { text, engine, file }; status(lang === "bn" ? "পাঠানোর জন্য প্রস্তুত" : "Waiting for Send");
-    } else {
-      const input = findLovableInput();
-      if (!input) {
-        const url = URL.createObjectURL(file); const a = document.createElement("a"); a.href = url; a.download = "Prompt.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
-        prepared = { text, engine, file, attached: false };
-        showToast(lang === "bn" ? "Lovable-এর Ask Bar পাওয়া যায়নি। Prompt.txt ডাউনলোড হয়েছে, নিজে যুক্ত করুন।" : "Lovable's ask bar wasn't found. Prompt.txt downloaded; attach it yourself.", "info");
-        status("Ask bar not found");
-      } else {
-        const attached = workflow.attachFile(input, file);
-        const message = attached ? workflow.lovableMessage("Prompt.txt") : workflow.lovableMessage(text);
-        const injected = workflow.injectText(input, message);
-        prepared = { text, engine, file, attached, injected };
-        if (injected) {
-          status(lang === "bn" ? (attached ? "Prompt.txt যুক্ত · Send চাপুন" : "Ask Bar-এ বসানো হয়েছে · Send চাপুন") : (attached ? "Prompt.txt attached · Press Send" : "Inserted in Lovable ask bar · Press Send"));
-          showToast(lang === "bn" ? "Lovable-এর Ask Bar-এ বসানো হয়েছে। Send চাপলে Lovable-এর নিজের ক্রেডিট কাটবে; Shekh Pro চার্জ নেই।" : "Placed in Lovable's ask bar. Sending uses Lovable's own credits; no Shekh Pro charge.", "info");
-        } else { status("Could not insert"); showToast(lang === "bn" ? "Ask Bar-এ লেখা বসানো যায়নি। Copy prompt ব্যবহার করুন।" : "Couldn't type into Lovable's ask bar. Use Copy prompt."); }
-      }
-    }
+    prepared = { text, engine: "internal", file };
+    status(lang === "bn" ? "Shekh Pro AI-তে পাঠানোর জন্য প্রস্তুত" : "Prepared for Shekh Pro AI");
     setSending(false);
   }
   function recordJob(job) {
@@ -546,21 +486,6 @@
   async function onSend() {
     if (sending || !workflow.canSend(prepared, buildMessage(textarea.value.trim()), sending)) return;
     if (!license.active) return showToast("Activate a license first.");
-    if (engine === "lovable") {
-      const input = findLovableInput();
-      if (!input || !prepared.injected) { prepared.injected = false; setSending(false); return showToast(lang === "bn" ? "Lovable-এর Ask Bar পাওয়া যায়নি। কিছু পাঠানো হয়নি।" : "Lovable's ask bar wasn't found. Nothing was sent."); }
-      if (!lovableConfirmed && !confirm(lang === "bn" ? "এই মেসেজ Lovable-এর নিজের Send দিয়ে যাবে এবং Lovable-এর ক্রেডিট কাটবে। চালিয়ে যাবেন?" : "This message goes through Lovable's own Send and uses Lovable's credits. Continue?")) return;
-      lovableConfirmed = true;
-      let btn = null;
-      for (let i = 0; i < 15 && !(btn = workflow.sendButton(input)); i++) await new Promise(r => setTimeout(r, 200));
-      if (!btn) { status("Lovable Send unavailable"); return showToast(lang === "bn" ? "Lovable-এর Send বাটন চালু নেই। Lovable-এ নিজে Send চাপুন।" : "Lovable's Send button isn't ready. Press Send in Lovable yourself."); }
-      btn.click();
-      status(lang === "bn" ? "✓ Lovable-এ পাঠানো হয়েছে · Shekh Pro চার্জ নেই" : "✓ Sent via Lovable · No Shekh Pro charge");
-      history.push({ id: uid(), role: "user", text: prepared.text, fullText: prepared.text, status: "sent to Lovable", at: Date.now() });
-      history = history.slice(-MAX_HISTORY); saveHistory(); renderHistory();
-      textarea.value = ""; prepared = null; autoresize(); setSending(false);
-      return;
-    }
     const fingerprint = mode + ":" + prepared.text;
     if (!pendingRequest || pendingRequest.fingerprint !== fingerprint) pendingRequest = { fingerprint, id: crypto.randomUUID() };
     const jobId = pendingRequest.id; runningJob = jobId;
@@ -593,18 +518,6 @@
     if (result?.error) return showToast(result.error);
     recordJob(result.job); runningJob = null; setSending(false);
   });
-  shadow.querySelectorAll("[data-engine]").forEach(btn => btn.addEventListener("click", () => {
-    if (sending) return; engine = btn.dataset.engine; resetPreparation();
-    shadow.querySelectorAll("[data-engine]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
-    applyLang();
-  }));
-  setInterval(() => {
-    if (engine === "lovable" && prepared && !prepared.injected && !sending) {
-      prepared.attached = workflow.hasPromptAttachment(findLovableInput()); setSending(false);
-      if (prepared.attached) status(lang === "bn" ? "Prompt.txt যুক্ত হয়েছে; Lovable Send অপেক্ষায়" : "Prompt.txt attached · Waiting for Lovable Send");
-    }
-  }, 1000);
-
   function chime() {
     try {
       const ctx = new AudioContext();
@@ -630,8 +543,8 @@
 
   // ---------------------------------------------------------------- language
   const I18N = {
-    en: { ph: "Ask anything...", attach: "Attach File", send: "Send", act: "Activate Shekh Pro", actBtn: "Active", key: "Enter license key", copy: "Copy prompt", foot: "Sends to Lovable as Shekh Pro · 2 credits", sub: "AI Assistant • Build • Chat • Plan", sentOk: "Sent to Lovable as Shekh Pro", sentFail: "Lovable's chat box wasn't found — prompt copied, paste it in Lovable.", statusSent: "✓ Sent to Lovable", statusPrepared: "✓ Copied — paste in Lovable", lang: "বাং", noteFile: "Prompt.txt ready — press Send again", noteText: "Tagged as Shekh Pro — press Send again", creditsLeft: "Credits:" },
-    bn: { ph: "যেকোনো কিছু লিখুন...", attach: "ফাইল যুক্ত করুন", send: "পাঠান", act: "Shekh Pro চালু করুন", actBtn: "চালু করুন", key: "লাইসেন্স কি লিখুন", copy: "প্রম্পট কপি", foot: "Shekh Pro হিসেবে Lovable-এ যাবে · ২ ক্রেডিট", sub: "এআই সহকারী • বিল্ড • চ্যাট • প্ল্যান", sentOk: "Shekh Pro হিসেবে Lovable-এ পাঠানো হয়েছে", sentFail: "Lovable-এর চ্যাট বক্স পাওয়া যায়নি — প্রম্পট কপি হয়েছে, Lovable-এ পেস্ট করুন।", statusSent: "✓ Lovable-এ পাঠানো হয়েছে", statusPrepared: "✓ কপি হয়েছে — Lovable-এ পেস্ট করুন", lang: "EN", noteFile: "Prompt.txt তৈরি — আবার Send চাপুন", noteText: "Shekh Pro ট্যাগ যোগ হয়েছে — আবার Send চাপুন", creditsLeft: "ক্রেডিট:" },
+    en: { ph: "Ask anything...", attach: "Attach File", send: "Send to Shekh Pro AI", act: "Activate Shekh Pro", actBtn: "Active", key: "Enter license key", copy: "Copy result", foot: "Shekh Pro AI only · 2 credits after a complete answer", sub: "Private AI Assistant • Code • Bug Fix", lang: "বাং", creditsLeft: "Credits:" },
+    bn: { ph: "যেকোনো কিছু লিখুন...", attach: "ফাইল যুক্ত করুন", send: "Shekh Pro AI-তে পাঠান", act: "Shekh Pro চালু করুন", actBtn: "চালু করুন", key: "লাইসেন্স কি লিখুন", copy: "ফলাফল কপি", foot: "শুধু Shekh Pro AI · সম্পূর্ণ উত্তরের পর ২ ক্রেডিট", sub: "নিজস্ব এআই সহকারী • কোড • বাগ ফিক্স", lang: "EN", creditsLeft: "ক্রেডিট:" },
   };
   let lang = "en";
   const T = () => I18N[lang];
@@ -644,8 +557,9 @@
     $(".sp-activate").textContent = t.actBtn;
     $(".sp-license-input").placeholder = t.key;
     $(".sp-manual").textContent = lang === "bn" ? "ফলাফল কপি" : "Copy result";
-    $(".sp-foot-note").textContent = engine === "internal" ? (lang === "bn" ? "সফল AI ফলাফলে ২ ক্রেডিট · Lovable Build নয়" : "2 credits after AI completion · No Lovable Build") : (lang === "bn" ? "Lovable-এর Ask Bar-এ যাবে · Lovable ক্রেডিট কাটবে · Shekh Pro চার্জ নেই" : "Goes through Lovable's ask bar · Uses Lovable credits · No Shekh Pro charge");
-    $(".sp-sub").textContent = "Internal AI · Code · Bug Fix · Prompt Engine";
+    $(".sp-foot-note").textContent = t.foot;
+    $(".sp-credit-safe").textContent = lang === "bn" ? "শুধু Shekh Pro AI · Lovable Ask Bar-এ কিছু পাঠানো হয় না" : "Shekh Pro AI only · Lovable Ask Bar stays untouched";
+    $(".sp-sub").textContent = t.sub;
     $(".sp-txt").textContent = lang === "bn" ? "TXT ডাউনলোড" : "Download TXT";
     $(".sp-capture").textContent = lang === "bn" ? "এরর ধরুন" : "Capture errors";
     $(".sp-lang").textContent = t.lang;
@@ -776,12 +690,11 @@
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id) return false;
     if (msg.type === "status") {
-      const input = findLovableInput();
       sendResponse({
         ok: true,
         projectId: projectId(),
         page: projectId() ? "editor" : "home",
-        chatInputFound: !!input,
+        manualOnly: true,
         loggedOut: false,
         manualOnly: false,
         version: VERSION,

@@ -1,4 +1,11 @@
 # Shekh Pro work
+## Extension 2.3.0 — Shekh Pro AI only
+- [x] Remove Lovable Build mode and all Ask Bar injection / Send-click paths; use Shekh Pro AI only.
+- [x] Keep Prompt.txt preparation and internal Send; preserve complete-answer-only Shekh Pro credit charging.
+- [x] Make the extension popup, website page, release notes and README clearly state the credit-safe workflow.
+- [x] Run focused safety tests; rebuild and inspect the downloadable ZIP.
+- [x] Publish the 2.3.0 release record so installed extensions can discover the update.
+
 ## prompt-21 verification and publish
 - [x] Verify the reported hook error: named imports correct; regression test and build pass.
 - [x] Add deterministic route tests for cancellation/upstream network failure (no completion call), and one completion call only after output ends; all 38 tests pass. These use simulated upstream/storage, not live wallet failure injection.
@@ -63,6 +70,6 @@
 
 ## prompt-28 (server switch + Lovable ask bar)
 - [x] Primary / Secondary server buttons with automatic switching (tested with Primary down)
-- [x] Lovable Build: prompt / Prompt.txt placed in Lovable's ask bar, Send clicks Lovable's Send (Lovable credits apply, no Shekh Pro charge)
+- [x] Lovable Build was tested in v2.2.0; superseded by 2.3.0, which removes all Ask Bar injection and Lovable Send actions.
 - [x] Tested activation with an outside key and ask-bar send on a stand-in Lovable page
 - [ ] Live check on real lovable.dev editor (needs the user's signed-in Lovable account)
