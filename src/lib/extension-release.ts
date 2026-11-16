@@ -1,7 +1,9 @@
 /** Current extension release shown on the website. Keep in sync with extension/manifest.json. */
-export const EXTENSION_VERSION = "2.0.0";
+export const EXTENSION_VERSION = "2.1.0";
 
 export const RELEASE_NOTES = [
+  "One-click Copy and Download for every code file in an AI answer.",
+  "Bug Fix: Capture errors button collects error messages from the Lovable page for you.",
   "New popup dashboard: license, available and used credits, expiry, connected device and AI status.",
   "AI Prompt Engine: Improve or Generate a master prompt from project type, platform, language and context.",
   "New tasks: Code Assistant and Bug Fix, plus voice input where the browser allows it.",
