@@ -45,3 +45,12 @@
 - [x] Extension Ask Bar sends as Prompt.txt
 - [x] Admin Create Key: random keys with chosen credits; 0-credit keys refused
 - [ ] Live check on lovable.dev (needs the user to load v1.4.0 and publish)
+
+## prompt-22 (Extension 2.0)
+- [x] Extension page: title/subtitle, Desktop/Android/iPhone cards with own steps, what's new, requirements, compatibility, activation guide, troubleshooting
+- [x] Popup dashboard: license, available/used credits, expiry, device, AI status, connection, settings/profile icons, feature shortcuts
+- [x] AI Prompt Engine (Improve/Generate + fields), Code Assistant, Bug Fix, voice input, TXT download
+- [x] Device tracking + Deactivate device (profile) / Release device (admin); update notice in popup
+- [ ] Admin-adjustable multi-device limit, feature toggles, audit log, error logs (not started)
+- [ ] Safari Web Extension for iPhone (needs Apple developer account + Xcode build)
+- [ ] Live check of 2.0.0 on lovable.dev in a real browser (needs the user to load it)

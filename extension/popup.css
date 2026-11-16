@@ -51,3 +51,4 @@ body { width: 360px; }
 .pp-update p { margin: 0; font-size: 12px; opacity: .92; }
 .pp-update small { font-size: 11px; opacity: .85; }
 .pp-update .pp-btn { background: #fff; color: var(--purple); box-shadow: none; }
+.pp-update[hidden] { display: none; }
