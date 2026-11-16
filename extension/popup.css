@@ -52,3 +52,14 @@ body { width: 360px; }
 .pp-update small { font-size: 11px; opacity: .85; }
 .pp-update .pp-btn { background: #fff; color: var(--purple); box-shadow: none; }
 .pp-update[hidden] { display: none; }
+
+/* Server switcher */
+.pp-server-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.pp-server-head span { font-size: 12px; opacity: .8; }
+.pp-server-head span[data-kind="ok"] { color: #08D7F5; opacity: 1; }
+.pp-server-head span[data-kind="warn"] { color: #f5b942; opacity: 1; }
+.pp-server-head span[data-kind="bad"] { color: #ff6b8a; opacity: 1; }
+.pp-server-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.pp-server-btns button { padding: 8px; border-radius: 10px; border: 1px solid rgba(8,123,255,.35); background: transparent; color: inherit; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.pp-server-btns button[aria-pressed="true"] { background: linear-gradient(135deg, #087BFF, #762BFF); border-color: transparent; color: #fff; }
+.pp-server-note { margin: 8px 0 0; font-size: 11px; opacity: .7; }
