@@ -98,6 +98,9 @@
   let license = { active: false };
   let mode = "build";
   let pendingRequest = null;
+  let engine = "internal";
+  let prepared = null;
+  let runningJob = null;
   // Out of credits → open the Buy Plan page.
   function maybeBuyPlan(msg) {
     if (/credit|recharge|balance/i.test(msg || "")) { try { window.open("https://shekhpro.lovable.app/plan", "_blank"); } catch (_) {} }
@@ -147,7 +150,7 @@
         <div class="sp-body">
           <form class="sp-activation"><img src="${logoUrl}" alt="Shekh Pro"><h2>Activate Shekh Pro</h2><input class="sp-license-input" aria-label="License key" placeholder="Enter license key" required maxlength="100"><button class="sp-activate" type="submit">Active</button><p class="sp-act-msg" role="alert"></p><p>Free trial · 50 credits · 2 per prompt</p></form>
           <div class="sp-workspace" hidden>
-          <div class="sp-messages" aria-live="polite"></div>
+          <div class="sp-engine"><button type="button" data-engine="internal" aria-pressed="true">Shekh Pro AI</button><button type="button" data-engine="lovable" aria-pressed="false">Lovable Build</button></div><div class="sp-job-status" role="status">Ready</div><div class="sp-messages" aria-live="polite"></div>
           <div class="sp-toast" role="alert" hidden></div>
           <div class="sp-attachments"></div>
           <form class="sp-composer">
@@ -156,7 +159,7 @@
               accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.md,.json,.css,.scss,.js,.jsx,.ts,.tsx,.html,.htm,.xml,.csv,.yml,.yaml,.svg,.sql,.py">
             <div class="sp-row">
               <button class="sp-attach" type="button" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg>Attach File</button>
-              <button class="sp-send" type="submit" aria-label="Prepare prompt (2 credits)">
+              <button class="sp-prepare" type="button">Prompt.txt</button><button class="sp-stop" type="button" hidden>■ Stop</button><button class="sp-recover" type="button" title="Recover jobs">↻</button><button class="sp-send" type="submit" aria-label="Send prepared prompt" disabled>
                 <svg class="sp-send-icon" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg><span class="sp-send-label">Send</span>
                 <span class="sp-spinner" aria-hidden="true"></span>
               </button>
@@ -209,6 +212,7 @@
     updateTarget();
     licenseCall("status").catch(e => showToast(e.message));
     renderHistory();
+    recoverJobs().catch(e => showToast(e.message));
     setTimeout(() => (license.active ? textarea : $(".sp-license-input")).focus(), 50);
   }
   function closePanel() {
@@ -271,7 +275,7 @@
       if (m.status) {
         const s = document.createElement("div");
         s.className = "sp-msg-status sp-" + m.status;
-        s.textContent = m.status === "sent" ? T().statusSent : m.status === "prepared" ? T().statusPrepared : m.status === "failed" ? "✕ " + (m.error || "Not sent") : "Sending…";
+        s.textContent = m.status === "completed" ? (lang === "bn" ? "সম্পন্ন" : "Completed") : m.status === "failed" ? "✕ " + (m.error || "Failed · 0 credits") : m.status;
         row.append(s);
       }
       messagesEl.append(row);
@@ -330,6 +334,7 @@
       rm.addEventListener("click", () => {
         if (a.preview) URL.revokeObjectURL(a.preview);
         attachments = attachments.filter((x) => x.id !== a.id);
+        resetPreparation();
         renderAttachments();
       });
       chip.append(info, rm);
@@ -358,6 +363,8 @@
   }
 
   async function addFiles(list) {
+    if (sending) return;
+    resetPreparation();
     for (const file of list) {
       if (attachments.length >= MAX_FILES) {
         showToast(`You can attach up to ${MAX_FILES} files.`);
@@ -408,150 +415,108 @@
   // ---------------------------------------------------------------- sending
   function setSending(on) {
     sending = on;
-    sendBtn.disabled = on;
+    sendBtn.disabled = !globalThis.ShekhWorkflow.canSend(prepared, buildMessage(textarea.value.trim()), on);
+    $(".sp-prepare").disabled = on;
+    $(".sp-stop").hidden = !on;
     sendBtn.classList.toggle("is-loading", on);
     textarea.readOnly = on;
   }
 
-  // ---------------------------------------------------------------- Lovable delivery
-  const TAG = "🔵 Shekh Pro ✓";
-  function findLovableInput() {
-    const cands = [...document.querySelectorAll('form textarea, textarea[name="chatinput"], textarea, [contenteditable="true"]')]
-      .filter(el => !host.contains(el) && el.offsetParent !== null);
-    return cands[cands.length - 1] || null;
-  }
-  function setNativeValue(el, value) {
-    if (el.tagName === "TEXTAREA") {
-      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set;
-      setter.call(el, value);
-      el.dispatchEvent(new Event("input", { bubbles: true }));
-    } else {
-      el.focus();
-      document.execCommand("selectAll", false);
-      document.execCommand("insertText", false, value);
-    }
-  }
-  const PROMPT_LABEL = "Prompt";
-  let bypass = false; // true while our own code clicks Lovable's send button
-  let armed = null; // Lovable input that already holds a converted Prompt.txt
-  function sendButtonFor(input) {
-    const scope = input.closest("form") || input.parentElement?.parentElement?.parentElement || document;
-    return [...scope.querySelectorAll('button#chatinput-send-message-button, button[type="submit"], button[aria-label*="send" i]')].find(b => !isOurs(b) && !b.disabled) || null;
-  }
-  function attachmentCount(scope) {
-    return scope.querySelectorAll("img, [data-attachment], [class*='attachment' i], [class*='file' i]").length;
-  }
-  // Puts Prompt.txt into Lovable's own file picker (or pastes it). Reports success only when the file shows up.
-  async function attachPromptFile(text, input) {
-    const file = new File([text], "Prompt.txt", { type: "text/plain" });
-    const scope = input.closest("form") || input.parentElement?.parentElement?.parentElement || document.body;
-    const before = attachmentCount(scope);
-    const seen = () => (scope.innerText || "").includes("Prompt.txt") || attachmentCount(scope) > before;
-    const dt = () => { const d = new DataTransfer(); d.items.add(file); return d; };
-    const picker = [...scope.querySelectorAll('input[type="file"]'), ...document.querySelectorAll('input[type="file"]')].find(el => !isOurs(el));
-    if (picker) {
-      try { picker.files = dt().files; picker.dispatchEvent(new Event("input", { bubbles: true })); picker.dispatchEvent(new Event("change", { bubbles: true })); } catch (_) {}
-      if (await waitFor(seen, 2000)) return true;
-    }
-    try { input.focus(); input.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt(), bubbles: true, cancelable: true })); } catch (_) {}
-    if (await waitFor(seen, 1500)) return true;
-    try { for (const t of ["dragenter", "dragover", "drop"]) input.dispatchEvent(new DragEvent(t, { dataTransfer: dt(), bubbles: true, cancelable: true })); } catch (_) {}
-    return !!(await waitFor(seen, 1500));
-  }
-  // Turns the typed text into Prompt.txt and leaves "Prompt" in Lovable's ask bar, tagged as Shekh Pro.
-  async function convertToPromptFile(input, text) {
-    const attached = await attachPromptFile(text, input);
-    setNativeValue(input, attached ? TAG + " " + PROMPT_LABEL : TAG + "\n" + text);
-    armed = input;
-    return attached;
-  }
-  function clickSend(input) {
-    const btn = sendButtonFor(input);
-    bypass = true;
-    try {
-      if (btn) btn.click();
-      else input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
-    } finally { bypass = false; armed = null; }
-  }
-  async function deliverToLovable(text) {
-    const input = findLovableInput();
-    if (!input) return { sent: false, file: false };
-    input.focus();
-    const file = await convertToPromptFile(input, text);
-    await sleep(300);
-    clickSend(input);
-    await sleep(700);
-    const left = readValue(input);
-    return { sent: !left || !left.includes(TAG), file };
-  }
-
-  // Lovable's own ask bar: 1st Send turns the text into Prompt.txt (2 credits, saved to history), 2nd Send sends it.
-  let converting = false;
-  async function interceptLovableSend(e, input) {
-    const text = readValue(input).trim();
-    if (!text) return;
-    if (armed === input || text.startsWith(TAG)) { armed = null; return; } // second press: let Lovable send
-    if (!license.active) return; // no license: Lovable works normally
-    e.preventDefault(); e.stopImmediatePropagation();
-    if (converting) return;
-    converting = true;
-    const requestId = crypto.randomUUID();
-    try {
-      const res = await licenseCall("prepare", { requestId, text });
-      const file = await convertToPromptFile(input, text);
-      addMessage({ id: requestId, role: "user", text, fullText: text, files: file ? ["Prompt.txt"] : [], status: "prepared", at: Date.now() });
-      showNote((file ? T().noteFile : T().noteText) + " · " + T().creditsLeft + " " + res.credits);
-    } catch (err) {
-      armed = input; // let the next press send normally
-      showNote((err && err.message) || "Shekh Pro couldn't prepare this prompt.", "error"); maybeBuyPlan(err && err.message);
-    } finally { converting = false; }
-  }
-  document.addEventListener("click", (e) => {
-    if (bypass || isOurs(e.target)) return;
-    const btn = e.target.closest && e.target.closest("button");
-    if (!btn) return;
-    const input = findLovableInput();
-    if (input && sendButtonFor(input) === btn) interceptLovableSend(e, input);
-  }, true);
-  document.addEventListener("keydown", (e) => {
-    if (bypass || e.key !== "Enter" || e.shiftKey || e.isComposing || isOurs(e.target)) return;
-    const input = findLovableInput();
-    if (input && (e.target === input || input.contains(e.target))) interceptLovableSend(e, input);
-  }, true);
-
-  async function onSend() {
+  // Internal AI never writes to or submits the host's Ask/Build composer.
+  const workflow = globalThis.ShekhWorkflow;
+  const findLovableInput = () => workflow.compatibleComposer(document);
+  function status(text) { $(".sp-job-status").textContent = text; }
+  function resetPreparation() { prepared = null; setSending(false); status(lang === "bn" ? "প্রস্তুত করুন" : "Ready"); }
+  async function preparePrompt() {
     if (sending) return;
-    const text = textarea.value.trim();
-    if (!text) return showToast("Type a prompt first.", "info");
-    if (!license.active) return showToast("Activate a license first.");
+    const text = buildMessage(textarea.value.trim());
+    if (!textarea.value.trim()) return showToast(lang === "bn" ? "প্রম্পট লিখুন।" : "Type a prompt first.");
     if (attachments.some(a => a.progress < 100)) return showToast("Wait for files to load.");
-    setSending(true);
+    if (attachments.some(a => a.kind === "binary")) return showToast("Images/PDF are local previews only. Remove them; Internal AI accepts text files.");
+    status(lang === "bn" ? "প্রম্পট তৈরি হচ্ছে" : "Preparing Prompt");
+    const file = workflow.promptFile(text);
+    if (engine === "internal") {
+      prepared = { text, engine, file }; status(lang === "bn" ? "পাঠানোর জন্য প্রস্তুত" : "Waiting for Send");
+    } else {
+      const url = URL.createObjectURL(file); const a = document.createElement("a"); a.href = url; a.download = "Prompt.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+      prepared = { text, engine, file, attached: false };
+      showToast(lang === "bn" ? "Prompt.txt নিজে Lovable-এ যুক্ত করুন। Lovable ক্রেডিট খরচ হতে পারে; Shekh Pro চার্জ নেই।" : "Attach Prompt.txt yourself in Lovable. Lovable credits may apply; no Shekh Pro charge.", "info");
+      status("Attaching Prompt.txt");
+    }
+    setSending(false);
+  }
+  function recordJob(job) {
+    if (!job?.id) return;
+    history = history.filter(m => m.id !== job.id && m.id !== job.id + ":answer");
+    history.push({ id: job.id, role: "user", text: job.prompt || "", fullText: job.prompt, status: job.status, at: Date.now() });
+    if (job.response) history.push({ id: job.id + ":answer", role: "assistant", text: job.response, status: job.status, error: job.error, at: Date.now() });
+    history = history.slice(-MAX_HISTORY); saveHistory(); renderHistory();
+    status(`${job.status} · ${job.charged || 0} ${lang === "bn" ? "ক্রেডিট" : "credits"}${job.transaction_id ? " · " + job.transaction_id.slice(0,8) : ""}`);
+  }
+  async function recoverJobs() {
+    const result = await chrome.runtime.sendMessage({ type: "ai", action: "history" });
+    if (result?.error) return showToast(result.error);
+    for (const job of [...(result.jobs || [])].reverse()) recordJob(job);
+    if (!sending) {
+      const pending = (result.jobs || []).find(j => ["pending", "processing"].includes(j.status));
+      runningJob = pending?.id || null;
+      $(".sp-stop").hidden = !runningJob;
+    }
+    licenseCall("status").catch(e => showToast(e.message));
+  }
+  async function onSend() {
+    if (sending || !workflow.canSend(prepared, buildMessage(textarea.value.trim()), sending)) return;
+    if (!license.active) return showToast("Activate a license first.");
+    if (engine === "lovable") {
+      const input = findLovableInput();
+      if (!workflow.hasPromptAttachment(input)) { prepared.attached = false; setSending(false); return showToast("Prompt.txt attachment not found. Nothing submitted or charged."); }
+      status(lang === "bn" ? "Lovable-এর নিজস্ব Send চাপুন; Shekh Pro চার্জ নেই।" : "Press Lovable's own Send. No Shekh Pro charge.");
+      showToast("Automatic submission and result verification are unsupported. Use Lovable's own Send.", "info");
+      return;
+    }
+    const fingerprint = mode + ":" + prepared.text;
+    if (!pendingRequest || pendingRequest.fingerprint !== fingerprint) pendingRequest = { fingerprint, id: crypto.randomUUID() };
+    const jobId = pendingRequest.id; runningJob = jobId;
+    setSending(true); status(lang === "bn" ? "কাজ চলছে" : "Processing");
     try {
-      const fullText = buildMessage(mode === "plan" ? "Prepare a project plan for: " + text : text);
-      // Clipboard availability is checked before charging; a network retry keeps the same id.
-      try { await navigator.clipboard.writeText(fullText); } catch (_) {}
-      const fingerprint = mode + fullText;
-      if (!pendingRequest || pendingRequest.fingerprint !== fingerprint) pendingRequest = { fingerprint, id: crypto.randomUUID() };
-      await licenseCall("prepare", { requestId: pendingRequest.id, text: fullText });
-      const { sent, file } = await deliverToLovable(fullText);
-      addMessage({ id: pendingRequest.id, role: "user", text, fullText, files: [...(file ? ["Prompt.txt"] : []), ...attachments.map(a => a.name)], status: sent ? "sent" : "prepared", at: Date.now() });
-      pendingRequest = null;
-      textarea.value = "";
-      autoresize();
-      if (sent) showToast(T().sentOk, "success");
-      else showToast(T().sentFail, "info");
-      attachments.forEach(a => a.preview && URL.revokeObjectURL(a.preview));
-      attachments = []; renderAttachments();
-    } catch (e) { showToast(e.message || "Preparation failed. No delivery claimed."); maybeBuyPlan(e.message); }
-    finally { setSending(false); }
+      const result = await chrome.runtime.sendMessage({ type: "ai", action: "run", jobId, prompt: prepared.text, task: mode });
+      if (!result || result.error) throw new Error(result?.error || "Internal AI connection lost. Recover history.");
+      if (result.job) recordJob(result.job);
+      if (["completed", "failed", "cancelled"].includes(result.job?.status)) pendingRequest = null;
+      if (result.job?.status === "completed") {
+        textarea.value = ""; prepared = null; autoresize();
+        attachments.forEach(a => a.preview && URL.revokeObjectURL(a.preview)); attachments = []; renderAttachments();
+        licenseCall("status").catch(e => showToast(e.message));
+      } else showToast(result.job?.error || "Work is not complete. No successful charge claimed.");
+    } catch(e) { showToast(e.message); maybeBuyPlan(e.message); }
+    finally { runningJob = null; setSending(false); }
   }
   async function manualFallback() {
-    const last = history[history.length - 1];
-    if (textarea.value.trim()) return onSend();
-    if (!last) return showToast("Type a prompt first.", "info");
-    try { await navigator.clipboard.writeText(last.fullText || last.text); showToast("Copied again. Paste into Lovable yourself.", "info"); }
-    catch (_) { showToast("Clipboard unavailable. Select and copy your prompt."); }
+    const answer = [...history].reverse().find(m => m.role === "assistant");
+    const text = textarea.value.trim() ? buildMessage(textarea.value.trim()) : answer?.text || history[history.length-1]?.text;
+    if (!text) return showToast("Nothing to copy.");
+    try { await navigator.clipboard.writeText(text); showToast(lang === "bn" ? "কপি হয়েছে; নিজে প্রয়োগ করুন।" : "Copied. Apply manually; no edit claimed.", "info"); }
+    catch { showToast("Clipboard unavailable. Select the result and copy."); }
   }
+  $(".sp-prepare").addEventListener("click", preparePrompt);
+  $(".sp-recover").addEventListener("click", () => recoverJobs().catch(e => showToast(e.message)));
+  $(".sp-stop").addEventListener("click", async () => {
+    if (!runningJob) return;
+    const result = await chrome.runtime.sendMessage({ type: "ai", action: "cancel", jobId: runningJob });
+    if (result?.error) return showToast(result.error);
+    recordJob(result.job); runningJob = null; setSending(false);
+  });
+  shadow.querySelectorAll("[data-engine]").forEach(btn => btn.addEventListener("click", () => {
+    if (sending) return; engine = btn.dataset.engine; resetPreparation();
+    shadow.querySelectorAll("[data-engine]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    applyLang();
+  }));
+  setInterval(() => {
+    if (engine === "lovable" && prepared && !sending) {
+      prepared.attached = workflow.hasPromptAttachment(findLovableInput()); setSending(false);
+      if (prepared.attached) status(lang === "bn" ? "Prompt.txt যুক্ত হয়েছে; Lovable Send অপেক্ষায়" : "Prompt.txt attached · Waiting for Lovable Send");
+    }
+  }, 1000);
 
   function chime() {
     try {
@@ -591,9 +556,9 @@
     $(".sp-activation h2").textContent = t.act;
     $(".sp-activate").textContent = t.actBtn;
     $(".sp-license-input").placeholder = t.key;
-    $(".sp-manual").textContent = t.copy;
-    $(".sp-foot-note").textContent = t.foot;
-    $(".sp-sub").textContent = t.sub;
+    $(".sp-manual").textContent = lang === "bn" ? "ফলাফল কপি" : "Copy result";
+    $(".sp-foot-note").textContent = engine === "internal" ? (lang === "bn" ? "সফল AI ফলাফলে ২ ক্রেডিট · Lovable Build নয়" : "2 credits after AI completion · No Lovable Build") : (lang === "bn" ? "Lovable ক্রেডিট খরচ হতে পারে · Shekh Pro চার্জ নেই" : "Lovable credits may apply · No Shekh Pro charge");
+    $(".sp-sub").textContent = "Internal AI · Code · Chat · Plan";
     $(".sp-lang").textContent = t.lang;
     renderHistory();
   }
@@ -608,7 +573,7 @@
     catch(e) { const m = /invalid|redeemed|not found/i.test(e.message) ? "Invalid license key" : e.message; showToast(m); $(".sp-act-msg").textContent = m; maybeBuyPlan(e.message); } finally { btn.disabled = false; }
   });
   for (const theme of ["light", "dark"]) $(".sp-" + theme).addEventListener("click", () => chrome.storage.local.set({ settings: { ...settings, theme } }));
-  shadow.querySelectorAll("[data-mode]").forEach(btn => btn.addEventListener("click", () => { mode=btn.dataset.mode; shadow.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b===btn))); }));
+  shadow.querySelectorAll("[data-mode]").forEach(btn => btn.addEventListener("click", () => { if (sending) return; mode=btn.dataset.mode; resetPreparation(); shadow.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b===btn))); }));
   // Draggable bubble: drag anywhere, tap to open. Position persists.
   let drag = null, moved = false;
   function placeAt(x, y) {
@@ -637,7 +602,7 @@
     e.preventDefault();
     onSend();
   });
-  textarea.addEventListener("input", autoresize);
+  textarea.addEventListener("input", () => { autoresize(); resetPreparation(); });
   textarea.addEventListener("keydown", (e) => {
     e.stopPropagation(); // keep Lovable's own keyboard shortcuts from firing while typing here
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
@@ -692,6 +657,7 @@
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") return;
+    for (const [key, value] of Object.entries(changes)) { if (key.startsWith("ai-job:") && value.newValue) recordJob(value.newValue); }
     if (changes.settings) {
       settings = { ...DEFAULTS, ...(changes.settings.newValue || {}) };
       applySettings();
@@ -711,7 +677,8 @@
     updateTarget();
     await loadHistory();
     renderAttachments();
-    licenseCall("status").catch(() => {});
+    applyLang(); setSending(false);
+    licenseCall("status").then(() => { if (license.active) return recoverJobs(); }).catch(() => {});
     if (settings.autoOpen && settings.bubbleEnabled) openPanel();
     chrome.runtime.sendMessage({ type: "contentReady" }).catch(() => {});
   })();

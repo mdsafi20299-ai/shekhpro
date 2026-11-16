@@ -8,6 +8,49 @@ const DEFAULT_SETTINGS = {
 };
 const LOVABLE_RE = /^https:\/\/lovable\.dev\//;
 const LICENSE_URL = "https://project--b3f0420e-5246-48a7-b17d-99da206e483d.lovable.app/api/public/license";
+const AI_URL = LICENSE_URL.replace("/license", "/extension-ai");
+const activeJobs = new Map();
+async function aiRequest(msg) {
+  const { deviceToken } = await chrome.storage.local.get("deviceToken");
+  if (!deviceToken) throw new Error("Activate a license first.");
+  const payload = { action: msg.action, deviceToken };
+  if (msg.jobId) payload.jobId = msg.jobId;
+  if (msg.action === "run") { payload.prompt = msg.prompt; payload.task = msg.task; }
+  if (msg.action === "cancel") activeJobs.get(msg.jobId)?.abort();
+  const abort = new AbortController();
+  if (msg.action === "run") activeJobs.set(msg.jobId, abort);
+  const key = "ai-job:" + msg.jobId;
+  let job = { id: msg.jobId, prompt: msg.prompt, status: "pending", charged: 0, response: "" };
+  try {
+    if (msg.action === "run") await chrome.storage.local.set({ [key]: job });
+    const response = await fetch(AI_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: abort.signal });
+    if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(body.error || `Internal AI unavailable (${response.status}).`); }
+    if (!response.headers.get("content-type")?.includes("application/x-ndjson")) {
+      const body = await response.json();
+      if (body.job && msg.jobId) await chrome.storage.local.set({ [key]: body.job });
+      return body;
+    }
+    if (!response.body) throw new Error("Empty AI response.");
+    const reader = response.body.getReader(); const decoder = new TextDecoder(); let buffer = "";
+    while (true) {
+      const part = await reader.read(); buffer += decoder.decode(part.value || new Uint8Array(), { stream: !part.done });
+      const lines = buffer.split("\n"); buffer = lines.pop() || "";
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const event = JSON.parse(line);
+        if (event.error) throw new Error(event.error);
+        if (event.job) job = event.job;
+        else { if (event.delta) job.response += event.delta; if (event.status) job.status = event.status; }
+        await chrome.storage.local.set({ [key]: job });
+      }
+      if (part.done) break;
+    }
+    return { job };
+  } catch (error) {
+    if (msg.action === "run") await chrome.storage.local.set({ [key]: { ...job, status: "unknown", error: "Connection interrupted. Recover job history before retrying." } });
+    throw error;
+  } finally { if (msg.action === "run") activeJobs.delete(msg.jobId); }
+}
 
 async function licenseRequest(msg) {
   let { deviceToken } = await chrome.storage.local.get("deviceToken");
@@ -51,6 +94,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id) return false;
   (async () => {
     switch (msg && msg.type) {
+      case "ai": {
+        try { sendResponse(await aiRequest(msg)); }
+        catch (e) { sendResponse({ error: e.message || "AI connection unavailable." }); }
+        break;
+      }
       case "license": {
         try { sendResponse(await licenseRequest(msg)); }
         catch (e) { sendResponse({ error: e.message || "License service unavailable." }); }

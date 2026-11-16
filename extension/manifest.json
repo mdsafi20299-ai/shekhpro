@@ -2,15 +2,15 @@
   "manifest_version": 3,
   "name": "Shekh Pro – AI Assistant for Lovable",
   "short_name": "Shekh Pro",
-  "version": "1.5.0",
-  "description": "Shekh Pro assistant on lovable.dev: turns prompts into Prompt.txt and sends them as Shekh Pro.",
+  "version": "1.6.0",
+  "description": "Shekh Pro Internal AI with completion-only credits, Prompt.txt export and manual Lovable attachment.",
   "permissions": ["storage"],
   "host_permissions": ["https://lovable.dev/*", "https://project--b3f0420e-5246-48a7-b17d-99da206e483d.lovable.app/*"],
   "background": { "service_worker": "background.js" },
   "content_scripts": [
     {
       "matches": ["https://lovable.dev/*"],
-      "js": ["content.js"],
+      "js": ["workflow.js", "content.js"],
       "run_at": "document_idle"
     }
   ],

@@ -50,6 +50,13 @@
       "when": 1794722827547,
       "tag": "0006_create_my_key",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794798617257,
+      "tag": "0007_extension_ai_jobs",
+      "breakpoints": true
     }
   ]
 }
