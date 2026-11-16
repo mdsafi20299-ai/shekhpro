@@ -17,6 +17,7 @@ type Payment = {
 export function AdminPanel() {
   const overview = useServerFn(adminOverview);
   const manage = useServerFn(manageLicense);
+  const release = useServerFn(releaseDevice);
   const query = useQuery({ queryKey: ["shekh-admin"], queryFn: () => overview(), retry: false });
   const [tab, setTab] = useState("users");
   const [code, setCode] = useState("");
