@@ -56,9 +56,9 @@ body { width: 360px; }
 /* Server switcher */
 .pp-server-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
 .pp-server-head span { font-size: 12px; opacity: .8; }
-.pp-server-head span[data-kind="ok"] { color: #08D7F5; opacity: 1; }
-.pp-server-head span[data-kind="warn"] { color: #f5b942; opacity: 1; }
-.pp-server-head span[data-kind="bad"] { color: #ff6b8a; opacity: 1; }
+.pp-server-head span[data-kind="ok"] { color: #0b7d55; opacity: 1; }
+.pp-server-head span[data-kind="warn"] { color: #8a5a00; opacity: 1; }
+.pp-server-head span[data-kind="bad"] { color: #b42345; opacity: 1; }
 .pp-server-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .pp-server-btns button { padding: 8px; border-radius: 10px; border: 1px solid rgba(8,123,255,.35); background: transparent; color: inherit; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .pp-server-btns button[aria-pressed="true"] { background: linear-gradient(135deg, #087BFF, #762BFF); border-color: transparent; color: #fff; }
