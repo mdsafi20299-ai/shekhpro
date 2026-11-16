@@ -122,6 +122,21 @@ $("clear").addEventListener("click", async () => {
   setTimeout(() => ($("clear").textContent = "Clear chat history"), 1500);
 });
 
+async function showServer(set) {
+  const r = await chrome.runtime.sendMessage(set ? { type: "server", set } : { type: "server" });
+  if (!r || !r.ok) return;
+  document.querySelectorAll("[data-server]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.server === r.server)));
+  const a = r.activeServer;
+  $("server-active").textContent = a === "offline" ? "Both offline" : a ? "Using " + (a === "primary" ? "Primary" : "Secondary") + (a !== r.server ? " (auto-switched)" : "") : "Not checked yet";
+  $("server-active").dataset.kind = a === "offline" ? "bad" : a && a !== r.server ? "warn" : a ? "ok" : "";
+}
+document.querySelectorAll("[data-server]").forEach((b) => b.addEventListener("click", async () => {
+  await showServer(b.dataset.server);
+  await loadDashboard().catch(() => { $("conn").textContent = "Offline"; });
+  showServer();
+}));
+
 loadSettings();
 refreshStatus();
-loadDashboard().catch(() => { $("conn").textContent = "Offline"; });
+showServer();
+loadDashboard().catch(() => { $("conn").textContent = "Offline"; }).finally(() => showServer());

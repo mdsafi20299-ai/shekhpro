@@ -7,8 +7,26 @@ const DEFAULT_SETTINGS = {
   autoOpen: false,
 };
 const LOVABLE_RE = /^https:\/\/lovable\.dev\//;
-const LICENSE_URL = "https://project--b3f0420e-5246-48a7-b17d-99da206e483d.lovable.app/api/public/license";
-const AI_URL = LICENSE_URL.replace("/license", "/extension-ai");
+importScripts("workflow.js");
+const W = globalThis.ShekhWorkflow;
+// Primary / Secondary server with automatic failover. Both hosts serve the same Shekh Pro backend.
+async function apiFetch(path, init) {
+  const { server = "primary" } = await chrome.storage.local.get("server");
+  let lastError;
+  for (const name of W.serverOrder(server)) {
+    try {
+      const response = await fetch(W.servers[name] + path, init);
+      if (W.shouldFailover(response.status)) { lastError = new Error(`Server ${name} unavailable (${response.status}).`); continue; }
+      await chrome.storage.local.set({ activeServer: name, serverCheckedAt: Date.now() });
+      return response;
+    } catch (e) {
+      if (e && e.name === "AbortError") throw e;
+      lastError = e;
+    }
+  }
+  await chrome.storage.local.set({ activeServer: "offline", serverCheckedAt: Date.now() });
+  throw lastError || new Error("Both Shekh Pro servers are unavailable.");
+}
 const activeJobs = new Map();
 async function aiRequest(msg) {
   const { deviceToken } = await chrome.storage.local.get("deviceToken");
@@ -23,7 +41,7 @@ async function aiRequest(msg) {
   let job = { id: msg.jobId, prompt: msg.prompt, status: "pending", charged: 0, response: "" };
   try {
     if (msg.action === "run") await chrome.storage.local.set({ [key]: job });
-    const response = await fetch(AI_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: abort.signal });
+    const response = await apiFetch("/api/public/extension-ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: abort.signal });
     if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(body.error || `Internal AI unavailable (${response.status}).`); }
     if (!response.headers.get("content-type")?.includes("application/x-ndjson")) {
       const body = await response.json();
@@ -71,7 +89,7 @@ async function licenseRequest(msg) {
   if (msg.action === "activate") payload.code = msg.code;
   if (msg.action === "activate" || msg.action === "status") payload.device = deviceInfo();
   if (msg.action === "prepare") { payload.requestId = msg.requestId; payload.text = msg.text; }
-  const response = await fetch(LICENSE_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  const response = await apiFetch("/api/public/license", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
   if (!response.headers.get("content-type")?.includes("application/json")) throw new Error("License service is not publicly available yet. The owner needs to publish Shekh Pro.");
   const body = await response.json();
   if (!response.ok) throw new Error(body.error || "License request failed.");
@@ -112,6 +130,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       case "license": {
         try { sendResponse(await licenseRequest(msg)); }
         catch (e) { sendResponse({ error: e.message || "License service unavailable." }); }
+        break;
+      }
+      case "server": {
+        if (msg.set === "primary" || msg.set === "secondary") await chrome.storage.local.set({ server: msg.set });
+        const { server = "primary", activeServer = null } = await chrome.storage.local.get(["server", "activeServer"]);
+        sendResponse({ ok: true, server, activeServer });
         break;
       }
       case "getSettings": {

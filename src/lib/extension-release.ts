@@ -1,7 +1,9 @@
 /** Current extension release shown on the website. Keep in sync with extension/manifest.json. */
-export const EXTENSION_VERSION = "2.1.0";
+export const EXTENSION_VERSION = "2.2.0";
 
 export const RELEASE_NOTES = [
+  "Primary and Secondary server buttons: if one server is down, Shekh Pro switches to the other automatically.",
+  "Lovable Build mode now places your prompt (or Prompt.txt) in Lovable's ask bar and Send submits it through Lovable. Lovable's own credits apply; Shekh Pro charges nothing for this.",
   "One-click Copy and Download for every code file in an AI answer.",
   "Bug Fix: Capture errors button collects error messages from the Lovable page for you.",
   "New popup dashboard: license, available and used credits, expiry, connected device and AI status.",

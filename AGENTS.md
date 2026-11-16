@@ -2,7 +2,8 @@
 
 - Chrome extension source lives in `extension/`; after any change re-zip it into `public/downloads/shekh-pro-extension.zip` — the website's download button serves that file.
 - The extension's floating UI renders inside a Shadow DOM and is styled only by `extension/styles.css` — keeps Lovable's page styles and ours isolated.
-- The extension defaults to Internal AI; Lovable mode exports Prompt.txt for manual attachment and never intercepts Lovable Send or charges for unverified delivery — no supported editor-completion API is available.
+- The extension defaults to Internal AI; Lovable mode only inserts the prompt/Prompt.txt into Lovable's ask bar and clicks Lovable's Send after a one-time warning that Lovable credits apply, never charging Shekh Pro credits for it — delivery and completion there can't be verified.
+- Extension API calls go through `apiFetch` in `extension/background.js`, trying the user's chosen server then the other (hosts and failover rule in `extension/workflow.js`) — both hosts serve the same backend, so retries reuse the same job ID and can't double-charge.
 - License keys work only while they can pay for one prompt (enforced in `shekh_activate`/`shekh_prepare`); random keys come from `src/lib/license-key.ts` — browser values never decide credit.
 - Plan prices live in `src/lib/plans.ts` with tests in `src/test/plans.test.ts` — one source of truth for the Plan page.
 - Shared header and bottom nav are in `src/components/site/AppShell.tsx`, wrapped around `<Outlet />` in `__root.tsx`.

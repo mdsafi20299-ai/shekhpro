@@ -56,6 +56,15 @@
       <button id="open-assistant" class="pp-btn" type="button" disabled>Open Assistant</button>
     </div>
 
+    <section class="pp-card pp-server" aria-label="Server">
+      <div class="pp-server-head"><strong>Server</strong><span id="server-active">Checking…</span></div>
+      <div class="pp-server-btns" role="group" aria-label="Choose server">
+        <button type="button" data-server="primary" aria-pressed="true">⚡ Primary</button>
+        <button type="button" data-server="secondary" aria-pressed="false">🛡 Secondary</button>
+      </div>
+      <p class="pp-server-note">If the chosen server is down, Shekh Pro switches to the other one automatically.</p>
+    </section>
+
     <details class="pp-card pp-settings" id="settings">
       <summary>Settings</summary>
       <label class="pp-toggle"><span>Floating bubble</span><input type="checkbox" id="s-bubble"></label>
