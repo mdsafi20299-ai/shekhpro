@@ -57,6 +57,13 @@
       "when": 1794798617257,
       "tag": "0007_extension_ai_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794800451377,
+      "tag": "0008_extension_v2_devices_updates",
+      "breakpoints": true
     }
   ]
 }

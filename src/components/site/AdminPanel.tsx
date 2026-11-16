@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { adminOverview, manageLicense, grantUserCredits, reviewPayment } from "@/lib/licenses.functions";
+import { releaseDevice } from "@/lib/account.functions";
 import { formatBdt } from "@/lib/plans";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,7 @@ type Payment = {
 export function AdminPanel() {
   const overview = useServerFn(adminOverview);
   const manage = useServerFn(manageLicense);
+  const release = useServerFn(releaseDevice);
   const query = useQuery({ queryKey: ["shekh-admin"], queryFn: () => overview(), retry: false });
   const [tab, setTab] = useState("users");
   const [code, setCode] = useState("");
@@ -69,7 +71,7 @@ export function AdminPanel() {
         </div>}
       </div>
       <Input aria-label="Search licenses" placeholder="Search licenses" value={search} onChange={e=>setSearch(e.target.value)}/>
-      <div className="divide-y divide-border">{licenses.map(l=><div key={l.id} className="flex flex-wrap items-center gap-2 py-3"><span className="min-w-0 flex-1 break-all font-semibold">{l.code_label}<small className="block font-normal text-muted-foreground">{l.status} · {l.credits}/{l.initial_credits} credits{l.credits < 2 && !["disabled","revoked"].includes(l.status) ? " · no credits, won't work" : ""}</small></span><Button variant="outline" size="sm" onClick={async()=>{try{await manage({data:{action:"status",id:l.id,status:["active","unused"].includes(l.status)?"disabled":"active"}}); await query.refetch();}catch(e){toast.error(e instanceof Error?e.message:"Update failed");}}}>{["active","unused"].includes(l.status)?"Disable":"Enable"}</Button></div>)}</div>
+      <div className="divide-y divide-border">{licenses.map(l=><div key={l.id} className="flex flex-wrap items-center gap-2 py-3"><span className="min-w-0 flex-1 break-all font-semibold">{l.code_label}<small className="block font-normal text-muted-foreground">{l.status} · {l.credits}/{l.initial_credits} credits{l.credits < 2 && !["disabled","revoked"].includes(l.status) ? " · no credits, won't work" : ""}{l.status === "active" ? ` · device: ${l.device_name ?? "unknown"}${l.last_active_at ? ` · last active ${new Date(l.last_active_at).toLocaleDateString()}` : ""}` : ""}</small></span>{l.status === "active" && <Button variant="outline" size="sm" onClick={async()=>{try{await release({data:{licenseId:l.id}}); toast.success("Device released"); await query.refetch();}catch(e){toast.error(e instanceof Error?e.message:"Release failed");}}}>Release device</Button>}<Button variant="outline" size="sm" onClick={async()=>{try{await manage({data:{action:"status",id:l.id,status:["active","unused"].includes(l.status)?"disabled":"active"}}); await query.refetch();}catch(e){toast.error(e instanceof Error?e.message:"Update failed");}}}>{["active","unused"].includes(l.status)?"Disable":"Enable"}</Button></div>)}</div>
     </>}
     {tab==="transactions" && <div className="divide-y divide-border">{data.transactions.length===0 && <p>No transactions yet.</p>}{data.transactions.map(t=><div className="py-3" key={t.id}><strong>{t.amount} credits · Balance {t.balance}</strong><p className="text-sm">Manual prompt prepared · {new Date(t.created_at).toLocaleString()}</p></div>)}</div>}
     {tab==="versions" && data.versions.map(v=><div key={v.id} className="border-y border-border py-4"><strong>Version {v.version}</strong><p>{v.published?"Published package":"Draft"}</p><p className="break-all text-sm text-muted-foreground">{v.download_path}</p></div>)}

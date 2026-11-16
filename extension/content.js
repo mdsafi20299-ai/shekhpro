@@ -152,6 +152,16 @@
           <div class="sp-workspace" hidden>
           <div class="sp-engine"><button type="button" data-engine="internal" aria-pressed="true">Shekh Pro AI</button><button type="button" data-engine="lovable" aria-pressed="false">Lovable Build</button></div><div class="sp-job-status" role="status">Ready</div><div class="sp-messages" aria-live="polite"></div>
           <div class="sp-toast" role="alert" hidden></div>
+          <div class="sp-engine-fields" hidden>
+            <div class="sp-kind" role="group" aria-label="Prompt engine action"><button type="button" data-kind="improve" aria-pressed="true">Improve</button><button type="button" data-kind="generate" aria-pressed="false">Generate</button></div>
+            <div class="sp-field-grid">
+              <input data-field="projectType" maxlength="80" placeholder="Project type (e.g. SaaS, shop)" aria-label="Project type">
+              <input data-field="platform" maxlength="80" placeholder="Platform (e.g. Lovable, web)" aria-label="Development platform">
+              <input data-field="language" maxlength="80" placeholder="Language (e.g. TypeScript)" aria-label="Programming language">
+              <input data-field="output" maxlength="120" placeholder="Desired output" aria-label="Desired output">
+            </div>
+            <textarea data-field="context" rows="2" maxlength="4000" placeholder="Project context (optional)" aria-label="Project context"></textarea>
+          </div>
           <div class="sp-attachments"></div>
           <form class="sp-composer">
             <div class="sp-ask"><span class="sp-spark" aria-hidden="true">✦</span><textarea class="sp-input" rows="2" placeholder="Ask anything..." aria-label="Message"></textarea></div>
@@ -159,16 +169,17 @@
               accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.md,.json,.css,.scss,.js,.jsx,.ts,.tsx,.html,.htm,.xml,.csv,.yml,.yaml,.svg,.sql,.py">
             <div class="sp-row">
               <button class="sp-attach" type="button" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg>Attach File</button>
-              <button class="sp-prepare" type="button">Prompt.txt</button><button class="sp-stop" type="button" hidden>■ Stop</button><button class="sp-recover" type="button" title="Recover jobs">↻</button><button class="sp-send" type="submit" aria-label="Send prepared prompt" disabled>
+              <button class="sp-voice" type="button" aria-label="Voice input" title="Voice input">🎙</button><button class="sp-prepare" type="button">Prompt.txt</button><button class="sp-stop" type="button" hidden>■ Stop</button><button class="sp-recover" type="button" title="Recover jobs">↻</button><button class="sp-send" type="submit" aria-label="Send prepared prompt" disabled>
                 <svg class="sp-send-icon" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg><span class="sp-send-label">Send</span>
                 <span class="sp-spinner" aria-hidden="true"></span>
               </button>
             </div>
           </form>
-          <div class="sp-modes"><button type="button" data-mode="build" aria-pressed="true">◈ Build</button><button type="button" data-mode="chat" aria-pressed="false">♧ Chat</button><button type="button" data-mode="plan" aria-pressed="false">▦ Plan</button></div>
+          <div class="sp-modes"><button type="button" data-mode="build" aria-pressed="true">◈ Build</button><button type="button" data-mode="chat" aria-pressed="false">♧ Chat</button><button type="button" data-mode="plan" aria-pressed="false">▦ Plan</button><button type="button" data-mode="code" aria-pressed="false">⌘ Code</button><button type="button" data-mode="bugfix" aria-pressed="false">🐞 Bug Fix</button><button type="button" data-mode="prompt" aria-pressed="false">✎ Prompt</button></div>
           <div class="sp-foot">
             <span class="sp-foot-note">Sends to Lovable as Shekh Pro · 2 credits</span>
             <button type="button" class="sp-link sp-manual">Copy prompt</button>
+            <button type="button" class="sp-link sp-txt">Download TXT</button>
           </div>
           </div>
         </div>
@@ -402,8 +413,14 @@
     }
   }
 
+  let engineKind = "improve";
+  function engineFields() {
+    const f = {};
+    shadow.querySelectorAll("[data-field]").forEach(el => (f[el.dataset.field] = el.value));
+    return f;
+  }
   function buildMessage(text) {
-    let out = text;
+    let out = mode === "prompt" && text ? globalThis.ShekhWorkflow.engineeredPrompt(engineKind, engineFields(), text) : text;
     const textFiles = attachments.filter((a) => a.kind === "text" && a.text != null);
     for (const a of textFiles) {
       const lang = extOf(a.name);
@@ -558,7 +575,8 @@
     $(".sp-license-input").placeholder = t.key;
     $(".sp-manual").textContent = lang === "bn" ? "ফলাফল কপি" : "Copy result";
     $(".sp-foot-note").textContent = engine === "internal" ? (lang === "bn" ? "সফল AI ফলাফলে ২ ক্রেডিট · Lovable Build নয়" : "2 credits after AI completion · No Lovable Build") : (lang === "bn" ? "Lovable ক্রেডিট খরচ হতে পারে · Shekh Pro চার্জ নেই" : "Lovable credits may apply · No Shekh Pro charge");
-    $(".sp-sub").textContent = "Internal AI · Code · Chat · Plan";
+    $(".sp-sub").textContent = "Internal AI · Code · Bug Fix · Prompt Engine";
+    $(".sp-txt").textContent = lang === "bn" ? "TXT ডাউনলোড" : "Download TXT";
     $(".sp-lang").textContent = t.lang;
     renderHistory();
   }
@@ -573,7 +591,54 @@
     catch(e) { const m = /invalid|redeemed|not found/i.test(e.message) ? "Invalid license key" : e.message; showToast(m); $(".sp-act-msg").textContent = m; maybeBuyPlan(e.message); } finally { btn.disabled = false; }
   });
   for (const theme of ["light", "dark"]) $(".sp-" + theme).addEventListener("click", () => chrome.storage.local.set({ settings: { ...settings, theme } }));
-  shadow.querySelectorAll("[data-mode]").forEach(btn => btn.addEventListener("click", () => { if (sending) return; mode=btn.dataset.mode; resetPreparation(); shadow.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b===btn))); }));
+  function setMode(next) {
+    if (sending || !shadow.querySelector(`[data-mode="${next}"]`)) return;
+    mode = next; resetPreparation();
+    shadow.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === next)));
+    $(".sp-engine-fields").hidden = next !== "prompt";
+    textarea.placeholder = next === "prompt" ? (engineKind === "improve" ? "Paste the prompt to improve..." : "Describe your idea...") : next === "bugfix" ? "Paste the error or describe the bug..." : T().ph;
+  }
+  function setKind(next) {
+    engineKind = next === "generate" ? "generate" : "improve"; resetPreparation();
+    shadow.querySelectorAll("[data-kind]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.kind === engineKind)));
+    if (mode === "prompt") setMode("prompt");
+  }
+  shadow.querySelectorAll("[data-mode]").forEach(btn => btn.addEventListener("click", () => setMode(btn.dataset.mode)));
+  shadow.querySelectorAll("[data-kind]").forEach(btn => btn.addEventListener("click", () => setKind(btn.dataset.kind)));
+  shadow.querySelectorAll("[data-field]").forEach(el => {
+    el.addEventListener("input", () => resetPreparation());
+    ["keydown", "keyup", "keypress"].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
+  });
+
+  // Voice input: uses the browser's own speech recognition when available.
+  let recognition = null;
+  function startVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return showToast(lang === "bn" ? "এই ব্রাউজারে ভয়েস ইনপুট নেই।" : "Voice input isn't supported in this browser.");
+    if (recognition) { recognition.stop(); return; }
+    recognition = new SR();
+    recognition.lang = lang === "bn" ? "bn-BD" : "en-US";
+    recognition.interimResults = false;
+    recognition.onresult = (e) => {
+      const said = [...e.results].map(r => r[0].transcript).join(" ").trim();
+      if (said) { textarea.value = (textarea.value ? textarea.value + " " : "") + said; autoresize(); resetPreparation(); }
+    };
+    recognition.onerror = (e) => showToast(e.error === "not-allowed" ? (lang === "bn" ? "মাইক্রোফোনের অনুমতি দিন।" : "Allow microphone access to use voice input.") : "Voice input stopped: " + e.error);
+    recognition.onend = () => { recognition = null; $(".sp-voice").classList.remove("is-on"); };
+    $(".sp-voice").classList.add("is-on");
+    status(lang === "bn" ? "শুনছি…" : "Listening…");
+    recognition.start();
+  }
+  $(".sp-voice").addEventListener("click", startVoice);
+  $(".sp-txt").addEventListener("click", () => {
+    const answer = [...history].reverse().find(m => m.role === "assistant");
+    const text = answer?.text || (textarea.value.trim() ? buildMessage(textarea.value.trim()) : "");
+    if (!text) return showToast(lang === "bn" ? "ডাউনলোড করার মতো কিছু নেই।" : "Nothing to download yet.");
+    const url = URL.createObjectURL(workflow.promptFile(text));
+    const a = document.createElement("a"); a.href = url; a.download = "Prompt.txt"; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    showToast(lang === "bn" ? "Prompt.txt ডাউনলোড হয়েছে।" : "Prompt.txt downloaded.", "success");
+  });
   // Draggable bubble: drag anywhere, tap to open. Position persists.
   let drag = null, moved = false;
   function placeAt(x, y) {
@@ -650,6 +715,12 @@
       });
     } else if (msg.type === "openPanel") {
       openPanel();
+      const o = msg.mode || {};
+      if (o.mode && o.mode !== "history") setMode(o.mode);
+      if (o.kind) setKind(o.kind);
+      if (o.voice) setTimeout(startVoice, 150);
+      if (o.txt) status(lang === "bn" ? "লিখুন, তারপর Prompt.txt চাপুন" : "Type, then press Prompt.txt");
+      if (o.mode === "history") { renderHistory(); messagesEl.scrollTop = 0; }
       sendResponse({ ok: true });
     }
     return false;

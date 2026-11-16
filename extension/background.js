@@ -52,6 +52,15 @@ async function aiRequest(msg) {
   } finally { if (msg.action === "run") activeJobs.delete(msg.jobId); }
 }
 
+// Non-identifying device label for the user's own device list.
+function deviceInfo() {
+  const ua = navigator.userAgentData;
+  const brands = (ua && ua.brands || []).map(b => b.brand).filter(b => !/not.?a.?brand|chromium/i.test(b));
+  const browser = brands.find(b => b !== "Google Chrome") || brands[0] || "Chromium browser";
+  const platform = (ua && ua.platform) || "Unknown OS";
+  return { name: browser + " on " + platform, browser, platform };
+}
+
 async function licenseRequest(msg) {
   let { deviceToken } = await chrome.storage.local.get("deviceToken");
   if (!deviceToken) {
@@ -60,6 +69,7 @@ async function licenseRequest(msg) {
   }
   const payload = { action: msg.action, deviceToken };
   if (msg.action === "activate") payload.code = msg.code;
+  if (msg.action === "activate" || msg.action === "status") payload.device = deviceInfo();
   if (msg.action === "prepare") { payload.requestId = msg.requestId; payload.text = msg.text; }
   const response = await fetch(LICENSE_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
   if (!response.headers.get("content-type")?.includes("application/json")) throw new Error("License service is not publicly available yet. The owner needs to publish Shekh Pro.");
@@ -126,7 +136,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         break;
       }
       case "openPanel": {
-        const res = await sendToTab(msg.tabId, { type: "openPanel" });
+        const res = await sendToTab(msg.tabId, { type: "openPanel", mode: msg.mode });
         sendResponse(res);
         break;
       }

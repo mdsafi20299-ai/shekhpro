@@ -13,3 +13,5 @@
 - Manual bKash/Nagad recharges are `payment_requests` rows users create pending; only `shekh_review_payment` (admin) approves/rejects and only `shekh_admin_grant_credit` adjusts balances — wallet writes never come from the browser.
 - A license claimed to an account (`owner_user_id` set) makes `shekh_prepare` deduct from the account wallet instead of license credits — extension and website share one balance.
 - Session state comes from the single `onAuthStateChange` listener in `__root.tsx`, exposed via `src/lib/auth-context.tsx`; signed-in pages live under `src/routes/_authenticated/`, which redirects to `/auth?redirect=…` — keeps one source of truth and lets login resume the original action.
+- Extension release version and notes for the website live in `src/lib/extension-release.ts` (tested against `extension/manifest.json`); the popup's update notice reads the latest published `extension_versions` row — ZIP installs never claim automatic updates.
+- One device per key: device labels are written only by the key's own device via the license route; `shekh_release_device` (owner or admin) frees a key for another device.

@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { getAccount, startTrial, createMyKey, updateProfileName, submitRecharge, applyReferral } from "@/lib/account.functions";
+import { getAccount, startTrial, createMyKey, releaseDevice, updateProfileName, submitRecharge, applyReferral } from "@/lib/account.functions";
 import { useLang, type TKey } from "@/lib/i18n";
 import { trialStatus, maskKey, DAILY_REWARD } from "@/lib/account-rules";
 import { CREDIT_PACKS, SUPPORT_WHATSAPP, formatBdt } from "@/lib/plans";
@@ -254,7 +254,7 @@ function TrialCard({ trial }: { trial: ReturnType<typeof trialStatus> }) {
   );
 }
 
-type License = { id: string; code_label: string; credits: number; initial_credits: number; status: string; activated_at: string | null; claimed_at: string | null };
+type License = { id: string; code_label: string; credits: number; initial_credits: number; status: string; activated_at: string | null; claimed_at: string | null; device_name: string | null; device_browser: string | null; device_platform: string | null; last_active_at: string | null };
 
 type Payment = {
   id: string; pack_label: string; amount_bdt: number; credits: number; method: string;
@@ -359,6 +359,12 @@ function LicenseCard({ licenses, balance, unlimited }: { licenses: License[]; ba
     onSuccess: (r) => { toast.success(r.created ? "Your key is ready — paste it in the extension" : "You already have a key"); qc.invalidateQueries({ queryKey: ["account"] }); },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Could not create a key"),
   });
+  const release = useServerFn(releaseDevice);
+  const rd = useMutation({
+    mutationFn: (licenseId: string) => release({ data: { licenseId } }),
+    onSuccess: () => { toast.success("Device deactivated — you can activate the key on another device"); qc.invalidateQueries({ queryKey: ["account"] }); },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not deactivate the device"),
+  });
   const hasCredit = unlimited || balance >= 2;
   return (
     <Card icon={KeyRound} title="Create Key">
@@ -387,6 +393,15 @@ function LicenseCard({ licenses, balance, unlimited }: { licenses: License[]; ba
                 {l.status === "active" ? "Used in the extension" : l.status === "unused" ? "Ready to use in the extension" : `Status: ${l.status}`}
                 {" · "}uses account credits · added {fmtDate(l.claimed_at)}
               </p>
+              {l.status === "active" && (
+                <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-muted/50 p-2 text-xs text-navy">
+                  <span className="min-w-0 flex-1">
+                    <strong className="block">{l.device_name ?? "Connected device"}</strong>
+                    <span className="text-muted-foreground">Activated {fmtDate(l.activated_at)} · last active {fmtDate(l.last_active_at)}</span>
+                  </span>
+                  <Button size="sm" variant="outline" disabled={rd.isPending} onClick={() => rd.mutate(l.id)}>Deactivate device</Button>
+                </div>
+              )}
             </li>
           ))}
         </ul>

@@ -9,16 +9,46 @@
   <main class="pp">
     <header class="pp-head">
       <img src="assets/logo.png" alt="Shekh Pro logo">
-      <div>
-        <h1>Shekh <span>Pro</span></h1>
-        <p>AI assistant for Lovable.dev</p>
+      <div class="pp-title">
+        <h1>SHEKH <span>PRO</span></h1>
+        <p>v<span id="version"></span> · <span class="pp-conn" id="conn">Checking…</span></p>
       </div>
+      <button class="pp-icon" id="open-settings" type="button" aria-label="Settings" title="Settings">⚙</button>
+      <button class="pp-icon" id="open-profile" type="button" aria-label="Profile" title="Profile">👤</button>
     </header>
 
+    <section class="pp-update" id="update" hidden>
+      <strong>Update available · v<span id="latest"></span></strong>
+      <p id="notes"></p>
+      <button class="pp-btn" id="get-update" type="button">Download update</button>
+      <small>Download, unzip, then reload it in chrome://extensions. ZIP installs don't update automatically.</small>
+    </section>
+
+    <section class="pp-dash" aria-label="Dashboard">
+      <div class="pp-stat"><span>License</span><strong id="d-license">—</strong></div>
+      <div class="pp-stat"><span>Available credits</span><strong id="d-credits">—</strong></div>
+      <div class="pp-stat"><span>Used credits</span><strong id="d-used">—</strong></div>
+      <div class="pp-stat"><span>Expires</span><strong id="d-expiry">—</strong></div>
+      <div class="pp-stat"><span>Device</span><strong id="d-device">—</strong></div>
+      <div class="pp-stat"><span>AI status</span><strong id="d-ai">—</strong></div>
+    </section>
+
     <section class="pp-card">
-      <div class="pp-row"><span>Extension</span><strong class="pp-pill ok" id="ext-status">Active</strong></div>
-      <div class="pp-row"><span>Lovable</span><strong class="pp-pill" id="lov-status">Checking…</strong></div>
+      <div class="pp-row"><span>Lovable tab</span><strong class="pp-pill" id="lov-status">Checking…</strong></div>
       <p class="pp-detail" id="lov-detail"></p>
+    </section>
+
+    <section class="pp-features" aria-label="Features">
+      <button type="button" data-mode="build">✦ AI Prompt</button>
+      <button type="button" data-mode="prompt" data-kind="improve">✎ Improve Prompt</button>
+      <button type="button" data-mode="prompt" data-kind="generate">⚡ Generate Prompt</button>
+      <button type="button" data-mode="build" data-voice="1">🎙 Voice Input</button>
+      <button type="button" data-mode="build" data-txt="1">📄 Prompt.txt</button>
+      <button type="button" data-mode="chat">💬 AI Chat</button>
+      <button type="button" data-mode="code">⌘ Code Assistant</button>
+      <button type="button" data-mode="plan">▦ Project Planner</button>
+      <button type="button" data-mode="bugfix">🐞 Bug Fix</button>
+      <button type="button" data-mode="history">🕘 Prompt History</button>
     </section>
 
     <div class="pp-actions">
@@ -43,11 +73,10 @@
 
     <details class="pp-card pp-privacy">
       <summary>Privacy</summary>
-      <p>Shekh Pro runs on lovable.dev. License activation and credit accounting use Shekh Pro's service; prompt text is validated there but not stored. Files and chat history stay on this computer. You paste prompts and attach files in Lovable yourself. Shekh Pro never reads Lovable passwords.</p>
+      <p>Shekh Pro runs on lovable.dev. Your key, credits and AI answers are handled by Shekh Pro's service; the device list shows only a browser and OS label. Shekh Pro never reads Lovable passwords and never uses Lovable's credits, billing or private APIs.</p>
     </details>
-
-    <footer class="pp-foot">Version <span id="version"></span></footer>
   </main>
+  <script src="workflow.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
