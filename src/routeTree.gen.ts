@@ -18,6 +18,7 @@ import { Route as ExtensionRouteImport } from './routes/extension'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as ApiPublicExtensionAiRouteImport } from './routes/api/public/extension-ai'
 import { Route as ApiPublicLicenseRouteImport } from './routes/api/public/license'
 
 const IndexRoute = IndexRouteImport.update({
@@ -64,6 +65,11 @@ const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicExtensionAiRoute = ApiPublicExtensionAiRouteImport.update({
+  id: '/api/public/extension-ai',
+  path: '/api/public/extension-ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicLicenseRoute = ApiPublicLicenseRouteImport.update({
   id: '/api/public/license',
   path: '/api/public/license',
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/plan': typeof PlanRoute
   '/reset-password': typeof ResetPasswordRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/api/public/extension-ai': typeof ApiPublicExtensionAiRoute
   '/api/public/license': typeof ApiPublicLicenseRoute
 }
 export interface FileRoutesByTo {
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/plan': typeof PlanRoute
   '/reset-password': typeof ResetPasswordRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/api/public/extension-ai': typeof ApiPublicExtensionAiRoute
   '/api/public/license': typeof ApiPublicLicenseRoute
 }
 export interface FileRoutesById {
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/plan': typeof PlanRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/api/public/extension-ai': typeof ApiPublicExtensionAiRoute
   '/api/public/license': typeof ApiPublicLicenseRoute
 }
 export interface FileRouteTypes {
@@ -116,6 +125,7 @@ export interface FileRouteTypes {
     | '/plan'
     | '/reset-password'
     | '/profile'
+    | '/api/public/extension-ai'
     | '/api/public/license'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/plan'
     | '/reset-password'
     | '/profile'
+    | '/api/public/extension-ai'
     | '/api/public/license'
   id:
     | '__root__'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/plan'
     | '/reset-password'
     | '/_authenticated/profile'
+    | '/api/public/extension-ai'
     | '/api/public/license'
   fileRoutesById: FileRoutesById
 }
@@ -151,6 +163,7 @@ export interface RootRouteChildren {
   ExtensionRoute: typeof ExtensionRoute
   PlanRoute: typeof PlanRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicExtensionAiRoute: typeof ApiPublicExtensionAiRoute
   ApiPublicLicenseRoute: typeof ApiPublicLicenseRoute
 }
 
@@ -219,6 +232,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/extension-ai': {
+      id: '/api/public/extension-ai'
+      path: '/api/public/extension-ai'
+      fullPath: '/api/public/extension-ai'
+      preLoaderRoute: typeof ApiPublicExtensionAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/license': {
       id: '/api/public/license'
       path: '/api/public/license'
@@ -249,6 +269,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExtensionRoute: ExtensionRoute,
   PlanRoute: PlanRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicExtensionAiRoute: ApiPublicExtensionAiRoute,
   ApiPublicLicenseRoute: ApiPublicLicenseRoute,
 }
 export const routeTree = rootRouteImport
