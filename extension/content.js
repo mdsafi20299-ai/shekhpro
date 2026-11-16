@@ -180,6 +180,7 @@
             <span class="sp-foot-note">Sends to Lovable as Shekh Pro · 2 credits</span>
             <button type="button" class="sp-link sp-manual">Copy prompt</button>
             <button type="button" class="sp-link sp-txt">Download TXT</button>
+            <button type="button" class="sp-link sp-capture" hidden>Capture errors</button>
           </div>
           </div>
         </div>
@@ -277,6 +278,7 @@
       bubbleEl.className = "sp-msg-bubble";
       bubbleEl.textContent = m.text; // textContent: user content is never parsed as HTML
       row.append(bubbleEl);
+      if (m.role === "assistant" && m.text) row.append(codeActions(m.text));
       if (m.files && m.files.length) {
         const f = document.createElement("div");
         f.className = "sp-msg-files";
@@ -292,6 +294,53 @@
       messagesEl.append(row);
     }
     messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function saveFile(name, text) {
+    const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+    const a = document.createElement("a"); a.href = url; a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+  async function copyText(text, label) {
+    try { await navigator.clipboard.writeText(text); showToast((lang === "bn" ? "কপি হয়েছে: " : "Copied: ") + label, "success"); }
+    catch { showToast("Clipboard unavailable. Select the text and copy."); }
+  }
+  // One-click Copy / Download per code block in an AI answer.
+  function codeActions(text) {
+    const wrap = document.createElement("div"); wrap.className = "sp-code-actions";
+    const btn = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.addEventListener("click", fn); return b; };
+    const blocks = workflow.codeBlocks(text);
+    for (const block of blocks) {
+      const item = document.createElement("div"); item.className = "sp-code-item";
+      const name = document.createElement("span"); name.textContent = block.path || block.filename; name.title = block.path || block.filename;
+      item.append(name, btn(lang === "bn" ? "কপি" : "Copy", () => copyText(block.code, block.filename)), btn("⬇", () => saveFile(block.filename, block.code)));
+      wrap.append(item);
+    }
+    const all = document.createElement("div"); all.className = "sp-code-item sp-code-all";
+    all.append(btn(lang === "bn" ? "সব কপি" : "Copy all", () => copyText(text, lang === "bn" ? "পুরো উত্তর" : "full answer")), btn(lang === "bn" ? "উত্তর ডাউনলোড" : "Download answer", () => saveFile("shekh-pro-answer.md", text)));
+    wrap.append(all);
+    return wrap;
+  }
+  // Errors forwarded by errors-main.js plus visible error text on the page.
+  const pageErrors = [];
+  window.addEventListener("message", (e) => {
+    if (e.source !== window || e.data?.source !== "shekh-pro-errors" || typeof e.data.message !== "string") return;
+    pageErrors.push(e.data.message); if (pageErrors.length > 30) pageErrors.shift();
+  });
+  function visibleErrors() {
+    const found = [];
+    for (const el of document.querySelectorAll('pre, code, [role="alert"], [data-sonner-toast], [class*="error" i]')) {
+      if (isOurs(el) || !isVisible(el)) continue;
+      const t = (el.innerText || "").trim();
+      if (t.length > 8 && t.length < 3000 && /(error|exception|uncaught|failed to|TS\d{4}|cannot find|is not defined)/i.test(t)) found.push(t);
+    }
+    return found.slice(-10);
+  }
+  function captureErrors() {
+    const report = workflow.errorReport([...visibleErrors(), ...pageErrors]);
+    if (!report) return showToast(lang === "bn" ? "এই পেজে কোনো এরর পাওয়া যায়নি। এররটি নিজে পেস্ট করুন।" : "No errors found on this page. Paste the error yourself.", "info");
+    textarea.value = report; autoresize(); resetPreparation();
+    showToast(lang === "bn" ? "এরর যোগ হয়েছে। দেখে Prompt.txt → Send চাপুন।" : "Errors added. Review, then Prompt.txt → Send.", "success");
   }
 
   async function loadHistory() {
@@ -577,6 +626,7 @@
     $(".sp-foot-note").textContent = engine === "internal" ? (lang === "bn" ? "সফল AI ফলাফলে ২ ক্রেডিট · Lovable Build নয়" : "2 credits after AI completion · No Lovable Build") : (lang === "bn" ? "Lovable ক্রেডিট খরচ হতে পারে · Shekh Pro চার্জ নেই" : "Lovable credits may apply · No Shekh Pro charge");
     $(".sp-sub").textContent = "Internal AI · Code · Bug Fix · Prompt Engine";
     $(".sp-txt").textContent = lang === "bn" ? "TXT ডাউনলোড" : "Download TXT";
+    $(".sp-capture").textContent = lang === "bn" ? "এরর ধরুন" : "Capture errors";
     $(".sp-lang").textContent = t.lang;
     renderHistory();
   }
@@ -596,6 +646,7 @@
     mode = next; resetPreparation();
     shadow.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === next)));
     $(".sp-engine-fields").hidden = next !== "prompt";
+    $(".sp-capture").hidden = next !== "bugfix";
     textarea.placeholder = next === "prompt" ? (engineKind === "improve" ? "Paste the prompt to improve..." : "Describe your idea...") : next === "bugfix" ? "Paste the error or describe the bug..." : T().ph;
   }
   function setKind(next) {
@@ -630,6 +681,7 @@
     recognition.start();
   }
   $(".sp-voice").addEventListener("click", startVoice);
+  $(".sp-capture").addEventListener("click", captureErrors);
   $(".sp-txt").addEventListener("click", () => {
     const answer = [...history].reverse().find(m => m.role === "assistant");
     const text = answer?.text || (textarea.value.trim() ? buildMessage(textarea.value.trim()) : "");

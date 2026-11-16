@@ -1,6 +1,6 @@
 # Shekh Pro – AI Assistant for Lovable (Chrome extension, Manifest V3)
 
-Shekh Pro 2.0.0 adds a popup dashboard (license, credits, expiry, device, AI status), the AI Prompt Engine (Improve/Generate), Code Assistant and Bug Fix tasks, voice input, TXT download and an update notice. Updates install by downloading the new ZIP and reloading it in chrome://extensions.
+Shekh Pro 2.1.0 adds one-click Copy/Download for each code file in an answer and a Bug Fix "Capture errors" button. 2.0.0 added a popup dashboard (license, credits, expiry, device, AI status), the AI Prompt Engine (Improve/Generate), Code Assistant and Bug Fix tasks, voice input, TXT download and an update notice. Updates install by downloading the new ZIP and reloading it in chrome://extensions.
 Activate a license, write a prompt, press Prompt.txt, then Send. A validated complete AI answer
 costs 2 credits once; failed/cancelled jobs cost nothing. Internal AI does not use Lovable Ask/Build.
 The app owner's AI service has separate usage costs; Shekh Pro wallet credits do not pay Lovable editor credits.

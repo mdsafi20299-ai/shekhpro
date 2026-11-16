@@ -54,3 +54,9 @@
 - [ ] Admin-adjustable multi-device limit, feature toggles, audit log, error logs (not started)
 - [ ] Safari Web Extension for iPhone (needs Apple developer account + Xcode build)
 - [ ] Live check of 2.0.0 on lovable.dev in a real browser (needs the user to load it)
+
+## prompt-24 (Internal AI, zero Lovable credits)
+- [x] Per-file Copy / Download buttons on AI answers; Copy all / Download answer
+- [x] Bug Fix "Capture errors" collects visible page errors and page console errors
+- [x] AI asked to label each code block with its file path
+- [ ] Live check of 2.1.0 on lovable.dev (needs the user to load the new ZIP)
