@@ -139,6 +139,62 @@ export type Database = {
           },
         ]
       }
+      extension_ai_jobs: {
+        Row: {
+          charged: number
+          completed_at: string | null
+          created_at: string
+          error: string | null
+          expires_at: string
+          id: string
+          license_id: string
+          prompt: string
+          response: string | null
+          status: string
+          task: string
+          transaction_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          charged?: number
+          completed_at?: string | null
+          created_at?: string
+          error?: string | null
+          expires_at?: string
+          id: string
+          license_id: string
+          prompt: string
+          response?: string | null
+          status?: string
+          task: string
+          transaction_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          charged?: number
+          completed_at?: string | null
+          created_at?: string
+          error?: string | null
+          expires_at?: string
+          id?: string
+          license_id?: string
+          prompt?: string
+          response?: string | null
+          status?: string
+          task?: string
+          transaction_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extension_ai_jobs_license_id_fkey"
+            columns: ["license_id"]
+            isOneToOne: false
+            referencedRelation: "licenses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       extension_versions: {
         Row: {
           created_at: string
@@ -348,6 +404,25 @@ export type Database = {
           full_name: string
           user_id: string
         }[]
+      }
+      shekh_ai_begin: {
+        Args: {
+          p_device_hash: string
+          p_job_id: string
+          p_prompt: string
+          p_task: string
+        }
+        Returns: Json
+      }
+      shekh_ai_finish: {
+        Args: {
+          p_device_hash: string
+          p_error?: string
+          p_job_id: string
+          p_response?: string
+          p_status: string
+        }
+        Returns: Json
       }
       shekh_apply_referral: { Args: { p_code: string }; Returns: Json }
       shekh_claim_daily: { Args: never; Returns: Json }
