@@ -1,9 +1,10 @@
 # Shekh Pro work
 ## prompt-21 verification and publish
-- [ ] Verify the reported hook error with its regression test.
-- [ ] Test cancellation and upstream network failure: no completion debit.
-- [ ] Check Prompt.txt preparation/export in Chromium; live Lovable submission requires a signed-in editor session.
-- [ ] Request publishing after a current basic security check.
+- [x] Verify the reported hook error: named imports correct; regression test and build pass.
+- [x] Add deterministic route tests for cancellation/upstream network failure (no completion call), and one completion call only after output ends; all 38 tests pass. These use simulated upstream/storage, not live wallet failure injection.
+- [x] Load actual extension in Chromium on lovable.dev; worker and Shekh Pro activation panel visible; ZIP downloads with HTTP 200.
+- [ ] Live Prompt.txt submission and wallet failure verification — blocked by missing activated license and signed-in Lovable project session; no auto-submission is supported.
+- [x] Current basic security check passes; publishing requested for this revision.
 ## prompt-20 reliability upgrade
 - [x] Verify reported mobile-hook error: current named imports and regression test pass; phrase absent.
 - [x] Internal AI jobs with atomic pending reservations, complete-output charges, cancellation and durable recovery; real AI answer and one 2-credit receipt verified.
