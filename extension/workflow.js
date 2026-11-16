@@ -1,10 +1,39 @@
 /* Browser-safe workflow rules; no host-page writes or private credentials. */
 (function (root) {
   const rules = {
-    canSend(prepared, text, busy) { return !busy && !!prepared && prepared.text === text && (prepared.engine === "internal" || prepared.attached === true); },
+    canSend(prepared, text, busy) { return !busy && !!prepared && prepared.text === text && (prepared.engine === "internal" || prepared.attached === true || prepared.injected === true); },
+    servers: { primary: "https://shekhpro.lovable.app", secondary: "https://project--b3f0420e-5246-48a7-b17d-99da206e483d.lovable.app" },
+    serverOrder(choice) { return choice === "secondary" ? ["secondary", "primary"] : ["primary", "secondary"]; },
+    shouldFailover(status) { return status === 0 || status === 404 || status >= 500; },
+    lovableMessage(text) { return "🔵 Shekh Pro ✓\n\n" + String(text || "").trim(); },
+    injectText(input, text) {
+      if (!input) return false;
+      input.focus();
+      if (input.tagName === "TEXTAREA" || input.tagName === "INPUT") {
+        const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value")?.set;
+        setter ? setter.call(input, text) : (input.value = text);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+        return input.value === text;
+      }
+      const sel = input.ownerDocument.getSelection(); const range = input.ownerDocument.createRange();
+      range.selectNodeContents(input); sel.removeAllRanges(); sel.addRange(range);
+      if (!input.ownerDocument.execCommand("insertText", false, text)) { input.textContent = text; input.dispatchEvent(new InputEvent("input", { bubbles: true, data: text })); }
+      return input.textContent.trim().length > 0;
+    },
+    attachFile(input, file) {
+      const fileInput = input?.closest("form")?.querySelector('input[type="file"]');
+      if (!fileInput) return false;
+      try { const dt = new DataTransfer(); dt.items.add(file); fileInput.files = dt.files; fileInput.dispatchEvent(new Event("change", { bubbles: true })); return true; } catch (_) { return false; }
+    },
+    sendButton(input) {
+      const form = input?.closest("form"); if (!form) return null;
+      const btn = form.querySelector('button[type="submit"]') || [...form.querySelectorAll("button")].find(b => /send|submit/i.test((b.getAttribute("aria-label") || "") + " " + (b.textContent || "")));
+      return btn && !btn.disabled && btn.getAttribute("aria-disabled") !== "true" ? btn : null;
+    },
     promptFile(text) { return new File([text], "Prompt.txt", { type: "text/plain" }); },
     compatibleComposer(doc) {
-      const inputs = [...doc.querySelectorAll('textarea[name="chatinput"], form textarea')].filter(el => el.offsetParent !== null);
+      const inputs = [...doc.querySelectorAll('textarea[name="chatinput"], form textarea, form [contenteditable="true"]')].filter(el => el.offsetParent !== null);
       return inputs.length === 1 ? inputs[0] : null;
     },
     hasPromptAttachment(input) {
