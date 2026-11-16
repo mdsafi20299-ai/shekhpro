@@ -67,7 +67,11 @@ export async function handleExtensionAI(request: Request) {
         const cancelled = abort.signal.aborted;
         let message = error instanceof Error ? error.message : "AI request failed. No credits charged.";
         let status = 500;
-        if (APICallError.isInstance(error)) { status = error.statusCode ?? 500; message = `Internal AI unavailable (${status}). No credits charged.`; }
+        if (APICallError.isInstance(error)) {
+          status = error.statusCode ?? 500;
+          message = `Internal AI unavailable (${status}). No credits charged.`;
+          try { const body = JSON.parse(error.responseBody || "{}"); const safe = body.message || body.error?.message; if (typeof safe === "string") message = safe.slice(0, 400); } catch { /* no safe upstream message */ }
+        }
         try { await finish(cancelled ? "cancelled" : "failed", undefined, cancelled ? "Cancelled. No credits charged." : message); }
         catch { emit({ error: "Result confirmation unavailable. Recover history; do not resubmit this job.", status }); }
       } finally {
