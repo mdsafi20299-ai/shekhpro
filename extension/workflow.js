@@ -1,11 +1,18 @@
 /* Browser-safe workflow rules; no host-page writes or private credentials. */
 (function (root) {
   const rules = {
-    canSend(prepared, text, busy) { return !busy && !!prepared && prepared.engine === "lovable" && prepared.text === text && prepared.file?.name === "Prompt.txt"; },
+    canSend(prepared, text, busy) { return !busy && !!prepared && prepared.engine === "lovable" && prepared.text === text && prepared.file?.name === "prompt.txt"; },
+    isDuplicate(text, submitted) { return Array.isArray(submitted) && submitted.includes(String(text || "")); },
+    brandedMessage(prompt) {
+      const src = String(prompt || "").trim();
+      const preview = src.length > 800 ? src.slice(0, 800) + " …" : src;
+      return ["SHEKH PRO ....", "Powered by SHEKH PRO Extension", "", "Carry out what is required in the file.", "", "Prompt preview:", preview].join("\n");
+    },
+    jobId() { return "sp-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8); },
     servers: { primary: "https://shekhpro.lovable.app", secondary: "https://project--b3f0420e-5246-48a7-b17d-99da206e483d.lovable.app" },
     serverOrder(choice) { return choice === "secondary" ? ["secondary", "primary"] : ["primary", "secondary"]; },
     shouldFailover(status) { return status === 0 || status === 404 || status >= 500; },
-    promptFile(text) { return new File([text], "Prompt.txt", { type: "text/plain" }); },
+    promptFile(text) { return new File([new TextEncoder().encode(String(text))], "prompt.txt", { type: "text/plain;charset=utf-8" }); },
     newerVersion(latest, current) {
       const a = String(latest || "").split(".").map(n => parseInt(n, 10) || 0), b = String(current || "").split(".").map(n => parseInt(n, 10) || 0);
       for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0; }
