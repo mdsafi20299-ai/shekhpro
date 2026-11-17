@@ -513,6 +513,7 @@
     $(".sp-credit-safe").textContent = engine === "shekh"
       ? (bn ? "Credit-free · Shekh Pro AI উত্তর দেবে · Lovable ক্রেডিট ০ · সম্পূর্ণ উত্তরের পর ২ Shekh Pro ক্রেডিট" : "Credit-free · Shekh Pro AI answers here · 0 Lovable credits · 2 Shekh Pro credits after a full answer")
       : (bn ? "Shekh Pro → Lovable · কাজ শেষ হলে ২ Shekh Pro ক্রেডিট কাটবে · Lovable-ও নিজের ক্রেডিট নেয়" : "Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done · Lovable also uses its own credits");
+    $(".sp-sub").textContent = engine === "shekh" ? "Credit-free • Shekh Pro AI" : T().sub;
     $(".sp-send-label").textContent = engine === "shekh" ? (bn ? "পাঠান" : "Send") : "Prompt.txt";
     sendBtn.setAttribute("aria-label", engine === "shekh" ? "Send to Shekh Pro AI" : "Put Prompt.txt in Lovable's Ask Bar");
     $(".sp-foot-note").textContent = engine === "shekh" ? (bn ? "উত্তর এখানে দেখাবে; Lovable প্রজেক্টে নিজে প্রয়োগ করুন" : "Answer shows here; apply it to your project yourself") : T().foot;
