@@ -543,8 +543,8 @@
 
   // ---------------------------------------------------------------- language
   const I18N = {
-    en: { ph: "Ask anything...", attach: "Attach File", send: "Send to Lovable", act: "Activate Shekh Pro", actBtn: "Active", key: "Enter license key", copy: "Copy result", foot: "Shekh Pro AI · copy the answer yourself into Lovable", sub: "Prompt.txt • Lovable submission", lang: "বাং", creditsLeft: "Credits:" },
-    bn: { ph: "যেকোনো কিছু লিখুন...", attach: "ফাইল যুক্ত করুন", send: "Lovable-এ পাঠান", act: "Shekh Pro চালু করুন", actBtn: "চালু করুন", key: "লাইসেন্স কি লিখুন", copy: "ফলাফল কপি", foot: "Lovable AI · Lovable ক্রেডিট খরচ হতে পারে", sub: "Prompt.txt • Lovable-এ পাঠানো", lang: "EN", creditsLeft: "ক্রেডিট:" },
+    en: { ph: "Ask anything...", attach: "Attach File", send: "Send to Shekh Pro AI", act: "Activate Shekh Pro", actBtn: "Active", key: "Enter license key", copy: "Copy result", foot: "Shekh Pro AI · copy the answer yourself into Lovable", sub: "Prompt.txt • Shekh Pro AI", lang: "বাং", creditsLeft: "Credits:" },
+    bn: { ph: "যেকোনো কিছু লিখুন...", attach: "ফাইল যুক্ত করুন", send: "Shekh Pro AI-তে পাঠান", act: "Shekh Pro চালু করুন", actBtn: "চালু করুন", key: "লাইসেন্স কি লিখুন", copy: "ফলাফল কপি", foot: "Shekh Pro AI · উত্তর কপি করে নিজে Lovable-এ দিন", sub: "Prompt.txt • Shekh Pro AI", lang: "EN", creditsLeft: "ক্রেডিট:" },
   };
   let lang = "en";
   const T = () => I18N[lang];
