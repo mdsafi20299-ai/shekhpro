@@ -128,7 +128,7 @@ function ExtensionPage() {
           <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
             SHEKH <span className="text-gradient-brand">PRO</span> EXTENSION
           </h1>
-          <p className="mt-3 text-lg text-navy">Send Prompt.txt to Shekh Pro's own AI and read the answer in the extension. Lovable credits are not used — only Shekh Pro credits, after a complete answer.</p>
+          <p className="mt-3 text-lg text-navy">Send your request to Lovable as Prompt.txt, tagged Shekh Pro. Lovable's AI does the work, so it uses your Lovable credits.</p>
           <div className="mt-5"><DownloadButton /></div>
         </div>
         <MockEditor />
@@ -216,7 +216,7 @@ function ExtensionPage() {
           ))}
         </ol>
         <p className="mt-3 text-sm text-muted-foreground">
-          Prompt.txt sends your full request to Shekh Pro's own AI after you confirm, and the answer appears inside the extension. Shekh Pro never types into Lovable's Ask Bar or clicks Lovable Send, so Lovable credits are not used. 2 Shekh Pro credits are charged once, only after a complete answer; failed or cancelled requests cost nothing. Copy the answer into Lovable yourself if you want to use it there.
+          After you confirm, the Prompt.txt button attaches your full request as Prompt.txt in Lovable's Ask Bar with the line “🔵 Shekh Pro ✓ Carry out what is required in the file.” and presses Lovable Send. Lovable's AI then works on your project, which uses your Lovable credits; no Shekh Pro credits are charged. An active Shekh Pro key is required, existing drafts are never overwritten, and Download TXT is there if your Lovable layout isn't supported.
         </p>
       </section>
 

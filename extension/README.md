@@ -1,6 +1,6 @@
-# Shekh Pro 2.4.0 — Prompt.txt for Lovable
+# Shekh Pro 2.6.0 — Prompt.txt for Lovable
 
-Prompt.txt sends your request only to Shekh Pro's own AI after you confirm; the answer appears in the panel with Copy and Stop. The extension never types into Lovable's Ask Bar or clicks Lovable Send, so Lovable credits are not used. 2 Shekh Pro credits are charged once, only after a complete answer; failed or cancelled requests cost nothing. Copy the answer into Lovable yourself if you want — Lovable's normal rules apply then.
+After you confirm, Prompt.txt is attached in Lovable's Ask Bar with “🔵 Shekh Pro ✓ Carry out what is required in the file.” and Lovable Send is pressed. Lovable's AI does the work, so your Lovable credits are used; no Shekh Pro credits are charged.
 
 ## Installation
 1. Download and unzip shekh-pro-extension.zip.
