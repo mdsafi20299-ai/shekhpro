@@ -1,4 +1,4 @@
-/* Shekh Pro – Prompt.txt is attached in Lovable's Ask Bar; the user presses Lovable Send; 2 Shekh Pro credits are charged after Lovable finishes. No chat in the extension. */
+/* Shekh Pro – two engines: Prompt.txt in Lovable's Ask Bar (user presses Send; 2 Shekh Pro credits after Lovable finishes) or Credit-free mode on Shekh Pro AI (0 Lovable credits). */
 (() => {
   if (window.__shekhProLoaded) return;
   window.__shekhProLoaded = true;
@@ -57,6 +57,7 @@
   let license = { active: false };
   let mode = "build";
   let prepared = null;
+  let engine = "lovable";
   // Out of credits → open the Buy Plan page.
   function maybeBuyPlan(msg) {
     if (/credit|recharge|balance/i.test(msg || "")) { try { window.open("https://shekhpro.lovable.app/plan", "_blank"); } catch (_) {} }
@@ -95,7 +96,7 @@
             <strong>Shekh <em>Pro</em> <i class="sp-verified" aria-hidden="true">✓</i></strong>
             <span class="sp-sub">Prompt.txt → Lovable</span><span class="sp-credit">License activation</span><span class="sp-target" hidden></span>
           </div>
-          <button class="sp-lang" type="button" aria-label="Language">বাং</button><div class="sp-theme" role="group" aria-label="Theme"><button class="sp-light" type="button" aria-label="Light mode">☀ Light</button><button class="sp-dark" type="button" aria-label="Dark mode">☾ Dark</button></div>
+          <button class="sp-icon sp-hist-toggle" type="button" aria-label="History" title="History" aria-pressed="false">🕘</button><button class="sp-lang" type="button" aria-label="Language">বাং</button><div class="sp-theme" role="group" aria-label="Theme"><button class="sp-light" type="button" aria-label="Light mode">☀ Light</button><button class="sp-dark" type="button" aria-label="Dark mode">☾ Dark</button></div>
           <button class="sp-icon sp-min" type="button" aria-label="Minimize" title="Minimize">
             <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
           </button>
@@ -106,7 +107,7 @@
         <div class="sp-body">
           <form class="sp-activation"><img src="${logoUrl}" alt="Shekh Pro"><h2>Activate Shekh Pro</h2><input class="sp-license-input" aria-label="License key" placeholder="Enter license key" required maxlength="100"><button class="sp-activate" type="submit">Active</button><p class="sp-act-msg" role="alert"></p><p>Key required · 2 Shekh Pro credits after Lovable finishes</p></form>
           <div class="sp-workspace" hidden>
-          <div class="sp-credit-safe" role="status">Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done</div><div class="sp-job-status" role="status">Ready</div><div class="sp-messages" aria-live="polite"></div>
+          <div class="sp-engine" role="group" aria-label="Where to send"><button type="button" data-engine="lovable" aria-pressed="true">Lovable</button><button type="button" data-engine="shekh" aria-pressed="false">Credit-free · Shekh Pro AI</button></div><div class="sp-history-view" hidden></div><div class="sp-credit-safe" role="status">Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done</div><div class="sp-job-status" role="status">Ready</div><div class="sp-messages" aria-live="polite"></div>
           <div class="sp-toast" role="alert" hidden></div>
           <div class="sp-engine-fields" hidden>
             <div class="sp-kind" role="group" aria-label="Prompt engine action"><button type="button" data-kind="improve" aria-pressed="true">Improve</button><button type="button" data-kind="generate" aria-pressed="false">Generate</button></div>
@@ -462,8 +463,101 @@
     setSending(false);
   }
   let activeJob = null;
+  const fmtTime = t => t ? new Date(t).toLocaleString(lang === "bn" ? "bn-BD" : undefined, { dateStyle: "medium", timeStyle: "short" }) : "—";
+  function lovableCreditLine(m) {
+    const used = workflow.lovableCreditsUsed(m.engine || "lovable");
+    if (used === 0) return lang === "bn" ? "Lovable ক্রেডিট: ০ (Lovable-এ পাঠানো হয়নি)" : "Lovable credits: 0 (not sent to Lovable)";
+    return lang === "bn" ? "Lovable ক্রেডিট: Lovable এই সংখ্যা এক্সটেনশনকে দেয় না — lovable.dev-এর Usage পেজে দেখুন" : "Lovable credits: Lovable doesn't share this number — see Usage on lovable.dev";
+  }
+  // History page: each prompt, its reply and when it was answered.
+  function renderHistoryView() {
+    const view = $(".sp-history-view"); view.textContent = "";
+    const h = document.createElement("h3"); h.textContent = lang === "bn" ? "ইতিহাস" : "History"; view.append(h);
+    const items = history.filter(m => m.role === "user").slice().reverse();
+    if (!items.length) { const p = document.createElement("p"); p.className = "sp-hist-empty"; p.textContent = lang === "bn" ? "এখনো কিছু পাঠানো হয়নি।" : "Nothing sent yet."; view.append(p); return; }
+    for (const m of items) {
+      const card = document.createElement("article"); card.className = "sp-hist-card";
+      const tag = document.createElement("span"); tag.className = "sp-hist-tag"; tag.dataset.engine = m.engine || "lovable";
+      tag.textContent = (m.engine === "shekh" ? "Shekh Pro AI" : "Lovable") + " · " + (m.submissionStatus || "");
+      const q = document.createElement("p"); q.className = "sp-hist-q"; q.textContent = m.text;
+      const a = document.createElement("p"); a.className = "sp-hist-a";
+      a.textContent = m.response || (m.engine === "shekh" ? (m.error || (lang === "bn" ? "উত্তর নেই" : "No answer")) : (lang === "bn" ? "Lovable-এর উত্তর পড়া যায়নি — Lovable চ্যাটে দেখুন।" : "Couldn't read Lovable's reply — open the Lovable chat."));
+      const meta = document.createElement("dl"); meta.className = "sp-hist-meta";
+      const row = (k, v) => { const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); dd.textContent = v; meta.append(dt, dd); };
+      row(lang === "bn" ? "পাঠানো" : "Sent", fmtTime(m.at));
+      row(lang === "bn" ? "উত্তর" : "Answered", m.completedAt && /Completed/.test(m.submissionStatus || "") ? fmtTime(m.completedAt) : "—");
+      row("Shekh Pro", m.creditStatus || "0 credits");
+      row("Lovable", lovableCreditLine(m).split(": ").slice(1).join(": "));
+      card.append(tag, q, a, meta);
+      if (m.response) card.append(codeActions(m.response));
+      view.append(card);
+    }
+  }
+  function toggleHistoryView(on) {
+    const show = on ?? $(".sp-history-view").hidden;
+    $(".sp-history-view").hidden = !show;
+    $(".sp-hist-toggle").setAttribute("aria-pressed", String(show));
+    for (const sel of [".sp-messages", ".sp-composer", ".sp-modes", ".sp-engine", ".sp-attachments", ".sp-job-status", ".sp-credit-safe"]) { const el = $(sel); if (el) el.style.display = show ? "none" : ""; }
+    if (show) renderHistoryView();
+  }
+  $(".sp-hist-toggle").addEventListener("click", () => toggleHistoryView());
+  function setEngine(next) {
+    if (sending) return;
+    engine = workflow.engine(next); resetPreparation();
+    shadow.querySelectorAll("[data-engine]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.engine === engine)));
+    chrome.storage.local.set({ engine });
+    applyEngineText();
+  }
+  function applyEngineText() {
+    const bn = lang === "bn";
+    $(".sp-credit-safe").textContent = engine === "shekh"
+      ? (bn ? "Credit-free · Shekh Pro AI উত্তর দেবে · Lovable ক্রেডিট ০ · সম্পূর্ণ উত্তরের পর ২ Shekh Pro ক্রেডিট" : "Credit-free · Shekh Pro AI answers here · 0 Lovable credits · 2 Shekh Pro credits after a full answer")
+      : (bn ? "Shekh Pro → Lovable · কাজ শেষ হলে ২ Shekh Pro ক্রেডিট কাটবে · Lovable-ও নিজের ক্রেডিট নেয়" : "Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done · Lovable also uses its own credits");
+    $(".sp-sub").textContent = engine === "shekh" ? "Credit-free • Shekh Pro AI" : T().sub;
+    $(".sp-send-label").textContent = engine === "shekh" ? (bn ? "পাঠান" : "Send") : "Prompt.txt";
+    sendBtn.setAttribute("aria-label", engine === "shekh" ? "Send to Shekh Pro AI" : "Put Prompt.txt in Lovable's Ask Bar");
+    $(".sp-foot-note").textContent = engine === "shekh" ? (bn ? "উত্তর এখানে দেখাবে; Lovable প্রজেক্টে নিজে প্রয়োগ করুন" : "Answer shows here; apply it to your project yourself") : T().foot;
+  }
+  shadow.querySelectorAll("[data-engine]").forEach(b => b.addEventListener("click", () => setEngine(b.dataset.engine)));
+  chrome.storage.local.get("engine").then(r => { if (r.engine === "shekh") setEngine("shekh"); });
+  /** Credit-free mode: Shekh Pro AI answers; nothing goes to Lovable. Server charges 2 credits only after a complete answer. */
+  async function runInternal() {
+    const text = buildMessage(textarea.value.trim());
+    if (!textarea.value.trim()) return showToast(lang === "bn" ? "প্রম্পট লিখুন।" : "Type a prompt first.");
+    if (attachments.some(a => a.progress < 100)) return showToast("Wait for files to load.");
+    if (!workflow.canRunInternal(text, sending, license.credits, license.unlimited)) { maybeBuyPlan("Insufficient credits"); return showToast(lang === "bn" ? "ক্রেডিট নেই। Plan পেজ থেকে কিনুন।" : "Not enough Shekh Pro credits. Buy a plan."); }
+    const jobId = crypto.randomUUID(), at = Date.now();
+    activeJob = jobId; setSending(true);
+    addMessage({ role: "user", text, engine: "shekh", jobId, at, submissionStatus: "Processing" });
+    const entry = history[history.length - 1];
+    textarea.value = ""; attachments = []; renderAttachments(); autoresize();
+    const key = "ai-job:" + jobId;
+    const live = (changes, area) => { if (area === "local" && changes[key]?.newValue) { const j = changes[key].newValue; status((lang === "bn" ? "Shekh Pro AI লিখছে… " : "Shekh Pro AI writing… ") + (j.response || "").length + " chars"); } };
+    chrome.storage.onChanged.addListener(live);
+    try {
+      const res = await chrome.runtime.sendMessage({ type: "ai", action: "run", jobId, prompt: text, task: mode });
+      if (!res || res.error) throw new Error(res?.error || "Shekh Pro AI unavailable. No credits charged.");
+      const job = res.job || {};
+      const done = job.status === "completed";
+      Object.assign(entry, { completedAt: Date.now(), submissionStatus: done ? "Completed" : (job.status === "cancelled" ? "Cancelled" : "Failed"), response: job.response || "", error: job.error || "", creditStatus: done && job.charged ? job.charged + " credits" : "0 credits", status: done ? "completed" : "failed" });
+      if (done) addMessage({ role: "assistant", text: job.response, engine: "shekh", jobId, at: Date.now() }); else { saveHistory(); renderHistory(); }
+      status(done ? (lang === "bn" ? "সম্পন্ন · Lovable ক্রেডিট ০" : "Completed · 0 Lovable credits") : (job.error || "Failed · 0 credits"));
+      if (!done) showToast(job.error || "Failed · 0 credits");
+    } catch (e) {
+      Object.assign(entry, { completedAt: Date.now(), submissionStatus: "Failed", error: e.message, creditStatus: "0 credits", status: "failed" });
+      saveHistory(); renderHistory(); showToast(e.message); maybeBuyPlan(e.message); status("Failed · 0 credits");
+    } finally {
+      chrome.storage.onChanged.removeListener(live); activeJob = null; setSending(false);
+      licenseCall("status").catch(() => {});
+    }
+  }
   async function onSend() {
     if (sending) return;
+    if (engine === "shekh") {
+      try { await licenseCall("status"); } catch (e) { return showToast(e.message); }
+      if (!license.active) return showToast(lang === "bn" ? "আগে Shekh Pro কী চালু করুন।" : "Activate your Shekh Pro key first.");
+      return runInternal();
+    }
     try {
       await licenseCall("status");
       if (!license.active) {
@@ -503,7 +597,8 @@
     const save = patch => { Object.assign(job, patch); return chrome.storage.local.set({ pendingJob: job }); };
     const finish = async (submissionStatus, creditStatus, text) => {
       await chrome.storage.local.remove("pendingJob");
-      addMessage({ role: "user", text: job.text, files: [job.fileName], jobId: job.jobId, at: job.startedAt, completedAt: Date.now(), attachmentStatus: "Successfully Attached", submissionStatus, creditStatus, status: text + " · " + job.jobId });
+      const response = submissionStatus === "Completed" ? (bridge.lastReply?.() || "") : "";
+      addMessage({ role: "user", text: job.text, engine: "lovable", response, files: [job.fileName], jobId: job.jobId, at: job.startedAt, completedAt: Date.now(), attachmentStatus: "Successfully Attached", submissionStatus, creditStatus, status: text + " · " + job.jobId });
       status(text);
     };
     if (job.stage === "attached") {
@@ -584,7 +679,9 @@
     $(".sp-txt").textContent = lang === "bn" ? "TXT ডাউনলোড" : "Download TXT";
     $(".sp-capture").textContent = lang === "bn" ? "এরর ধরুন" : "Capture errors";
     $(".sp-lang").textContent = t.lang;
+    applyEngineText();
     renderHistory();
+    if (!$(".sp-history-view").hidden) renderHistoryView();
   }
   $(".sp-lang").addEventListener("click", () => { lang = lang === "en" ? "bn" : "en"; chrome.storage.local.set({ lang }); applyLang(); });
   chrome.storage.local.get("lang").then(r => { if (r.lang === "bn") { lang = "bn"; applyLang(); } });
@@ -727,7 +824,7 @@
       if (o.kind) setKind(o.kind);
       if (o.voice) setTimeout(startVoice, 150);
       if (o.txt) status(lang === "bn" ? "লিখুন, তারপর Prompt.txt চাপুন" : "Type, then press Prompt.txt");
-      if (o.mode === "history") { renderHistory(); messagesEl.scrollTop = 0; }
+      if (o.mode === "history") toggleHistoryView(true);
       sendResponse({ ok: true });
     }
     return false;
@@ -753,6 +850,7 @@
     mount();
     applySettings();
     updateTarget();
+    applyEngineText();
     await loadHistory();
     renderAttachments();
     applyLang(); setSending(false);

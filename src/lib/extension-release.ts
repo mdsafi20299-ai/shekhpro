@@ -1,13 +1,12 @@
 /** Current extension release shown on the website. Keep in sync with extension/manifest.json. */
-export const EXTENSION_VERSION = "2.8.0";
+export const EXTENSION_VERSION = "2.9.0";
 
 export const RELEASE_NOTES = [
-  "Prompt.txt puts a real prompt.txt file and “Carry out what is required in the file.” in Lovable's Ask Bar. You press Lovable's Send yourself.",
-  "The sent Lovable message starts with “Shekh Pro ...”, with Show more for the rest.",
-  "2 Shekh Pro credits are charged only after Lovable finishes the work — never before, and nothing if it isn't sent.",
-  "Chat was removed from the extension: write your request, press Prompt.txt, then Send in Lovable.",
-  "Lovable's AI does the work, so Lovable may also use its own credits.",
-];
+  "New Credit-free mode: switch to “Shekh Pro AI” and your prompt is answered inside the extension. Nothing goes to Lovable, so 0 Lovable credits are used.",
+  "Credit-free mode charges 2 Shekh Pro credits only after a complete answer; failures and Stop cost nothing.",
+  "New History page (🕘): every prompt you sent, the reply, when it was sent and when it was answered, and the credits used.",
+  "Lovable mode still works as before: Prompt.txt goes into Lovable's Ask Bar and you press Send. Lovable's own credit use is not shared with extensions, so it is shown as “see Usage on lovable.dev”.",
+]
 
 /** True when `latest` is a higher dotted version than `current` (e.g. 2.0.1 > 2.0.0). */
 export function isNewerVersion(latest: string, current: string): boolean {

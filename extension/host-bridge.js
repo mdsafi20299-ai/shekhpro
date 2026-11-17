@@ -97,5 +97,12 @@
     }
     return "unverified";
   }
-  globalThis.ShekhHostBridge = { instruction, composer, attach, waitForUserSend, waitForCompletion, working };
+  /** Best-effort read of Lovable's newest reply text (read-only). Returns "" when it can't be found. */
+  function lastReply(doc = document) {
+    const sel = '[data-message-role="assistant"], [data-role="assistant"], [data-testid*="assistant" i], [data-author="assistant"]';
+    const els = [...doc.querySelectorAll(sel)].filter(el => visible(el) && !el.closest('#shekh-pro-root'));
+    const last = els[els.length - 1];
+    return last ? String(last.innerText || last.textContent || "").trim().slice(0, 8000) : "";
+  }
+  globalThis.ShekhHostBridge = { instruction, composer, attach, waitForUserSend, waitForCompletion, working, lastReply };
 })();
