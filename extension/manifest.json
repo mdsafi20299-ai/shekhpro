@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Shekh Pro – Prompt.txt for Lovable",
   "short_name": "Shekh Pro",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "Prepare Prompt.txt locally and submit it to Lovable after confirmation. Lovable AI and Lovable credits are used.",
   "permissions": [
     "storage"

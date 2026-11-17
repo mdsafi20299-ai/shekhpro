@@ -1,4 +1,10 @@
 # Shekh Pro work
+## prompt-30
+- [ ] Add unlimited-count personal key creation, wallet-gated activation and a once-per-account 25-credit login gift.
+- [ ] Enlarge price plates and replace extension Send with confirmed Prompt.txt submission.
+- [ ] Run regression tests, verify signed-in credit/key flows and inspect the updated ZIP.
+- [ ] Real Lovable submission verification — requires a signed-in Lovable editor session.
+
 ## Extension 2.4.0 — user-selected Lovable submission
 - [x] Replace extension AI submission with local Prompt.txt preparation and confirmed Lovable attachment/submission.
 - [x] Update popup, download page and release documentation with accurate Lovable billing disclosure.

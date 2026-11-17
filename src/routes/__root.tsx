@@ -135,6 +135,15 @@ function RootComponent() {
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       setAuth({ user: session?.user ?? null, ready: true });
+      if (event === "SIGNED_IN" || (event === "INITIAL_SESSION" && session?.user)) {
+        // Run outside the auth callback to avoid blocking the auth client's lock.
+        setTimeout(() => {
+          supabase.rpc("shekh_account_sync").then(({ error }) => {
+            if (error) console.error("Account sync failed", error.message);
+            else queryClient.invalidateQueries({ queryKey: ["account"] });
+          });
+        }, 0);
+      }
       if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) return;
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
