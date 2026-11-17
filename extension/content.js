@@ -558,7 +558,7 @@
     $(".sp-license-input").placeholder = t.key;
     $(".sp-manual").textContent = lang === "bn" ? "ফলাফল কপি" : "Copy result";
     $(".sp-foot-note").textContent = t.foot;
-    $(".sp-credit-safe").textContent = lang === "bn" ? "Lovable AI ব্যবহার হবে · Shekh Pro ক্রেডিট কাটবে না" : "Shekh Pro AI · Lovable credits not used · 2 credits after a complete answer";
+    $(".sp-credit-safe").textContent = lang === "bn" ? "Shekh Pro AI · Lovable ক্রেডিট কাটবে না · সম্পূর্ণ উত্তরে ২ ক্রেডিট" : "Shekh Pro AI · Lovable credits not used · 2 credits after a complete answer";
     $(".sp-sub").textContent = t.sub;
     $(".sp-txt").textContent = lang === "bn" ? "TXT ডাউনলোড" : "Download TXT";
     $(".sp-capture").textContent = lang === "bn" ? "এরর ধরুন" : "Capture errors";
