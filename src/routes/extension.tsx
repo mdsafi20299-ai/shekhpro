@@ -12,10 +12,10 @@ import { DownloadButton } from "@/components/site/DownloadButton";
 export const Route = createFileRoute("/extension")({
   head: () => ({
     meta: [
-      { title: "Shekh Pro Extension – Prompt.txt assistant for Lovable" },
-      { name: "description", content: "Download Shekh Pro 2.4 to prepare Prompt.txt locally and submit it to Lovable after confirmation. Lovable credits may be used." },
-      { property: "og:title", content: "Shekh Pro Extension 2.4" },
-      { property: "og:description", content: "Prepare Prompt.txt and send through a compatible Lovable composer. Lovable processes and bills AI requests." },
+      { title: "Shekh Pro Extension – Prompt.txt to Shekh Pro AI" },
+      { name: "description", content: "Download Shekh Pro 2.5: send Prompt.txt to Shekh Pro AI and pay only Shekh Pro credits. Lovable's Ask Bar is never used." },
+      { property: "og:title", content: "Shekh Pro Extension 2.5" },
+      { property: "og:description", content: "Prompt.txt goes to Shekh Pro's own AI; 2 credits only after a complete answer." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -216,7 +216,7 @@ function ExtensionPage() {
           ))}
         </ol>
         <p className="mt-3 text-sm text-muted-foreground">
-          Prompt.txt prepares your full request locally. After confirmation, Send attaches it to a compatible empty Lovable Ask Bar, writes “Carry out what is required in the file.” and clicks Lovable Send. Lovable may charge its credits; no Shekh Pro AI call or Shekh Pro credit charge is made. If the uploader is unsupported, download and attach the file manually.
+          Prompt.txt sends your full request to Shekh Pro's own AI after you confirm, and the answer appears inside the extension. Shekh Pro never types into Lovable's Ask Bar or clicks Lovable Send, so Lovable credits are not used. 2 Shekh Pro credits are charged once, only after a complete answer; failed or cancelled requests cost nothing. Copy the answer into Lovable yourself if you want to use it there.
         </p>
       </section>
 
