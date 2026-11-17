@@ -168,7 +168,7 @@
 
   function updateTarget() {
     $(".sp-target").textContent = "Lovable";
-    $(".sp-target").title = "Shekh Pro's own AI answers here. Nothing is typed or sent in Lovable.";
+    $(".sp-target").title = "Prompt.txt is attached and sent in Lovable's Ask Bar (uses Lovable credits).";
   }
 
   function openPanel() {
