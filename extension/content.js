@@ -125,8 +125,8 @@
               accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.md,.json,.css,.scss,.js,.jsx,.ts,.tsx,.html,.htm,.xml,.csv,.yml,.yaml,.svg,.sql,.py">
             <div class="sp-row">
               <button class="sp-attach" type="button" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg>Attach File</button>
-              <button class="sp-voice" type="button" aria-label="Voice input" title="Voice input">🎙</button><button class="sp-prepare" type="button">Prompt.txt</button><button class="sp-stop" type="button" hidden>■ Stop</button><button class="sp-recover" type="button" title="Recover jobs">↻</button><button class="sp-send" type="submit" aria-label="Send prepared prompt" disabled>
-                <svg class="sp-send-icon" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg><span class="sp-send-label">Send</span>
+              <button class="sp-voice" type="button" aria-label="Voice input" title="Voice input">🎙</button><button class="sp-prepare" type="button" hidden>Prompt.txt</button><button class="sp-stop" type="button" hidden>■ Stop</button><button class="sp-recover" type="button" title="Recover jobs">↻</button><button class="sp-send" type="submit" aria-label="Submit Prompt.txt">
+                <svg class="sp-send-icon" viewBox="0 0 24 24"><path d="M14 2H6v20h12V6zM14 2v6h4"/></svg><span class="sp-send-label">Prompt.txt</span>
                 <span class="sp-spinner" aria-hidden="true"></span>
               </button>
             </div>
@@ -436,7 +436,7 @@
   // ---------------------------------------------------------------- sending
   function setSending(on) {
     sending = on;
-    sendBtn.disabled = !globalThis.ShekhWorkflow.canSend(prepared, buildMessage(textarea.value.trim()), on);
+    sendBtn.disabled = on || !textarea.value.trim();
     $(".sp-prepare").disabled = on;
     $(".sp-stop").hidden = true;
     sendBtn.classList.toggle("is-loading", on);
@@ -462,6 +462,15 @@
     setSending(false);
   }
   async function onSend() {
+    if (sending) return;
+    try {
+      await licenseCall("status");
+      if (!license.active || license.credits < 2) {
+        maybeBuyPlan("Insufficient credits");
+        return showToast("At least 2 account credits are required. Buy credits on your profile.");
+      }
+      await preparePrompt();
+    } catch (e) { return showToast(e.message); }
     if (sending || !workflow.canSend(prepared, buildMessage(textarea.value.trim()), sending)) return;
     if (!license.active) return showToast("Activate a license first.");
     const warning = lang === "bn" ? "Prompt.txt Lovable AI-তে পাঠানো হবে। Lovable ক্রেডিট খরচ হতে পারে; Shekh Pro ক্রেডিট কাটবে না। পাঠাবেন?" : "Send Prompt.txt to Lovable AI? Lovable credits may be used. No Shekh Pro AI call or Shekh Pro credit charge will occur.";
@@ -521,7 +530,7 @@
     const t = T();
     textarea.placeholder = t.ph;
     $(".sp-attach").lastChild.textContent = t.attach;
-    $(".sp-send-label").textContent = t.send;
+    $(".sp-send-label").textContent = "Prompt.txt";
     $(".sp-activation h2").textContent = t.act;
     $(".sp-activate").textContent = t.actBtn;
     $(".sp-license-input").placeholder = t.key;

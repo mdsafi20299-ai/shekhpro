@@ -1,9 +1,9 @@
 /** Current extension release shown on the website. Keep in sync with extension/manifest.json. */
-export const EXTENSION_VERSION = "2.4.0";
+export const EXTENSION_VERSION = "2.4.1";
 
 export const RELEASE_NOTES = [
   "Prompt.txt is prepared locally; no AI runs inside the extension.",
-  "Send attaches Prompt.txt to a compatible empty Lovable composer and writes the file instruction after confirmation.",
+  "Prompt.txt replaces Send: one click prepares the file and requests confirmed Lovable submission.",
   "Lovable processes the request and may use Lovable credits. No Shekh Pro AI call or Shekh Pro credit charge is made.",
   "Existing drafts are never overwritten; unsupported uploaders require manual attachment.",
   "Voice input, text attachments, error capture, history, themes and device activation remain available.",

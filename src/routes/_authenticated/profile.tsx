@@ -42,6 +42,7 @@ const KIND_LABEL: Record<string, string> = {
   recharge: "Credit recharge",
   admin_grant: "Admin adjustment",
   extension_prompt: "Extension prompt",
+  login_gift: "Welcome gift",
 };
 
 function copy(text: string, what: string) {
@@ -145,7 +146,7 @@ function ProfilePage() {
 
       <RechargeCard payments={a.payments} />
 
-      <LicenseCard licenses={a.licenses} balance={a.wallet.balance} unlimited={trial.state === "unlimited"} />
+      <LicenseCard licenses={a.licenses} balance={a.wallet.balance} />
 
       <Card icon={MessageSquareText} title={t("promptHistory")}>
         {a.prompts.length === 0 ? <p className="text-sm text-muted-foreground">{t("noPrompts")}</p> : (
@@ -350,7 +351,7 @@ function RechargeCard({ payments }: { payments: Payment[] }) {
   );
 }
 
-function LicenseCard({ licenses, balance, unlimited }: { licenses: License[]; balance: number; unlimited: boolean }) {
+function LicenseCard({ licenses, balance }: { licenses: License[]; balance: number }) {
   const qc = useQueryClient();
   const create = useServerFn(createMyKey);
   const [shown, setShown] = useState<Record<string, boolean>>({});
@@ -365,14 +366,13 @@ function LicenseCard({ licenses, balance, unlimited }: { licenses: License[]; ba
     onSuccess: () => { toast.success("Device deactivated — you can activate the key on another device"); qc.invalidateQueries({ queryKey: ["account"] }); },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Could not deactivate the device"),
   });
-  const hasCredit = unlimited || balance >= 2;
+  const hasCredit = balance >= 2;
   return (
     <Card icon={KeyRound} title="Create Key">
-      {licenses.length === 0 && (
         <Button className="w-full bg-gradient-brand" disabled={m.isPending} onClick={() => m.mutate()}>
           {m.isPending ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />} Create Key
         </Button>
-      )}
+      <p className="mt-3 text-sm text-muted-foreground">Create as many keys as you need. Keys never expire; all share your account credits. Activation needs at least 2 credits.</p>
       {!hasCredit && (
         <p className="mt-3 text-sm text-muted-foreground">Your key needs credits to work. <Link to="/plan" className="font-semibold text-primary">Buy a plan</Link></p>
       )}
