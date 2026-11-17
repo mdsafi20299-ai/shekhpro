@@ -1,4 +1,4 @@
-/* Shekh Pro – Prompt.txt is attached in Lovable's Ask Bar and Lovable Send is pressed after confirmation (uses Lovable credits). */
+/* Shekh Pro – Prompt.txt is attached in Lovable's Ask Bar; the user presses Lovable Send; 2 Shekh Pro credits are charged after Lovable finishes. No chat in the extension. */
 (() => {
   if (window.__shekhProLoaded) return;
   window.__shekhProLoaded = true;
@@ -93,7 +93,7 @@
           <img class="sp-head-logo" alt="" src="${logoUrl}">
           <div class="sp-head-text">
             <strong>Shekh <em>Pro</em> <i class="sp-verified" aria-hidden="true">✓</i></strong>
-            <span class="sp-sub">AI Assistant • Build • Chat • Plan</span><span class="sp-credit">License activation</span><span class="sp-target" hidden></span>
+            <span class="sp-sub">Prompt.txt → Lovable</span><span class="sp-credit">License activation</span><span class="sp-target" hidden></span>
           </div>
           <button class="sp-lang" type="button" aria-label="Language">বাং</button><div class="sp-theme" role="group" aria-label="Theme"><button class="sp-light" type="button" aria-label="Light mode">☀ Light</button><button class="sp-dark" type="button" aria-label="Dark mode">☾ Dark</button></div>
           <button class="sp-icon sp-min" type="button" aria-label="Minimize" title="Minimize">
@@ -104,9 +104,9 @@
           </button>
         </header>
         <div class="sp-body">
-          <form class="sp-activation"><img src="${logoUrl}" alt="Shekh Pro"><h2>Activate Shekh Pro</h2><input class="sp-license-input" aria-label="License key" placeholder="Enter license key" required maxlength="100"><button class="sp-activate" type="submit">Active</button><p class="sp-act-msg" role="alert"></p><p>Key required · sending uses your Lovable credits</p></form>
+          <form class="sp-activation"><img src="${logoUrl}" alt="Shekh Pro"><h2>Activate Shekh Pro</h2><input class="sp-license-input" aria-label="License key" placeholder="Enter license key" required maxlength="100"><button class="sp-activate" type="submit">Active</button><p class="sp-act-msg" role="alert"></p><p>Key required · 2 Shekh Pro credits after Lovable finishes</p></form>
           <div class="sp-workspace" hidden>
-          <div class="sp-credit-safe" role="status">Shekh Pro → Lovable · uses your Lovable credits · no Shekh Pro credits charged</div><div class="sp-job-status" role="status">Ready</div><div class="sp-messages" aria-live="polite"></div>
+          <div class="sp-credit-safe" role="status">Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done</div><div class="sp-job-status" role="status">Ready</div><div class="sp-messages" aria-live="polite"></div>
           <div class="sp-toast" role="alert" hidden></div>
           <div class="sp-engine-fields" hidden>
             <div class="sp-kind" role="group" aria-label="Prompt engine action"><button type="button" data-kind="improve" aria-pressed="true">Improve</button><button type="button" data-kind="generate" aria-pressed="false">Generate</button></div>
@@ -125,15 +125,15 @@
               accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.md,.json,.css,.scss,.js,.jsx,.ts,.tsx,.html,.htm,.xml,.csv,.yml,.yaml,.svg,.sql,.py">
             <div class="sp-row">
               <button class="sp-attach" type="button" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg>Attach File</button>
-              <button class="sp-voice" type="button" aria-label="Voice input" title="Voice input">🎙</button><button class="sp-prepare" type="button" hidden>Prompt.txt</button><button class="sp-stop" type="button" hidden>■ Stop</button><button class="sp-recover" type="button" title="Recover jobs">↻</button><button class="sp-send" type="submit" aria-label="Send Prompt.txt to Lovable">
+              <button class="sp-voice" type="button" aria-label="Voice input" title="Voice input">🎙</button><button class="sp-prepare" type="button" hidden>Prompt.txt</button><button class="sp-stop" type="button" hidden>■ Stop</button><button class="sp-recover" type="button" title="Recover jobs">↻</button><button class="sp-send" type="submit" aria-label="Put Prompt.txt in Lovable's Ask Bar">
                 <svg class="sp-send-icon" viewBox="0 0 24 24"><path d="M13 2H5v20h7M13 2v6h6v4M8 13h5M8 17h3M15 19h7M19 16l3 3-3 3"/></svg><span class="sp-send-label">Prompt.txt</span>
                 <span class="sp-spinner" aria-hidden="true"></span>
               </button>
             </div>
           </form>
-          <div class="sp-modes"><button type="button" data-mode="build" aria-pressed="true">◈ Build</button><button type="button" data-mode="chat" aria-pressed="false">♧ Chat</button><button type="button" data-mode="plan" aria-pressed="false">▦ Plan</button><button type="button" data-mode="code" aria-pressed="false">⌘ Code</button><button type="button" data-mode="bugfix" aria-pressed="false">🐞 Bug Fix</button><button type="button" data-mode="prompt" aria-pressed="false">✎ Prompt</button></div>
+          <div class="sp-modes"><button type="button" data-mode="build" aria-pressed="true">◈ Build</button><button type="button" data-mode="plan" aria-pressed="false">▦ Plan</button><button type="button" data-mode="code" aria-pressed="false">⌘ Code</button><button type="button" data-mode="bugfix" aria-pressed="false">🐞 Bug Fix</button><button type="button" data-mode="prompt" aria-pressed="false">✎ Prompt</button></div>
           <div class="sp-foot">
-            <span class="sp-foot-note">Shekh Pro · Prompt.txt → Lovable (uses Lovable credits)</span>
+            <span class="sp-foot-note">Shekh Pro · Prompt.txt → Lovable Ask Bar → you press Send</span>
             <button type="button" class="sp-link sp-manual">Copy prompt</button>
             <button type="button" class="sp-link sp-txt">Download TXT</button>
             <button type="button" class="sp-link sp-capture" hidden>Capture errors</button>
@@ -168,7 +168,7 @@
 
   function updateTarget() {
     $(".sp-target").textContent = "Lovable";
-    $(".sp-target").title = "Prompt.txt is attached and sent in Lovable's Ask Bar (uses Lovable credits).";
+    $(".sp-target").title = "Prompt.txt is placed in Lovable's Ask Bar; you press Send.";
   }
 
   function openPanel() {
@@ -473,27 +473,55 @@
       await preparePrompt();
     } catch (e) { return showToast(e.message); }
     if (sending || !workflow.canSend(prepared, buildMessage(textarea.value.trim()), sending)) return;
-    const warning = lang === "bn" ? "Prompt.txt Lovable-এ পাঠানো হবে এবং Lovable-এর Send চাপা হবে। এতে আপনার Lovable ক্রেডিট খরচ হবে; Shekh Pro ক্রেডিট কাটবে না। পাঠাবেন?" : "Send Prompt.txt to Lovable and press Lovable Send? This uses your Lovable credits; no Shekh Pro credits are charged.";
-    if (!window.confirm(warning)) return;
+    if (!license.unlimited && Number(license.credits) < workflow.creditCost) { maybeBuyPlan("Insufficient credits"); return showToast(lang === "bn" ? "ক্রেডিট নেই। Plan পেজ থেকে কিনুন।" : "Not enough Shekh Pro credits. Buy a plan."); }
     const request = prepared;
     const submitted = history.filter(m => m.role === "user" && m.submissionStatus === "Submitted").map(m => m.text);
     if (workflow.isDuplicate(request.text, submitted)) return showToast(lang === "bn" ? "এই মেসেজ আগেই পাঠানো হয়েছে। নতুন কিছু লিখুন।" : "This message was already submitted. Change it before sending again.");
     const jobId = workflow.jobId(), startedAt = Date.now();
-    const steps = { detecting: ["Detecting Ask Bar", "Ask Bar খোঁজা হচ্ছে"], attaching: ["Attaching File", "ফাইল যুক্ত হচ্ছে"], verifying: ["Verifying Attachment", "ফাইল যাচাই হচ্ছে"], sending: ["Sending Message", "মেসেজ পাঠানো হচ্ছে"] };
+    const steps = { detecting: ["Detecting Ask Bar", "Ask Bar খোঁজা হচ্ছে"], attaching: ["Attaching File", "ফাইল যুক্ত হচ্ছে"], verifying: ["Verifying Attachment", "ফাইল যাচাই হচ্ছে"], ready: ["Ready · press Send in Lovable", "প্রস্তুত · Lovable-এ Send চাপুন"] };
     const step = k => status((lang === "bn" ? steps[k][1] : steps[k][0]) + " · " + jobId);
-    let attachmentStatus = "Not attached";
     setSending(true);
-    status((lang === "bn" ? "Lovable-এ সংযোগ হচ্ছে" : "Connecting to Lovable") + " · " + jobId);
     try {
-      await globalThis.ShekhHostBridge.submit(request.file, { message: workflow.brandedMessage(request.text), onStatus: k => { if (k === "sending") attachmentStatus = "Successfully Attached"; step(k); } });
-      addMessage({ role: "user", text: request.text, files: [request.file.name], jobId, at: startedAt, completedAt: Date.now(), attachmentStatus, submissionStatus: "Submitted", creditStatus: "Credit Usage Unverified", status: "Submitted · Credit Usage Unverified · " + jobId });
-      textarea.value = ""; prepared = null; attachments.forEach(a => a.preview && URL.revokeObjectURL(a.preview)); attachments = []; renderAttachments(); autoresize();
-      status(lang === "bn" ? "Submitted · Lovable ক্রেডিট যাচাই হয়নি · উত্তর Lovable-এ দেখুন" : "Submitted · Credit Usage Unverified · check the answer in Lovable");
+      await globalThis.ShekhHostBridge.attach(request.file, { message: workflow.brandedMessage(request.text), onStatus: step });
     } catch (e) {
-      addMessage({ role: "user", text: request.text, files: [request.file.name], jobId, at: startedAt, attachmentStatus, submissionStatus: "Failed", creditStatus: "Credit Usage Unverified", status: "Failed · " + e.message });
+      addMessage({ role: "user", text: request.text, files: [request.file.name], jobId, at: startedAt, attachmentStatus: "Not attached", submissionStatus: "Failed", creditStatus: "0 credits", status: "Failed · 0 credits · " + e.message });
       showToast(e.message);
       status(lang === "bn" ? "Failed · Download TXT দিয়ে নিজে যুক্ত করুন" : "Failed · use Download TXT and attach manually");
-    } finally { setSending(false); }
+      return setSending(false);
+    }
+    textarea.value = ""; prepared = null; attachments.forEach(a => a.preview && URL.revokeObjectURL(a.preview)); attachments = []; renderAttachments(); autoresize();
+    setSending(false);
+    showToast(lang === "bn" ? "Prompt.txt Lovable-এর Ask Bar-এ আছে। এখন Lovable-এর Send চাপুন।" : "Prompt.txt is in Lovable's Ask Bar. Now press Lovable's Send.", "success");
+    const job = { jobId, requestId: crypto.randomUUID(), text: request.text, fileName: request.file.name, startedAt, stage: "attached" };
+    await chrome.storage.local.set({ pendingJob: job });
+    closePanel(); // Uncover Lovable's Ask Bar so its Send button can be pressed (the panel covers it on phones).
+    trackJob(job);
+  }
+  /** Follows one job: user presses Lovable Send → Lovable works → finished → charge 2 Shekh Pro credits once. */
+  async function trackJob(job) {
+    const bridge = globalThis.ShekhHostBridge;
+    const save = patch => { Object.assign(job, patch); return chrome.storage.local.set({ pendingJob: job }); };
+    const finish = async (submissionStatus, creditStatus, text) => {
+      await chrome.storage.local.remove("pendingJob");
+      addMessage({ role: "user", text: job.text, files: [job.fileName], jobId: job.jobId, at: job.startedAt, completedAt: Date.now(), attachmentStatus: "Successfully Attached", submissionStatus, creditStatus, status: text + " · " + job.jobId });
+      status(text);
+    };
+    if (job.stage === "attached") {
+      const sent = await bridge.waitForUserSend(job.fileName);
+      if (sent !== "sent") return finish("Not sent", "0 credits", lang === "bn" ? "পাঠানো হয়নি · ০ ক্রেডিট" : "Not sent · 0 credits");
+      await save({ stage: "sent", sentAt: Date.now() });
+    }
+    status((lang === "bn" ? "Lovable কাজ করছে…" : "Lovable is working…") + " · " + job.jobId);
+    const outcome = await bridge.waitForCompletion({ sawWorking: !!job.sawWorking, onWorking: () => save({ sawWorking: true }) });
+    if (!workflow.shouldCharge(outcome)) return finish("Submitted", "0 credits", lang === "bn" ? "কাজ শেষ হওয়া যাচাই হয়নি · ০ ক্রেডিট" : "Completion not detected · 0 credits");
+    try {
+      await licenseCall("prepare", { requestId: job.requestId, text: job.text });
+      await licenseCall("status").catch(() => {});
+      await finish("Completed", "2 credits", lang === "bn" ? "কাজ সম্পন্ন · ২ Shekh Pro ক্রেডিট কাটা হয়েছে" : "Completed · 2 Shekh Pro credits charged");
+    } catch (e) {
+      maybeBuyPlan(e.message);
+      await finish("Completed", "Charge failed", (lang === "bn" ? "কাজ সম্পন্ন · ক্রেডিট কাটা যায়নি: " : "Completed · credit charge failed: ") + e.message);
+    }
   }
   $(".sp-stop").addEventListener("click", async () => {
     if (!activeJob) return;
@@ -536,8 +564,8 @@
 
   // ---------------------------------------------------------------- language
   const I18N = {
-    en: { ph: "Ask anything...", attach: "Attach File", send: "Send Prompt.txt to Lovable", act: "Activate Shekh Pro", actBtn: "Active", key: "Enter license key", copy: "Copy result", foot: "Shekh Pro · Prompt.txt → Lovable (uses Lovable credits)", sub: "Prompt.txt • Lovable", lang: "বাং", creditsLeft: "Credits:" },
-    bn: { ph: "যেকোনো কিছু লিখুন...", attach: "ফাইল যুক্ত করুন", send: "Prompt.txt Lovable-এ পাঠান", act: "Shekh Pro চালু করুন", actBtn: "চালু করুন", key: "লাইসেন্স কি লিখুন", copy: "ফলাফল কপি", foot: "Shekh Pro · Prompt.txt → Lovable (Lovable ক্রেডিট লাগে)", sub: "Prompt.txt • Lovable", lang: "EN", creditsLeft: "ক্রেডিট:" },
+    en: { ph: "Ask anything...", attach: "Attach File", send: "Put Prompt.txt in Lovable", act: "Activate Shekh Pro", actBtn: "Active", key: "Enter license key", copy: "Copy result", foot: "Shekh Pro · Prompt.txt → Lovable Ask Bar → you press Send", sub: "Prompt.txt • Lovable", lang: "বাং", creditsLeft: "Credits:" },
+    bn: { ph: "যেকোনো কিছু লিখুন...", attach: "ফাইল যুক্ত করুন", send: "Prompt.txt Lovable-এ দিন", act: "Shekh Pro চালু করুন", actBtn: "চালু করুন", key: "লাইসেন্স কি লিখুন", copy: "ফলাফল কপি", foot: "Shekh Pro · Prompt.txt → Lovable Ask Bar → আপনি Send চাপুন", sub: "Prompt.txt • Lovable", lang: "EN", creditsLeft: "ক্রেডিট:" },
   };
   let lang = "en";
   const T = () => I18N[lang];
@@ -551,7 +579,7 @@
     $(".sp-license-input").placeholder = t.key;
     $(".sp-manual").textContent = lang === "bn" ? "ফলাফল কপি" : "Copy result";
     $(".sp-foot-note").textContent = t.foot;
-    $(".sp-credit-safe").textContent = lang === "bn" ? "Shekh Pro → Lovable · আপনার Lovable ক্রেডিট লাগবে · Shekh Pro ক্রেডিট কাটবে না" : "Shekh Pro → Lovable · uses your Lovable credits · no Shekh Pro credits charged";
+    $(".sp-credit-safe").textContent = lang === "bn" ? "Shekh Pro → Lovable · কাজ শেষ হলে ২ Shekh Pro ক্রেডিট কাটবে" : "Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done";
     $(".sp-sub").textContent = t.sub;
     $(".sp-txt").textContent = lang === "bn" ? "TXT ডাউনলোড" : "Download TXT";
     $(".sp-capture").textContent = lang === "bn" ? "এরর ধরুন" : "Capture errors";
@@ -730,6 +758,10 @@
     applyLang(); setSending(false);
     licenseCall("status").catch(() => {});
     if (settings.autoOpen && settings.bubbleEnabled) openPanel();
+    // Resume a job interrupted by Lovable opening a new page after Send.
+    const { pendingJob } = await chrome.storage.local.get("pendingJob");
+    if (pendingJob && Date.now() - pendingJob.startedAt < 30 * 60000) trackJob(pendingJob);
+    else if (pendingJob) chrome.storage.local.remove("pendingJob");
     chrome.runtime.sendMessage({ type: "contentReady" }).catch(() => {});
   })();
 })();

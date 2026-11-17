@@ -32,7 +32,9 @@
     input.dispatchEvent(new Event('change', { bubbles: true }));
   }
   const norm = v => String(v || "").replace(/\s+/g, " ").trim();
-  async function submit(file, { doc = document, timeout = 15000, message = instruction, onStatus = () => {} } = {}) {
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  /** Attach Prompt.txt and write the message in Lovable's Ask Bar. Never presses Send: the user does. */
+  async function attach(file, { doc = document, timeout = 15000, message = instruction, onStatus = () => {} } = {}) {
     onStatus("detecting");
     const target = composer(doc);
     if (!target) throw new Error('Lovable composer not found or ambiguous. Download Prompt.txt and attach it manually.');
@@ -47,26 +49,53 @@
     const dt = new DataTransfer(); dt.items.add(file);
     target.upload.files = dt.files;
     target.upload.dispatchEvent(new Event('change', { bubbles: true }));
-    // Wait for the host to render the attachment and finish its upload, not just input.files.
     onStatus("verifying");
     const start = Date.now();
     while (Date.now() - start < timeout) {
       const current = composer(doc);
       if (!current || current.input !== target.input) throw new Error('Lovable composer changed. Check its draft before trying again.');
-      const attached = [...current.scope.querySelectorAll('*')].some(el => !['INPUT', 'TEXTAREA'].includes(el.tagName) && visible(el) && el.textContent?.trim() === file.name);
-      if (attached) {
+      if (hasChip(current.scope, file.name)) {
         if (!text(current.input).trim()) write(current.input, message);
-        if (norm(text(current.input)) !== norm(message)) throw new Error('Lovable draft changed. Review it and send manually.');
-        const uploading = current.scope.querySelector('[aria-busy="true"], [role="progressbar"]');
-        if (!uploading && !current.send.disabled && current.send.getAttribute('aria-disabled') !== 'true') {
-          onStatus("sending");
-          current.send.click();
-          return { submitted: true }; // Click requested; never claim AI completion or successful project edits.
-        }
+        if (norm(text(current.input)) !== norm(message)) throw new Error('Lovable draft changed. Review it before sending.');
+        onStatus("ready");
+        return { attached: true, input: current.input, fileName: file.name };
       }
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await sleep(100);
     }
-    throw new Error('Upload/send did not become ready. Check the Lovable draft and send manually; no automatic retry.');
+    throw new Error('Prompt.txt did not appear in Lovable. Attach it manually; no automatic retry.');
   }
-  globalThis.ShekhHostBridge = { instruction, composer, submit };
+  function hasChip(scope, name) {
+    return [...scope.querySelectorAll('*')].some(el => !['INPUT', 'TEXTAREA'].includes(el.tagName) && visible(el) && el.textContent?.trim() === name);
+  }
+  /** Resolves "sent" once the user pressed Lovable Send (draft and file left the composer), "cancelled" if the file was removed but text stayed. */
+  async function waitForUserSend(fileName, { doc = document, timeout = 30 * 60000, signal } = {}) {
+    const start = Date.now();
+    while (Date.now() - start < timeout && !signal?.aborted) {
+      const c = composer(doc);
+      if (c) {
+        const chip = hasChip(c.scope, fileName), draft = text(c.input).trim();
+        if (!chip && !draft) return "sent";
+        if (!chip && draft) return "cancelled";
+      }
+      await sleep(400);
+    }
+    return "timeout";
+  }
+  /** Lovable shows a Stop control while its AI is working. */
+  function working(doc = document) {
+    return [...doc.querySelectorAll('button[aria-label*="stop" i], button[title*="stop" i], [data-testid*="stop" i]')]
+      .some(el => visible(el) && !el.closest('#shekh-pro-root'));
+  }
+  /** "completed" only after Lovable was seen working and then stayed idle; otherwise "unverified" (no charge). */
+  async function waitForCompletion({ doc = document, startWithin = 90000, timeout = 30 * 60000, idleMs = 5000, sawWorking = false, onWorking = () => {}, signal } = {}) {
+    const start = Date.now(); let idleSince = 0;
+    while (Date.now() - start < timeout && !signal?.aborted) {
+      if (working(doc)) { if (!sawWorking) { sawWorking = true; onWorking(); } idleSince = 0; }
+      else if (sawWorking) { idleSince ||= Date.now(); if (Date.now() - idleSince >= idleMs) return "completed"; }
+      else if (Date.now() - start > startWithin) return "unverified";
+      await sleep(500);
+    }
+    return "unverified";
+  }
+  globalThis.ShekhHostBridge = { instruction, composer, attach, waitForUserSend, waitForCompletion, working };
 })();
