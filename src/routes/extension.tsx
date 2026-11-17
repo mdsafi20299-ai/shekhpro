@@ -128,7 +128,7 @@ function ExtensionPage() {
           <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
             SHEKH <span className="text-gradient-brand">PRO</span> EXTENSION
           </h1>
-          <p className="mt-3 text-lg text-navy">Send your request to Lovable as Prompt.txt, tagged Shekh Pro. Lovable's AI does the work, so it uses your Lovable credits.</p>
+          <p className="mt-3 text-lg text-navy">Put your request in Lovable's Ask Bar as Prompt.txt, tagged Shekh Pro. You press Send; 2 Shekh Pro credits are charged after Lovable finishes.</p>
           <div className="mt-5"><DownloadButton /></div>
         </div>
         <MockEditor />

@@ -21,13 +21,23 @@ describe("Prompt.txt is sent through Lovable's Ask Bar", () => {
     const m = JSON.parse(readFileSync("extension/manifest.json", "utf8"));
     expect(m.content_scripts[1].js).toEqual(["workflow.js", "host-bridge.js", "content.js"]);
   });
-  it("panel submits through the host bridge", () => {
-    expect(readFileSync("extension/content.js", "utf8")).toContain("ShekhHostBridge.submit(request.file,");
+  it("panel only attaches; the user presses Lovable Send", () => {
+    const src = readFileSync("extension/content.js", "utf8");
+    expect(src).toContain("ShekhHostBridge.attach(request.file,");
+    expect(readFileSync("extension/host-bridge.js", "utf8")).not.toContain(".send.click()");
   });
-  it("Lovable message carries the SHEKH PRO card and the file instruction", () => {
+  it("extension has no chat mode", () => expect(readFileSync("extension/content.js", "utf8")).not.toContain('data-mode="chat"'));
+  it("charges 2 Shekh Pro credits only after Lovable completed", () => {
+    const r = rules as unknown as { creditCost: number; shouldCharge: (o: string) => boolean };
+    expect(r.creditCost).toBe(2);
+    expect(r.shouldCharge("completed")).toBe(true);
+    expect(r.shouldCharge("unverified")).toBe(false);
+    expect(r.shouldCharge("cancelled")).toBe(false);
+  });
+  it("Lovable message starts with Shekh Pro ... and the file instruction", () => {
     const r = rules as unknown as { brandedMessage: (p: string) => string };
     const msg = r.brandedMessage("Build a login page");
-    expect(msg.startsWith("SHEKH PRO ....\nPowered by SHEKH PRO Extension")).toBe(true);
+    expect(msg.startsWith("Shekh Pro ...\nPowered by Shekh Pro Extension")).toBe(true);
     expect(msg).toContain("Carry out what is required in the file.");
     expect(msg).not.toContain("Lovable Zone");
   });
