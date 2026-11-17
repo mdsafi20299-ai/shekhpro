@@ -18,6 +18,7 @@ import { Route as ExtensionRouteImport } from './routes/extension'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedPurchasesRouteImport } from './routes/_authenticated/purchases'
 import { Route as ApiPublicExtensionAiRouteImport } from './routes/api/public/extension-ai'
 import { Route as ApiPublicLicenseRouteImport } from './routes/api/public/license'
 
@@ -65,6 +66,11 @@ const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPurchasesRoute = AuthenticatedPurchasesRouteImport.update({
+  id: '/purchases',
+  path: '/purchases',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiPublicExtensionAiRoute = ApiPublicExtensionAiRouteImport.update({
   id: '/api/public/extension-ai',
   path: '/api/public/extension-ai',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/plan': typeof PlanRoute
   '/reset-password': typeof ResetPasswordRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/purchases': typeof AuthenticatedPurchasesRoute
   '/api/public/extension-ai': typeof ApiPublicExtensionAiRoute
   '/api/public/license': typeof ApiPublicLicenseRoute
 }
@@ -97,6 +104,7 @@ export interface FileRoutesByTo {
   '/plan': typeof PlanRoute
   '/reset-password': typeof ResetPasswordRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/purchases': typeof AuthenticatedPurchasesRoute
   '/api/public/extension-ai': typeof ApiPublicExtensionAiRoute
   '/api/public/license': typeof ApiPublicLicenseRoute
 }
@@ -111,6 +119,7 @@ export interface FileRoutesById {
   '/plan': typeof PlanRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/purchases': typeof AuthenticatedPurchasesRoute
   '/api/public/extension-ai': typeof ApiPublicExtensionAiRoute
   '/api/public/license': typeof ApiPublicLicenseRoute
 }
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/plan'
     | '/reset-password'
     | '/profile'
+    | '/purchases'
     | '/api/public/extension-ai'
     | '/api/public/license'
   fileRoutesByTo: FileRoutesByTo
@@ -137,6 +147,7 @@ export interface FileRouteTypes {
     | '/plan'
     | '/reset-password'
     | '/profile'
+    | '/purchases'
     | '/api/public/extension-ai'
     | '/api/public/license'
   id:
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/plan'
     | '/reset-password'
     | '/_authenticated/profile'
+    | '/_authenticated/purchases'
     | '/api/public/extension-ai'
     | '/api/public/license'
   fileRoutesById: FileRoutesById
@@ -232,6 +244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/purchases': {
+      id: '/_authenticated/purchases'
+      path: '/purchases'
+      fullPath: '/purchases'
+      preLoaderRoute: typeof AuthenticatedPurchasesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/extension-ai': {
       id: '/api/public/extension-ai'
       path: '/api/public/extension-ai'
@@ -251,10 +270,12 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedPurchasesRoute: typeof AuthenticatedPurchasesRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedPurchasesRoute: AuthenticatedPurchasesRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

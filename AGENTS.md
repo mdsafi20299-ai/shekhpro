@@ -17,3 +17,4 @@
 - Extension release version and notes for the website live in `src/lib/extension-release.ts` (tested against `extension/manifest.json`); the popup's update notice reads the latest published `extension_versions` row — ZIP installs never claim automatic updates.
 - One device per key: device labels are written only by the key's own device via the license route; `shekh_release_device` (owner or admin) frees a key for another device.
 - Personal keys have no expiry or count cap, share their owner's wallet, and never mint credits; the login gift is an atomic once-per-account ledger grant to prevent repeated-login farming.
+- The purchase dashboard uses existing manual credit-pack payments; server-side catalog resolution fixes amounts, and purchased-key delivery verifies an approved owner payment before using the shared-wallet key RPC.
