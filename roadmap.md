@@ -1,4 +1,11 @@
 # Shekh Pro work
+## prompt-31
+- [ ] Verify the reported root error and preserve confirmed Prompt.txt submission.
+- [ ] Add a purchase dashboard using existing credit packs, manual payment review, and paid-account key creation.
+- [ ] Verify the signed-in purchase flow and regression tests.
+- [ ] Connect the user's own domain — needs their domain name and DNS access.
+- [ ] Test submission in the user's real Lovable project — no signed-in Lovable editor session available.
+
 ## prompt-30
 - [x] Add unlimited-count personal key creation, wallet-gated activation and a once-per-account 25-credit login gift.
 - [x] Enlarge price plates and replace extension Send with confirmed Prompt.txt submission.

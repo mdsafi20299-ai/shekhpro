@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { hashSecret } from "./licenses.server";
+import { purchasePack, canCreatePurchasedKey } from "./purchase-rules";
 
 type Sync = { email: string; createdAt: string; verified: boolean; special: boolean; rewardedToday: boolean; rewardDay: string; referralCode?: string; referralCount?: number; streak?: number; claimedToday?: boolean };
 
@@ -47,11 +48,12 @@ const rechargeInput = z.object({
 export const submitRecharge = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator((v: unknown) => rechargeInput.parse(v))
   .handler(async ({ data, context }) => {
+    const pack = purchasePack(data.packId);
     const { error } = await context.supabase.from("payment_requests").insert({
       user_id: context.userId,
-      pack_label: data.packLabel,
-      amount_bdt: data.amountBdt,
-      credits: data.credits,
+      pack_label: `${pack.credits} credits`,
+      amount_bdt: pack.bdt,
+      credits: pack.credits,
       method: data.method,
       sender_number: data.senderNumber,
       trx_id: data.trxId,
@@ -102,6 +104,17 @@ export const createMyKey = createServerFn({ method: "POST" }).middleware([requir
   const { data, error } = await context.supabase.rpc("shekh_create_my_key", { p_code_hash: await hashSecret(code), p_label: code });
   if (error) throw new Error(error.message);
   return data as unknown as { label: string; created: boolean };
+});
+
+export const createPurchasedKey = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const payments = await context.supabase.from("payment_requests").select("status").eq("user_id", context.userId).eq("status", "approved").limit(1);
+  if (payments.error) throw new Error("Could not verify payment approval.");
+  if (!canCreatePurchasedKey(payments.data ?? [])) throw new Error("Your payment must be approved before you can receive a purchase key.");
+  const { randomLicenseKey } = await import("./license-key");
+  const code = randomLicenseKey();
+  const result = await context.supabase.rpc("shekh_create_my_key", { p_code_hash: await hashSecret(code), p_label: code });
+  if (result.error) throw new Error(result.error.message);
+  return result.data as unknown as { label: string; created: boolean };
 });
 
 
