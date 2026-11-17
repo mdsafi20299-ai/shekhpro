@@ -1,11 +1,11 @@
 /** Current extension release shown on the website. Keep in sync with extension/manifest.json. */
-export const EXTENSION_VERSION = "2.5.0";
+export const EXTENSION_VERSION = "2.6.0";
 
 export const RELEASE_NOTES = [
-  "Prompt.txt now goes only to Shekh Pro's own AI; the answer appears inside the extension with Copy and Stop.",
-  "The extension never types into Lovable's Ask Bar or clicks Lovable Send, so Lovable credits are not used.",
-  "2 Shekh Pro credits are charged once, only after a complete answer; failed or cancelled requests cost nothing.",
-  "Below 2 credits the request is blocked and the Plan page opens.",
+  "The Prompt.txt send button now attaches Prompt.txt in Lovable's Ask Bar and presses Lovable Send after you confirm.",
+  "The message in Lovable reads “🔵 Shekh Pro ✓ Carry out what is required in the file.”",
+  "Lovable's AI does the work, so this uses your Lovable credits; no Shekh Pro credits are charged.",
+  "An active Shekh Pro key is required. Existing drafts are never overwritten; use Download TXT if your Lovable layout isn't supported.",
   "Voice input, text attachments, error capture, history, themes and device activation remain available.",
 ];
 

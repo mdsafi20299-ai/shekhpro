@@ -22,7 +22,7 @@ async function loadDashboard() {
     return;
   }
   conn.textContent = "Connected"; conn.dataset.kind = "ok";
-  $("d-ai").textContent = "Shekh Pro AI";
+  $("d-ai").textContent = "Lovable (Prompt.txt)";
   $("d-license").textContent = res.active ? "Active" : "Not activated";
   $("d-credits").textContent = res.active ? String(res.credits) : "—";
   $("d-used").textContent = res.active ? String(res.usedCredits ?? 0) : "—";
@@ -64,7 +64,7 @@ async function refreshStatus() {
   onLovableReady = true;
   if (s.manualOnly) {
     setPill(pill, "Prompt.txt ready", "ok");
-    detail.textContent = "Prompt.txt goes to Shekh Pro AI only; Lovable credits are not used.";
+    detail.textContent = "Prompt.txt is attached and sent in Lovable; this uses your Lovable credits.";
   } else if (s.chatInputFound) {
     setPill(pill, "Connected to Lovable", "ok");
     detail.textContent = s.projectId ? "Project " + s.projectId : "Lovable home – messages start a new project.";
