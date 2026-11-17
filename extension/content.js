@@ -849,6 +849,7 @@
     mount();
     applySettings();
     updateTarget();
+    applyEngineText();
     await loadHistory();
     renderAttachments();
     applyLang(); setSending(false);
