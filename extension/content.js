@@ -694,7 +694,7 @@
         ok: true,
         projectId: projectId(),
         page: projectId() ? "editor" : "home",
-        chatInputFound: !!globalThis.ShekhHostBridge.composer(),
+        chatInputFound: !!document.querySelector("textarea, [contenteditable=\"true\"]"),
         loggedOut: false,
         manualOnly: false,
         version: VERSION,
