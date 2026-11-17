@@ -1,4 +1,10 @@
 # Shekh Pro work
+## Extension 2.4.0 — user-selected Lovable submission
+- [ ] Replace extension AI submission with local Prompt.txt preparation and confirmed Lovable attachment/submission.
+- [ ] Update popup, download page and release documentation with accurate Lovable billing disclosure.
+- [ ] Test file preparation, scoped composer submission and failure guards; package and inspect the ZIP.
+- [ ] Real signed-in Lovable editor verification — requires an available signed-in Lovable editor session.
+
 ## Extension 2.3.0 — Shekh Pro AI only
 - [x] Remove Lovable Build mode and all Ask Bar injection / Send-click paths; use Shekh Pro AI only.
 - [x] Keep Prompt.txt preparation and internal Send; preserve complete-answer-only Shekh Pro credit charging.
