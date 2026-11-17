@@ -1,6 +1,6 @@
-# Shekh Pro 2.6.0 — Prompt.txt for Lovable
+# Shekh Pro 2.7.0 — Prompt.txt for Lovable
 
-After you confirm, Prompt.txt is attached in Lovable's Ask Bar with “🔵 Shekh Pro ✓ Carry out what is required in the file.” and Lovable Send is pressed. Lovable's AI does the work, so your Lovable credits are used; no Shekh Pro credits are charged.
+After you confirm, a real prompt.txt (UTF-8) is attached in Lovable's Ask Bar with a message starting “SHEKH PRO .... / Powered by SHEKH PRO Extension / Carry out what is required in the file.” and Lovable Send is pressed. Each send has a Job ID; Lovable credit use is shown as “Credit Usage Unverified” because the extension cannot read Lovable billing. Lovable's AI does the work, so your Lovable credits are used; no Shekh Pro credits are charged.
 
 ## Installation
 1. Download and unzip shekh-pro-extension.zip.

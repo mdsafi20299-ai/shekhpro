@@ -13,7 +13,7 @@ describe("local Prompt.txt submission guards", () => {
   it("cannot submit duplicates while busy", () => expect(rules.canSend(prepared("prompt"), "prompt", true)).toBe(false));
   it("invalidates preparation after editing", () => expect(rules.canSend(prepared("old"), "new", false)).toBe(false));
   it("requires the actual prepared file", () => expect(rules.canSend({text: "prompt", engine: "shekh"}, "prompt", false)).toBe(false));
-  it("exports plain text without interpreting instructions as code", () => { const file = rules.promptFile("hello"); expect(file.name).toBe("Prompt.txt"); expect(file.type).toBe("text/plain"); expect(file.size).toBe(5); });
+  it("exports plain text without interpreting instructions as code", () => { const file = rules.promptFile("hello"); expect(file.name).toBe("prompt.txt"); expect(file.type).toBe("text/plain;charset=utf-8"); expect(file.size).toBe(5); });
 });
 
 describe("Prompt.txt is sent through Lovable's Ask Bar", () => {
@@ -22,9 +22,18 @@ describe("Prompt.txt is sent through Lovable's Ask Bar", () => {
     expect(m.content_scripts[1].js).toEqual(["workflow.js", "host-bridge.js", "content.js"]);
   });
   it("panel submits through the host bridge", () => {
-    expect(readFileSync("extension/content.js", "utf8")).toContain("ShekhHostBridge.submit(request.file)");
+    expect(readFileSync("extension/content.js", "utf8")).toContain("ShekhHostBridge.submit(request.file,");
   });
-  it("Lovable message is tagged Shekh Pro", () => {
-    expect(readFileSync("extension/host-bridge.js", "utf8")).toContain('"🔵 Shekh Pro ✓ Carry out what is required in the file."');
+  it("Lovable message carries the SHEKH PRO card and the file instruction", () => {
+    const r = rules as unknown as { brandedMessage: (p: string) => string };
+    const msg = r.brandedMessage("Build a login page");
+    expect(msg.startsWith("SHEKH PRO ....\nPowered by SHEKH PRO Extension")).toBe(true);
+    expect(msg).toContain("Carry out what is required in the file.");
+    expect(msg).not.toContain("Lovable Zone");
+  });
+  it("blocks submitting the same message twice", () => {
+    const r = rules as unknown as { isDuplicate: (t: string, s: string[]) => boolean };
+    expect(r.isDuplicate("hello", ["hello"])).toBe(true);
+    expect(r.isDuplicate("hello 2", ["hello"])).toBe(false);
   });
 });

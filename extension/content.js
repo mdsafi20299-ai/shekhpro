@@ -126,7 +126,7 @@
             <div class="sp-row">
               <button class="sp-attach" type="button" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg>Attach File</button>
               <button class="sp-voice" type="button" aria-label="Voice input" title="Voice input">🎙</button><button class="sp-prepare" type="button" hidden>Prompt.txt</button><button class="sp-stop" type="button" hidden>■ Stop</button><button class="sp-recover" type="button" title="Recover jobs">↻</button><button class="sp-send" type="submit" aria-label="Send Prompt.txt to Lovable">
-                <svg class="sp-send-icon" viewBox="0 0 24 24"><path d="M14 2H6v20h12V6zM14 2v6h4"/></svg><span class="sp-send-label">Prompt.txt</span>
+                <svg class="sp-send-icon" viewBox="0 0 24 24"><path d="M13 2H5v20h7M13 2v6h6v4M8 13h5M8 17h3M15 19h7M19 16l3 3-3 3"/></svg><span class="sp-send-label">Prompt.txt</span>
                 <span class="sp-spinner" aria-hidden="true"></span>
               </button>
             </div>
@@ -453,11 +453,11 @@
     if (!textarea.value.trim()) return showToast(lang === "bn" ? "প্রম্পট লিখুন।" : "Type a prompt first.");
     if (attachments.some(a => a.progress < 100)) return showToast("Wait for files to load.");
     if (attachments.some(a => a.kind === "binary")) return showToast("Remove image/PDF previews before preparing a text-only Prompt.txt.");
-    status(lang === "bn" ? "প্রম্পট তৈরি হচ্ছে" : "Preparing Prompt");
+    status(lang === "bn" ? "prompt.txt তৈরি হচ্ছে" : "Preparing Prompt.txt");
     const file = workflow.promptFile(text);
     prepared = { text, engine: "lovable", file };
     renderAttachments();
-    const chip = document.createElement("div"); chip.className = "sp-chip"; chip.textContent = "📎 Prompt.txt · " + formatSize(file.size); attachEl.append(chip); attachEl.hidden = false;
+    const chip = document.createElement("div"); chip.className = "sp-chip"; chip.textContent = "📎 " + file.name + " · " + formatSize(file.size); attachEl.append(chip); attachEl.hidden = false;
     status(lang === "bn" ? "Lovable-এ পাঠানোর জন্য প্রস্তুত" : "Prompt.txt ready for Lovable");
     setSending(false);
   }
@@ -476,16 +476,23 @@
     const warning = lang === "bn" ? "Prompt.txt Lovable-এ পাঠানো হবে এবং Lovable-এর Send চাপা হবে। এতে আপনার Lovable ক্রেডিট খরচ হবে; Shekh Pro ক্রেডিট কাটবে না। পাঠাবেন?" : "Send Prompt.txt to Lovable and press Lovable Send? This uses your Lovable credits; no Shekh Pro credits are charged.";
     if (!window.confirm(warning)) return;
     const request = prepared;
+    const submitted = history.filter(m => m.role === "user" && m.submissionStatus === "Submitted").map(m => m.text);
+    if (workflow.isDuplicate(request.text, submitted)) return showToast(lang === "bn" ? "এই মেসেজ আগেই পাঠানো হয়েছে। নতুন কিছু লিখুন।" : "This message was already submitted. Change it before sending again.");
+    const jobId = workflow.jobId(), startedAt = Date.now();
+    const steps = { detecting: ["Detecting Ask Bar", "Ask Bar খোঁজা হচ্ছে"], attaching: ["Attaching File", "ফাইল যুক্ত হচ্ছে"], verifying: ["Verifying Attachment", "ফাইল যাচাই হচ্ছে"], sending: ["Sending Message", "মেসেজ পাঠানো হচ্ছে"] };
+    const step = k => status((lang === "bn" ? steps[k][1] : steps[k][0]) + " · " + jobId);
+    let attachmentStatus = "Not attached";
     setSending(true);
-    status(lang === "bn" ? "Lovable-এ Prompt.txt যুক্ত হচ্ছে…" : "Attaching Prompt.txt in Lovable…");
+    status((lang === "bn" ? "Lovable-এ সংযোগ হচ্ছে" : "Connecting to Lovable") + " · " + jobId);
     try {
-      await globalThis.ShekhHostBridge.submit(request.file);
-      addMessage({ role: "user", text: request.text, files: ["Prompt.txt"], status: "Send requested in Lovable", at: Date.now() });
+      await globalThis.ShekhHostBridge.submit(request.file, { message: workflow.brandedMessage(request.text), onStatus: k => { if (k === "sending") attachmentStatus = "Successfully Attached"; step(k); } });
+      addMessage({ role: "user", text: request.text, files: [request.file.name], jobId, at: startedAt, completedAt: Date.now(), attachmentStatus, submissionStatus: "Submitted", creditStatus: "Credit Usage Unverified", status: "Submitted · Credit Usage Unverified · " + jobId });
       textarea.value = ""; prepared = null; attachments.forEach(a => a.preview && URL.revokeObjectURL(a.preview)); attachments = []; renderAttachments(); autoresize();
-      status(lang === "bn" ? "Lovable-এ Send চাপা হয়েছে · উত্তর Lovable-এ দেখুন" : "Send pressed in Lovable · check the answer there");
+      status(lang === "bn" ? "Submitted · Lovable ক্রেডিট যাচাই হয়নি · উত্তর Lovable-এ দেখুন" : "Submitted · Credit Usage Unverified · check the answer in Lovable");
     } catch (e) {
+      addMessage({ role: "user", text: request.text, files: [request.file.name], jobId, at: startedAt, attachmentStatus, submissionStatus: "Failed", creditStatus: "Credit Usage Unverified", status: "Failed · " + e.message });
       showToast(e.message);
-      status(lang === "bn" ? "পাঠানো যায়নি · Download TXT দিয়ে নিজে যুক্ত করুন" : "Not sent · use Download TXT and attach manually");
+      status(lang === "bn" ? "Failed · Download TXT দিয়ে নিজে যুক্ত করুন" : "Failed · use Download TXT and attach manually");
     } finally { setSending(false); }
   }
   $(".sp-stop").addEventListener("click", async () => {
@@ -608,7 +615,7 @@
     const text = answer?.text || (textarea.value.trim() ? buildMessage(textarea.value.trim()) : "");
     if (!text) return showToast(lang === "bn" ? "ডাউনলোড করার মতো কিছু নেই।" : "Nothing to download yet.");
     const url = URL.createObjectURL(workflow.promptFile(text));
-    const a = document.createElement("a"); a.href = url; a.download = "Prompt.txt"; a.click();
+    const a = document.createElement("a"); a.href = url; a.download = "prompt.txt"; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
     showToast(lang === "bn" ? "Prompt.txt ডাউনলোড হয়েছে।" : "Prompt.txt downloaded.", "success");
   });

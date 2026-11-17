@@ -1,6 +1,6 @@
 /* Scoped host adapter. Never execute prompt text as JavaScript. */
 (() => {
-  const instruction = "🔵 Shekh Pro ✓ Carry out what is required in the file.";
+  const instruction = "Carry out what is required in the file.";
   function visible(el) {
     return !!el && el.isConnected && el.getBoundingClientRect().width > 0 && getComputedStyle(el).display !== "none" && getComputedStyle(el).visibility !== "hidden";
   }
@@ -24,12 +24,16 @@
       if (!setter) throw new Error('Unsupported Lovable input. Attach Prompt.txt manually.');
       setter.call(input, value);
     } else {
-      input.textContent = value;
+      // Rich editors: insertText keeps their own state in sync; fall back to plain text.
+      const ok = typeof document.execCommand === "function" && document.execCommand("insertText", false, value);
+      if (!ok || !(input.textContent || "").trim()) input.textContent = value;
     }
     input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: value }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
   }
-  async function submit(file, { doc = document, timeout = 15000 } = {}) {
+  const norm = v => String(v || "").replace(/\s+/g, " ").trim();
+  async function submit(file, { doc = document, timeout = 15000, message = instruction, onStatus = () => {} } = {}) {
+    onStatus("detecting");
     const target = composer(doc);
     if (!target) throw new Error('Lovable composer not found or ambiguous. Download Prompt.txt and attach it manually.');
     if (text(target.input).trim() || target.upload.files?.length || /Prompt\.txt/i.test(target.scope.textContent || '')) {
@@ -39,20 +43,23 @@
     if (accept && !accept.split(',').some(a => ['.txt', 'text/plain', 'text/*', '*/*'].includes(a.trim()))) {
       throw new Error('This Lovable uploader does not accept TXT files. Download Prompt.txt and attach it manually.');
     }
+    onStatus("attaching");
     const dt = new DataTransfer(); dt.items.add(file);
     target.upload.files = dt.files;
     target.upload.dispatchEvent(new Event('change', { bubbles: true }));
     // Wait for the host to render the attachment and finish its upload, not just input.files.
+    onStatus("verifying");
     const start = Date.now();
     while (Date.now() - start < timeout) {
       const current = composer(doc);
       if (!current || current.input !== target.input) throw new Error('Lovable composer changed. Check its draft before trying again.');
       const attached = [...current.scope.querySelectorAll('*')].some(el => !['INPUT', 'TEXTAREA'].includes(el.tagName) && visible(el) && el.textContent?.trim() === file.name);
       if (attached) {
-        if (!text(current.input).trim()) write(current.input, instruction);
-        if (text(current.input).trim() !== instruction) throw new Error('Lovable draft changed. Review it and send manually.');
+        if (!text(current.input).trim()) write(current.input, message);
+        if (norm(text(current.input)) !== norm(message)) throw new Error('Lovable draft changed. Review it and send manually.');
         const uploading = current.scope.querySelector('[aria-busy="true"], [role="progressbar"]');
         if (!uploading && !current.send.disabled && current.send.getAttribute('aria-disabled') !== 'true') {
+          onStatus("sending");
           current.send.click();
           return { submitted: true }; // Click requested; never claim AI completion or successful project edits.
         }
