@@ -30,7 +30,7 @@
       <div class="pp-stat"><span>Used credits</span><strong id="d-used">—</strong></div>
       <div class="pp-stat"><span>Expires</span><strong id="d-expiry">—</strong></div>
       <div class="pp-stat"><span>Device</span><strong id="d-device">—</strong></div>
-      <div class="pp-stat"><span>AI status</span><strong id="d-ai">—</strong></div>
+      <div class="pp-stat"><span>Processing</span><strong id="d-ai">—</strong></div>
     </section>
 
     <section class="pp-card">
@@ -39,12 +39,12 @@
     </section>
 
     <section class="pp-features" aria-label="Features">
-      <button type="button" data-mode="build">✦ AI Prompt</button>
-      <button type="button" data-mode="prompt" data-kind="improve">✎ Improve Prompt</button>
-      <button type="button" data-mode="prompt" data-kind="generate">⚡ Generate Prompt</button>
+      <button type="button" data-mode="build">✦ Prompt</button>
+      <button type="button" data-mode="prompt" data-kind="improve">✎ Improve request</button>
+      <button type="button" data-mode="prompt" data-kind="generate">⚡ Generate request</button>
       <button type="button" data-mode="build" data-voice="1">🎙 Voice Input</button>
       <button type="button" data-mode="build" data-txt="1">📄 Prompt.txt</button>
-      <button type="button" data-mode="chat">💬 AI Chat</button>
+      <button type="button" data-mode="chat">💬 Chat request</button>
       <button type="button" data-mode="code">⌘ Code Assistant</button>
       <button type="button" data-mode="plan">▦ Project Planner</button>
       <button type="button" data-mode="bugfix">🐞 Bug Fix</button>
@@ -82,7 +82,7 @@
 
     <details class="pp-card pp-privacy">
       <summary>Privacy</summary>
-      <p>Shekh Pro runs as a separate assistant on lovable.dev. Prompts go only to Shekh Pro AI; this extension never writes to Lovable's Ask Bar or presses Lovable's Send. Your key, credits and AI answers are handled by Shekh Pro's service; the device list shows only a browser and OS label.</p>
+      <p>Shekh Pro prepares Prompt.txt locally. After your confirmation it attaches the file, writes the instruction and clicks Lovable Send. Lovable processes the request and may use Lovable credits. No Shekh Pro AI call or credit charge is made. Keys are handled by Shekh Pro's service; prompts are sent to Lovable.</p>
     </details>
   </main>
   <script src="workflow.js"></script>

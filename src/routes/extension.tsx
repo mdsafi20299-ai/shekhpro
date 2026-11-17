@@ -12,10 +12,10 @@ import { DownloadButton } from "@/components/site/DownloadButton";
 export const Route = createFileRoute("/extension")({
   head: () => ({
     meta: [
-      { title: "Shekh Pro Extension – AI assistant for Lovable on every device" },
-      { name: "description", content: "Download Shekh Pro 2.3: prompt, code and bug-fix help using Shekh Pro AI. The extension does not submit to Lovable's Ask Bar." },
-      { property: "og:title", content: "Shekh Pro Extension 2.3" },
-      { property: "og:description", content: "Use Shekh Pro AI in a separate assistant on lovable.dev. Prompts stay out of Lovable's Ask Bar." },
+      { title: "Shekh Pro Extension – Prompt.txt assistant for Lovable" },
+      { name: "description", content: "Download Shekh Pro 2.4 to prepare Prompt.txt locally and submit it to Lovable after confirmation. Lovable credits may be used." },
+      { property: "og:title", content: "Shekh Pro Extension 2.4" },
+      { property: "og:description", content: "Prepare Prompt.txt and send through a compatible Lovable composer. Lovable processes and bills AI requests." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -42,12 +42,12 @@ function ResumeDownload() {
 }
 
 const FEATURES = [
-  { icon: Zap, text: "Floating Shekh Pro AI assistant on lovable.dev" },
-  { icon: Wand2, text: "AI Prompt Engine · Improve & Generate" },
+  { icon: Zap, text: "Floating Prompt.txt assistant on lovable.dev" },
+  { icon: Wand2, text: "Prompt templates · Improve & Generate requests" },
   { icon: Bug, text: "Code Assistant, Bug Fix & Project Planner" },
   { icon: Mic, text: "Voice input where the browser allows it" },
-  { icon: Paperclip, text: "Prompt.txt preparation & answer download" },
-  { icon: ShieldCheck, text: "Secure keys · credits charged only after a complete answer" },
+  { icon: Paperclip, text: "Local Prompt.txt preparation & download" },
+  { icon: ShieldCheck, text: "Secure keys · Lovable bills AI requests" },
 ];
 
 type Platform = "desktop" | "android" | "ios";
@@ -114,7 +114,8 @@ const TROUBLESHOOTING = [
 
 function ExtensionPage() {
   const [platform, setPlatform] = useState<Platform>("desktop");
-  const current = PLATFORMS.find((p) => p.id === platform) ?? PLATFORMS[0]!;
+  const current = PLATFORMS.find((p) => p.id === platform) ?? PLATFORMS[0];
+  if (!current) return null;
   const CurrentIcon = current.icon;
   return (
     <div className="space-y-8">
@@ -127,7 +128,7 @@ function ExtensionPage() {
           <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
             SHEKH <span className="text-gradient-brand">PRO</span> EXTENSION
           </h1>
-          <p className="mt-3 text-lg text-navy">Shekh Pro AI works in its own assistant. Prompts never go to Lovable’s Ask Bar or Send.</p>
+          <p className="mt-3 text-lg text-navy">Prepare Prompt.txt locally, then confirm Send to Lovable. Lovable AI processes the request and may use Lovable credits.</p>
           <div className="mt-5"><DownloadButton /></div>
         </div>
         <MockEditor />
@@ -215,7 +216,7 @@ function ExtensionPage() {
           ))}
         </ol>
         <p className="mt-3 text-sm text-muted-foreground">
-          Prompt.txt prepares your request for Shekh Pro AI; Send returns the answer inside the extension. A complete answer costs 2 Shekh Pro credits; failed or cancelled work costs nothing. The extension never submits to Lovable’s AI or Ask Bar.
+          Prompt.txt prepares your full request locally. After confirmation, Send attaches it to a compatible empty Lovable Ask Bar, writes “Carry out what is required in the file.” and clicks Lovable Send. Lovable may charge its credits; no Shekh Pro AI call or Shekh Pro credit charge is made. If the uploader is unsupported, download and attach the file manually.
         </p>
       </section>
 
