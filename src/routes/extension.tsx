@@ -216,7 +216,7 @@ function ExtensionPage() {
           ))}
         </ol>
         <p className="mt-3 text-sm text-muted-foreground">
-          After you confirm, the Prompt.txt button attaches your full request as a real prompt.txt file in Lovable's Ask Bar with a message starting “SHEKH PRO .... Powered by SHEKH PRO Extension — Carry out what is required in the file.” and presses Lovable Send. Lovable's AI then works on your project, which uses your Lovable credits (shown as “Credit Usage Unverified”, since Lovable billing can't be read); no Shekh Pro credits are charged. An active Shekh Pro key is required, existing drafts are never overwritten, and Download TXT is there if your Lovable layout isn't supported.
+          The Prompt.txt button puts your full request as a real prompt.txt file in Lovable's Ask Bar with “Carry out what is required in the file.” You press Lovable's Send, and the message appears as “Shekh Pro ...”. When Lovable finishes, 2 Shekh Pro credits are charged once — nothing if it isn't sent or completion isn't detected. Lovable's AI does the work, so Lovable may also use its own credits. There is no chat inside the extension; existing drafts are never overwritten, and Download TXT is there if your Lovable layout isn't supported.
         </p>
       </section>
 
