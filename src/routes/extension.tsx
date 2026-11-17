@@ -14,7 +14,7 @@ export const Route = createFileRoute("/extension")({
     meta: [
       { title: "Shekh Pro Extension – Prompt.txt for Lovable" },
       { name: "description", content: "Download Shekh Pro 2.6: send your request to Lovable as Prompt.txt, tagged Shekh Pro, in one click." },
-      { property: "og:title", content: "Shekh Pro Extension 2.5" },
+      { property: "og:title", content: "Shekh Pro Extension 2.6" },
       { property: "og:description", content: "One click attaches Prompt.txt in Lovable's Ask Bar, tagged Shekh Pro, and sends it." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
