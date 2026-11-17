@@ -145,6 +145,7 @@ function ProfilePage() {
       <TrialCard trial={trial} />
 
       <RechargeCard payments={a.payments} />
+      <Button asChild variant="outline" className="w-full"><Link to="/purchases"><Wallet className="size-4" /> কেনাকাটা ও লাইসেন্স ডেলিভারি</Link></Button>
 
       <LicenseCard licenses={a.licenses} balance={a.wallet.balance} />
 
