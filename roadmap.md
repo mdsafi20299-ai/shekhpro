@@ -1,8 +1,8 @@
 # Shekh Pro work
 ## prompt-31
-- [ ] Verify the reported root error and preserve confirmed Prompt.txt submission.
-- [ ] Add a purchase dashboard using existing credit packs, manual payment review, and paid-account key creation.
-- [ ] Verify the signed-in purchase flow and regression tests.
+- [x] Reported root property is absent; current build passes; confirmed Prompt.txt adapter and instruction preserved.
+- [x] Purchase dashboard with catalog packs, payment history, manual review, approved-payment key delivery and download added.
+- [x] 64 tests pass; signed-in payment submission reads back after reload, delivery stays blocked while pending, mobile has no horizontal overflow. Actual paid approval/delivery remains unverified without a real reviewed payment.
 - [ ] Connect the user's own domain — needs their domain name and DNS access.
 - [ ] Test submission in the user's real Lovable project — no signed-in Lovable editor session available.
 
