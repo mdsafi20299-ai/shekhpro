@@ -7,7 +7,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Shekh Pro – AI assistant extension for Lovable.dev" },
-      { name: "description", content: "Prepare Prompt.txt locally and submit requests to Lovable after confirmation. Lovable credits may be used." },
+      { name: "description", content: "Send Prompt.txt to Shekh Pro's own AI and pay only Shekh Pro credits — Lovable credits are not used." },
       { property: "og:title", content: "Shekh Pro – AI assistant extension for Lovable.dev" },
       { property: "og:description", content: "Local Prompt.txt preparation and confirmed Lovable submission with Shekh Pro." },
       { property: "og:type", content: "website" },
@@ -30,7 +30,7 @@ function Home() {
         SHEKH <span className="text-gradient-brand">PRO</span>
       </h1>
       <p className="mt-3 max-w-md text-lg text-muted-foreground">
-        Your Prompt.txt assistant for Lovable — prepare locally and confirm before sending. Lovable credits may be used.
+        Your Prompt.txt AI companion — Shekh Pro AI answers inside the extension, so Lovable credits are not used.
       </p>
       <div className="mt-8 flex w-full max-w-md flex-col gap-4">
         <DownloadButton />
