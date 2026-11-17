@@ -1,4 +1,4 @@
-/* Shekh Pro – Prompt.txt is processed by Shekh Pro AI only; Lovable's Ask Bar is never written or sent. */
+/* Shekh Pro – Prompt.txt is attached in Lovable's Ask Bar and Lovable Send is pressed after confirmation (uses Lovable credits). */
 (() => {
   if (window.__shekhProLoaded) return;
   window.__shekhProLoaded = true;
@@ -125,7 +125,7 @@
               accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.md,.json,.css,.scss,.js,.jsx,.ts,.tsx,.html,.htm,.xml,.csv,.yml,.yaml,.svg,.sql,.py">
             <div class="sp-row">
               <button class="sp-attach" type="button" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg>Attach File</button>
-              <button class="sp-voice" type="button" aria-label="Voice input" title="Voice input">🎙</button><button class="sp-prepare" type="button" hidden>Prompt.txt</button><button class="sp-stop" type="button" hidden>■ Stop</button><button class="sp-recover" type="button" title="Recover jobs">↻</button><button class="sp-send" type="submit" aria-label="Send Prompt.txt to Shekh Pro AI">
+              <button class="sp-voice" type="button" aria-label="Voice input" title="Voice input">🎙</button><button class="sp-prepare" type="button" hidden>Prompt.txt</button><button class="sp-stop" type="button" hidden>■ Stop</button><button class="sp-recover" type="button" title="Recover jobs">↻</button><button class="sp-send" type="submit" aria-label="Send Prompt.txt to Lovable">
                 <svg class="sp-send-icon" viewBox="0 0 24 24"><path d="M14 2H6v20h12V6zM14 2v6h4"/></svg><span class="sp-send-label">Prompt.txt</span>
                 <span class="sp-spinner" aria-hidden="true"></span>
               </button>
@@ -455,10 +455,10 @@
     if (attachments.some(a => a.kind === "binary")) return showToast("Remove image/PDF previews before preparing a text-only Prompt.txt.");
     status(lang === "bn" ? "প্রম্পট তৈরি হচ্ছে" : "Preparing Prompt");
     const file = workflow.promptFile(text);
-    prepared = { text, engine: "shekh", file };
+    prepared = { text, engine: "lovable", file };
     renderAttachments();
     const chip = document.createElement("div"); chip.className = "sp-chip"; chip.textContent = "📎 Prompt.txt · " + formatSize(file.size); attachEl.append(chip); attachEl.hidden = false;
-    status(lang === "bn" ? "Shekh Pro AI-তে পাঠানোর জন্য প্রস্তুত" : "Prompt.txt ready for Shekh Pro AI");
+    status(lang === "bn" ? "Lovable-এ পাঠানোর জন্য প্রস্তুত" : "Prompt.txt ready for Lovable");
     setSending(false);
   }
   let activeJob = null;
@@ -466,41 +466,27 @@
     if (sending) return;
     try {
       await licenseCall("status");
-      if (!license.active || license.credits < 2) {
+      if (!license.active) {
         maybeBuyPlan("Insufficient credits");
-        return showToast(lang === "bn" ? "কমপক্ষে ২ Shekh Pro ক্রেডিট লাগবে। প্রোফাইল থেকে ক্রেডিট কিনুন।" : "At least 2 Shekh Pro credits are required. Buy credits on your profile.");
+        return showToast(lang === "bn" ? "আগে Shekh Pro কী চালু করুন।" : "Activate your Shekh Pro key first.");
       }
       await preparePrompt();
     } catch (e) { return showToast(e.message); }
     if (sending || !workflow.canSend(prepared, buildMessage(textarea.value.trim()), sending)) return;
-    const warning = lang === "bn" ? "Prompt.txt Shekh Pro AI-তে পাঠানো হবে। সম্পূর্ণ উত্তর পেলে ২ Shekh Pro ক্রেডিট কাটবে; ব্যর্থ বা বাতিল হলে কাটবে না। Lovable-এ কিছু পাঠানো হবে না। পাঠাবেন?" : "Send Prompt.txt to Shekh Pro AI? 2 Shekh Pro credits are charged only after a complete answer; failed or cancelled requests cost nothing. Nothing is sent to Lovable.";
+    const warning = lang === "bn" ? "Prompt.txt Lovable-এ পাঠানো হবে এবং Lovable-এর Send চাপা হবে। এতে আপনার Lovable ক্রেডিট খরচ হবে; Shekh Pro ক্রেডিট কাটবে না। পাঠাবেন?" : "Send Prompt.txt to Lovable and press Lovable Send? This uses your Lovable credits; no Shekh Pro credits are charged.";
     if (!window.confirm(warning)) return;
     const request = prepared;
-    const jobId = crypto.randomUUID();
-    activeJob = jobId;
     setSending(true);
-    $(".sp-stop").hidden = false;
-    addMessage({ role: "user", text: request.text, files: ["Prompt.txt"], status: "sent to Shekh Pro AI", at: Date.now() });
-    textarea.value = ""; prepared = null; attachments.forEach(a => a.preview && URL.revokeObjectURL(a.preview)); attachments = []; renderAttachments(); autoresize();
-    status(lang === "bn" ? "Shekh Pro AI উত্তর তৈরি করছে…" : "Shekh Pro AI is answering…");
+    status(lang === "bn" ? "Lovable-এ Prompt.txt যুক্ত হচ্ছে…" : "Attaching Prompt.txt in Lovable…");
     try {
-      const res = await chrome.runtime.sendMessage({ type: "ai", action: "run", jobId, prompt: request.text, task: mode });
-      if (!res || res.error) throw new Error(res?.error || "Shekh Pro AI unavailable. No credits charged.");
-      const job = res.job || {};
-      if (job.status === "completed" && job.response) {
-        addMessage({ role: "assistant", text: job.response, status: `completed · ${job.charged || 2} Shekh Pro credits`, at: Date.now() });
-        status(lang === "bn" ? "সম্পন্ন · উত্তর কপি করে নিজে Lovable-এ দিন" : "Done · copy the answer into Lovable yourself");
-      } else {
-        status(job.error || (lang === "bn" ? "সম্পন্ন হয়নি · ক্রেডিট কাটেনি" : "Not completed · no credits charged"));
-        if (job.error) showToast(job.error);
-      }
+      await globalThis.ShekhHostBridge.submit(request.file);
+      addMessage({ role: "user", text: request.text, files: ["Prompt.txt"], status: "Send requested in Lovable", at: Date.now() });
+      textarea.value = ""; prepared = null; attachments.forEach(a => a.preview && URL.revokeObjectURL(a.preview)); attachments = []; renderAttachments(); autoresize();
+      status(lang === "bn" ? "Lovable-এ Send চাপা হয়েছে · উত্তর Lovable-এ দেখুন" : "Send pressed in Lovable · check the answer there");
     } catch (e) {
-      showToast(e.message); maybeBuyPlan(e.message);
-      status(lang === "bn" ? "ব্যর্থ · সম্পূর্ণ উত্তর ছাড়া ক্রেডিট কাটে না" : "Failed · credits are only charged for a complete answer");
-    } finally {
-      activeJob = null; setSending(false);
-      licenseCall("status").catch(() => {});
-    }
+      showToast(e.message);
+      status(lang === "bn" ? "পাঠানো যায়নি · Download TXT দিয়ে নিজে যুক্ত করুন" : "Not sent · use Download TXT and attach manually");
+    } finally { setSending(false); }
   }
   $(".sp-stop").addEventListener("click", async () => {
     if (!activeJob) return;
@@ -543,8 +529,8 @@
 
   // ---------------------------------------------------------------- language
   const I18N = {
-    en: { ph: "Ask anything...", attach: "Attach File", send: "Send to Shekh Pro AI", act: "Activate Shekh Pro", actBtn: "Active", key: "Enter license key", copy: "Copy result", foot: "Shekh Pro AI · copy the answer yourself into Lovable", sub: "Prompt.txt • Shekh Pro AI", lang: "বাং", creditsLeft: "Credits:" },
-    bn: { ph: "যেকোনো কিছু লিখুন...", attach: "ফাইল যুক্ত করুন", send: "Shekh Pro AI-তে পাঠান", act: "Shekh Pro চালু করুন", actBtn: "চালু করুন", key: "লাইসেন্স কি লিখুন", copy: "ফলাফল কপি", foot: "Shekh Pro AI · উত্তর কপি করে নিজে Lovable-এ দিন", sub: "Prompt.txt • Shekh Pro AI", lang: "EN", creditsLeft: "ক্রেডিট:" },
+    en: { ph: "Ask anything...", attach: "Attach File", send: "Send Prompt.txt to Lovable", act: "Activate Shekh Pro", actBtn: "Active", key: "Enter license key", copy: "Copy result", foot: "Shekh Pro · Prompt.txt → Lovable (uses Lovable credits)", sub: "Prompt.txt • Lovable", lang: "বাং", creditsLeft: "Credits:" },
+    bn: { ph: "যেকোনো কিছু লিখুন...", attach: "ফাইল যুক্ত করুন", send: "Prompt.txt Lovable-এ পাঠান", act: "Shekh Pro চালু করুন", actBtn: "চালু করুন", key: "লাইসেন্স কি লিখুন", copy: "ফলাফল কপি", foot: "Shekh Pro · Prompt.txt → Lovable (Lovable ক্রেডিট লাগে)", sub: "Prompt.txt • Lovable", lang: "EN", creditsLeft: "ক্রেডিট:" },
   };
   let lang = "en";
   const T = () => I18N[lang];

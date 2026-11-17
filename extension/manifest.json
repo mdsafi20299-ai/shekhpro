@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Shekh Pro – AI companion",
+  "name": "Shekh Pro – Prompt.txt for Lovable",
   "short_name": "Shekh Pro",
-  "version": "2.5.0",
-  "description": "Send Prompt.txt to Shekh Pro's own AI. Uses Shekh Pro credits only; never types into or sends Lovable's Ask Bar.",
+  "version": "2.6.0",
+  "description": "Attach your request as Prompt.txt in Lovable's Ask Bar and send it, tagged Shekh Pro. Uses your Lovable credits.",
   "permissions": [
     "storage"
   ],
@@ -32,6 +32,7 @@
       ],
       "js": [
         "workflow.js",
+        "host-bridge.js",
         "content.js"
       ],
       "run_at": "document_idle"
