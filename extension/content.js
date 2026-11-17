@@ -126,7 +126,7 @@
             <div class="sp-row">
               <button class="sp-attach" type="button" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg>Attach File</button>
               <button class="sp-voice" type="button" aria-label="Voice input" title="Voice input">🎙</button><button class="sp-prepare" type="button" hidden>Prompt.txt</button><button class="sp-stop" type="button" hidden>■ Stop</button><button class="sp-recover" type="button" title="Recover jobs">↻</button><button class="sp-send" type="submit" aria-label="Send Prompt.txt to Lovable">
-                <svg class="sp-send-icon" viewBox="0 0 24 24"><path d="M14 2H6v20h12V6zM14 2v6h4"/></svg><span class="sp-send-label">Prompt.txt</span>
+                <svg class="sp-send-icon" viewBox="0 0 24 24"><path d="M13 2H5v20h7M13 2v6h6v4M8 13h5M8 17h3M15 19h7M19 16l3 3-3 3"/></svg><span class="sp-send-label">Prompt.txt</span>
                 <span class="sp-spinner" aria-hidden="true"></span>
               </button>
             </div>

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Shekh Pro – Prompt.txt for Lovable",
   "short_name": "Shekh Pro",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "Attach your request as Prompt.txt in Lovable's Ask Bar and send it, tagged Shekh Pro. Uses your Lovable credits.",
   "permissions": [
     "storage"
