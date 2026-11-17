@@ -1,4 +1,8 @@
 # Shekh Pro work
+## Credit-free reply portal
+- [ ] Add a signed-in website page listing the current user's credit-free extension prompts, replies, completion times, and actual Shekh Pro credit charges.
+- [ ] Verify the portal in the preview; real Lovable editor sign-in/submission is unavailable without the user's external session.
+
 ## prompt-31
 - [x] Reported root property is absent; current build passes; confirmed Prompt.txt adapter and instruction preserved.
 - [x] Purchase dashboard with catalog packs, payment history, manual review, approved-payment key delivery and download added.
