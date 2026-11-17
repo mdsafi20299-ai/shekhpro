@@ -9,6 +9,12 @@
       return ["Shekh Pro ...", "Powered by Shekh Pro Extension", "", "Carry out what is required in the file.", "", "Prompt preview:", preview].join("\n");
     },
     creditCost: 2,
+    /** "lovable" = Prompt.txt in Lovable's Ask Bar (Lovable credits); "shekh" = credit-free mode on Shekh Pro AI (0 Lovable credits). */
+    engines: ["lovable", "shekh"],
+    engine(value) { return value === "shekh" ? "shekh" : "lovable"; },
+    /** Lovable credits spent by one send: 0 in credit-free mode; null = Lovable does not expose the number to extensions. */
+    lovableCreditsUsed(engine) { return engine === "shekh" ? 0 : null; },
+    canRunInternal(text, busy, credits, unlimited) { return !busy && !!String(text || "").trim() && (!!unlimited || Number(credits) >= 2); },
     /** Shekh Pro credits are charged only after Lovable was seen working and then finished. */
     shouldCharge(outcome) { return outcome === "completed"; },
     jobId() { return "sp-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8); },
