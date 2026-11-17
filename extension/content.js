@@ -494,6 +494,7 @@
     showToast(lang === "bn" ? "Prompt.txt Lovable-এর Ask Bar-এ আছে। এখন Lovable-এর Send চাপুন।" : "Prompt.txt is in Lovable's Ask Bar. Now press Lovable's Send.", "success");
     const job = { jobId, requestId: crypto.randomUUID(), text: request.text, fileName: request.file.name, startedAt, stage: "attached" };
     await chrome.storage.local.set({ pendingJob: job });
+    closePanel(); // Uncover Lovable's Ask Bar so its Send button can be pressed (the panel covers it on phones).
     trackJob(job);
   }
   /** Follows one job: user presses Lovable Send → Lovable works → finished → charge 2 Shekh Pro credits once. */
