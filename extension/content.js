@@ -515,6 +515,7 @@
     if (!workflow.shouldCharge(outcome)) return finish("Submitted", "0 credits", lang === "bn" ? "কাজ শেষ হওয়া যাচাই হয়নি · ০ ক্রেডিট" : "Completion not detected · 0 credits");
     try {
       await licenseCall("prepare", { requestId: job.requestId, text: job.text });
+      await licenseCall("status").catch(() => {});
       await finish("Completed", "2 credits", lang === "bn" ? "কাজ সম্পন্ন · ২ Shekh Pro ক্রেডিট কাটা হয়েছে" : "Completed · 2 Shekh Pro credits charged");
     } catch (e) {
       maybeBuyPlan(e.message);
