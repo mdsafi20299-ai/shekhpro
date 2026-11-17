@@ -17,6 +17,7 @@ describe("login gift and personal key rules", () => {
   });
   it("still requires 2 credits for activation even for unlimited trials", () => {
     const migration = readFileSync("drizzle/migrations/0004_license_requires_credits.sql", "utf8");
-    expect(migration).toContain("2");
+    expect(migration).toContain("IF coalesce(bal, 0) < 2 THEN RAISE EXCEPTION");
+    expect(migration).toContain("ELSIF l.credits < 2 THEN");
   });
 });
