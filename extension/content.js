@@ -446,7 +446,7 @@
   // Host submission requires explicit confirmation.
   const workflow = globalThis.ShekhWorkflow;
   function status(text) { $(".sp-job-status").textContent = text; }
-  function resetPreparation() { prepared = null; setSending(false); status(lang === "bn" ? "প্রস্তুত করুন" : "Ready"); }
+  function resetPreparation() { prepared = null; renderAttachments(); setSending(false); status(lang === "bn" ? "প্রস্তুত করুন" : "Ready"); }
   async function preparePrompt() {
     if (sending) return;
     const text = buildMessage(textarea.value.trim());
@@ -456,6 +456,7 @@
     status(lang === "bn" ? "প্রম্পট তৈরি হচ্ছে" : "Preparing Prompt");
     const file = workflow.promptFile(text);
     prepared = { text, engine: "lovable", file };
+    renderAttachments();
     const chip = document.createElement("div"); chip.className = "sp-chip"; chip.textContent = "📎 Prompt.txt · " + formatSize(file.size); attachEl.append(chip); attachEl.hidden = false;
     status(lang === "bn" ? "Lovable-এ পাঠানোর জন্য প্রস্তুত" : "Prompt.txt ready for Lovable");
     setSending(false);

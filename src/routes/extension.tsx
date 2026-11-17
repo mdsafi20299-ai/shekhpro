@@ -249,7 +249,7 @@ function MockEditor() {
           <div className="mt-6 font-display text-2xl font-bold text-primary-foreground">Lovable</div>
         </div>
       </div>
-      <div className="mx-auto h-3 w-[110%] -translate-x-[4.5%] rounded-b-xl bg-gradient-to-b from-muted-foreground/40 to-muted-foreground/20" />
+      <div className="mx-auto h-3 w-full rounded-b-xl bg-gradient-to-b from-muted-foreground/40 to-muted-foreground/20" />
       <Logo className="absolute -bottom-6 -right-3 size-24 animate-float" />
     </div>
   );
