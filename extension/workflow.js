@@ -6,8 +6,11 @@
     brandedMessage(prompt) {
       const src = String(prompt || "").trim();
       const preview = src.length > 800 ? src.slice(0, 800) + " …" : src;
-      return ["SHEKH PRO ....", "Powered by SHEKH PRO Extension", "", "Carry out what is required in the file.", "", "Prompt preview:", preview].join("\n");
+      return ["Shekh Pro ...", "Powered by Shekh Pro Extension", "", "Carry out what is required in the file.", "", "Prompt preview:", preview].join("\n");
     },
+    creditCost: 2,
+    /** Shekh Pro credits are charged only after Lovable was seen working and then finished. */
+    shouldCharge(outcome) { return outcome === "completed"; },
     jobId() { return "sp-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8); },
     servers: { primary: "https://shekhpro.lovable.app", secondary: "https://project--b3f0420e-5246-48a7-b17d-99da206e483d.lovable.app" },
     serverOrder(choice) { return choice === "secondary" ? ["secondary", "primary"] : ["primary", "secondary"]; },
