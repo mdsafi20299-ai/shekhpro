@@ -106,7 +106,7 @@
         <div class="sp-body">
           <form class="sp-activation"><img src="${logoUrl}" alt="Shekh Pro"><h2>Activate Shekh Pro</h2><input class="sp-license-input" aria-label="License key" placeholder="Enter license key" required maxlength="100"><button class="sp-activate" type="submit">Active</button><p class="sp-act-msg" role="alert"></p><p>Key required · Shekh Pro credits only</p></form>
           <div class="sp-workspace" hidden>
-          <div class="sp-credit-safe" role="status">Shekh Pro AI · Lovable credits not used · 2 credits after a complete answer</div><div class="sp-job-status" role="status">Ready</div><div class="sp-messages" aria-live="polite"></div>
+          <div class="sp-credit-safe" role="status">Shekh Pro → Lovable · uses your Lovable credits · no Shekh Pro credits charged</div><div class="sp-job-status" role="status">Ready</div><div class="sp-messages" aria-live="polite"></div>
           <div class="sp-toast" role="alert" hidden></div>
           <div class="sp-engine-fields" hidden>
             <div class="sp-kind" role="group" aria-label="Prompt engine action"><button type="button" data-kind="improve" aria-pressed="true">Improve</button><button type="button" data-kind="generate" aria-pressed="false">Generate</button></div>
@@ -133,7 +133,7 @@
           </form>
           <div class="sp-modes"><button type="button" data-mode="build" aria-pressed="true">◈ Build</button><button type="button" data-mode="chat" aria-pressed="false">♧ Chat</button><button type="button" data-mode="plan" aria-pressed="false">▦ Plan</button><button type="button" data-mode="code" aria-pressed="false">⌘ Code</button><button type="button" data-mode="bugfix" aria-pressed="false">🐞 Bug Fix</button><button type="button" data-mode="prompt" aria-pressed="false">✎ Prompt</button></div>
           <div class="sp-foot">
-            <span class="sp-foot-note">Shekh Pro AI · copy the answer yourself into Lovable</span>
+            <span class="sp-foot-note">Shekh Pro · Prompt.txt → Lovable (uses Lovable credits)</span>
             <button type="button" class="sp-link sp-manual">Copy prompt</button>
             <button type="button" class="sp-link sp-txt">Download TXT</button>
             <button type="button" class="sp-link sp-capture" hidden>Capture errors</button>
@@ -167,7 +167,7 @@
   }
 
   function updateTarget() {
-    $(".sp-target").textContent = "Shekh Pro AI";
+    $(".sp-target").textContent = "Lovable";
     $(".sp-target").title = "Shekh Pro's own AI answers here. Nothing is typed or sent in Lovable.";
   }
 
@@ -544,7 +544,7 @@
     $(".sp-license-input").placeholder = t.key;
     $(".sp-manual").textContent = lang === "bn" ? "ফলাফল কপি" : "Copy result";
     $(".sp-foot-note").textContent = t.foot;
-    $(".sp-credit-safe").textContent = lang === "bn" ? "Shekh Pro AI · Lovable ক্রেডিট কাটবে না · সম্পূর্ণ উত্তরে ২ ক্রেডিট" : "Shekh Pro AI · Lovable credits not used · 2 credits after a complete answer";
+    $(".sp-credit-safe").textContent = lang === "bn" ? "Shekh Pro → Lovable · আপনার Lovable ক্রেডিট লাগবে · Shekh Pro ক্রেডিট কাটবে না" : "Shekh Pro → Lovable · uses your Lovable credits · no Shekh Pro credits charged";
     $(".sp-sub").textContent = t.sub;
     $(".sp-txt").textContent = lang === "bn" ? "TXT ডাউনলোড" : "Download TXT";
     $(".sp-capture").textContent = lang === "bn" ? "এরর ধরুন" : "Capture errors";
