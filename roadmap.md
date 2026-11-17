@@ -3,6 +3,7 @@
 - [x] Reported root property is absent; current build passes; confirmed Prompt.txt adapter and instruction preserved.
 - [x] Purchase dashboard with catalog packs, payment history, manual review, approved-payment key delivery and download added.
 - [x] 64 tests pass; signed-in payment submission reads back after reload, delivery stays blocked while pending, mobile has no horizontal overflow. Actual paid approval/delivery remains unverified without a real reviewed payment.
+- [x] Rechecked Plan/Profile dashboard entry, all four packs and checkout amounts at desktop/phone widths in both themes; payment history and actual ZIP download verified.
 - [ ] Connect the user's own domain — needs their domain name and DNS access.
 - [ ] Test submission in the user's real Lovable project — no signed-in Lovable editor session available.
 
