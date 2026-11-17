@@ -1,7 +1,4 @@
-/* Shekh Pro – credit-free assistant overlay for https://lovable.dev.
- * Prompts go only to Shekh Pro AI; this script never writes to Lovable's editor
- * or triggers Lovable's Send button.
- */
+/* Shekh Pro – local Prompt.txt preparation and confirmed Lovable submission. */
 (() => {
   if (window.__shekhProLoaded) return;
   window.__shekhProLoaded = true;
@@ -59,9 +56,7 @@
 
   let license = { active: false };
   let mode = "build";
-  let pendingRequest = null;
   let prepared = null;
-  let runningJob = null;
   // Out of credits → open the Buy Plan page.
   function maybeBuyPlan(msg) {
     if (/credit|recharge|balance/i.test(msg || "")) { try { window.open("https://shekhpro.lovable.app/plan", "_blank"); } catch (_) {} }
@@ -109,9 +104,9 @@
           </button>
         </header>
         <div class="sp-body">
-          <form class="sp-activation"><img src="${logoUrl}" alt="Shekh Pro"><h2>Activate Shekh Pro</h2><input class="sp-license-input" aria-label="License key" placeholder="Enter license key" required maxlength="100"><button class="sp-activate" type="submit">Active</button><p class="sp-act-msg" role="alert"></p><p>Free trial · 50 credits · 2 per prompt</p></form>
+          <form class="sp-activation"><img src="${logoUrl}" alt="Shekh Pro"><h2>Activate Shekh Pro</h2><input class="sp-license-input" aria-label="License key" placeholder="Enter license key" required maxlength="100"><button class="sp-activate" type="submit">Active</button><p class="sp-act-msg" role="alert"></p><p>Key required · Lovable bills AI requests</p></form>
           <div class="sp-workspace" hidden>
-          <div class="sp-credit-safe" role="status">Shekh Pro AI only · Lovable Ask Bar untouched</div><div class="sp-job-status" role="status">Ready</div><div class="sp-messages" aria-live="polite"></div>
+          <div class="sp-credit-safe" role="status">Lovable AI is used · No Shekh Pro credit charge</div><div class="sp-job-status" role="status">Ready</div><div class="sp-messages" aria-live="polite"></div>
           <div class="sp-toast" role="alert" hidden></div>
           <div class="sp-engine-fields" hidden>
             <div class="sp-kind" role="group" aria-label="Prompt engine action"><button type="button" data-kind="improve" aria-pressed="true">Improve</button><button type="button" data-kind="generate" aria-pressed="false">Generate</button></div>
@@ -138,7 +133,7 @@
           </form>
           <div class="sp-modes"><button type="button" data-mode="build" aria-pressed="true">◈ Build</button><button type="button" data-mode="chat" aria-pressed="false">♧ Chat</button><button type="button" data-mode="plan" aria-pressed="false">▦ Plan</button><button type="button" data-mode="code" aria-pressed="false">⌘ Code</button><button type="button" data-mode="bugfix" aria-pressed="false">🐞 Bug Fix</button><button type="button" data-mode="prompt" aria-pressed="false">✎ Prompt</button></div>
           <div class="sp-foot">
-            <span class="sp-foot-note">Shekh Pro AI only · 2 credits after a complete answer</span>
+            <span class="sp-foot-note">Lovable AI · Lovable credits may be used</span>
             <button type="button" class="sp-link sp-manual">Copy prompt</button>
             <button type="button" class="sp-link sp-txt">Download TXT</button>
             <button type="button" class="sp-link sp-capture" hidden>Capture errors</button>
@@ -172,8 +167,8 @@
   }
 
   function updateTarget() {
-    $(".sp-target").textContent = "Shekh Pro AI only";
-    $(".sp-target").title = "Prompts stay in Shekh Pro; nothing is sent to Lovable's Ask Bar.";
+    $(".sp-target").textContent = "Lovable AI";
+    $(".sp-target").title = "Lovable processes this request and may charge Lovable credits.";
   }
 
   function openPanel() {
@@ -184,7 +179,7 @@
     updateTarget();
     licenseCall("status").catch(e => showToast(e.message));
     renderHistory();
-    recoverJobs().catch(e => showToast(e.message));
+
     setTimeout(() => (license.active ? textarea : $(".sp-license-input")).focus(), 50);
   }
   function closePanel() {
@@ -443,65 +438,44 @@
     sending = on;
     sendBtn.disabled = !globalThis.ShekhWorkflow.canSend(prepared, buildMessage(textarea.value.trim()), on);
     $(".sp-prepare").disabled = on;
-    $(".sp-stop").hidden = !on;
+    $(".sp-stop").hidden = true;
     sendBtn.classList.toggle("is-loading", on);
     textarea.readOnly = on;
   }
 
-  // Internal AI never writes to or submits the host's Ask/Build composer.
+  // Host submission requires explicit confirmation.
   const workflow = globalThis.ShekhWorkflow;
   function status(text) { $(".sp-job-status").textContent = text; }
-  function resetPreparation() { prepared = null; setSending(false); status(lang === "bn" ? "প্রস্তুত করুন" : "Ready"); }
+  function resetPreparation() { prepared = null; renderAttachments(); setSending(false); status(lang === "bn" ? "প্রস্তুত করুন" : "Ready"); }
   async function preparePrompt() {
     if (sending) return;
     const text = buildMessage(textarea.value.trim());
     if (!textarea.value.trim()) return showToast(lang === "bn" ? "প্রম্পট লিখুন।" : "Type a prompt first.");
     if (attachments.some(a => a.progress < 100)) return showToast("Wait for files to load.");
-    if (attachments.some(a => a.kind === "binary")) return showToast("Images/PDF are local previews only. Remove them; Internal AI accepts text files.");
+    if (attachments.some(a => a.kind === "binary")) return showToast("Remove image/PDF previews before preparing a text-only Prompt.txt.");
     status(lang === "bn" ? "প্রম্পট তৈরি হচ্ছে" : "Preparing Prompt");
     const file = workflow.promptFile(text);
-    prepared = { text, engine: "internal", file };
-    status(lang === "bn" ? "Shekh Pro AI-তে পাঠানোর জন্য প্রস্তুত" : "Prepared for Shekh Pro AI");
+    prepared = { text, engine: "lovable", file };
+    renderAttachments();
+    const chip = document.createElement("div"); chip.className = "sp-chip"; chip.textContent = "📎 Prompt.txt · " + formatSize(file.size); attachEl.append(chip); attachEl.hidden = false;
+    status(lang === "bn" ? "Lovable-এ পাঠানোর জন্য প্রস্তুত" : "Prompt.txt ready for Lovable");
     setSending(false);
-  }
-  function recordJob(job) {
-    if (!job?.id) return;
-    history = history.filter(m => m.id !== job.id && m.id !== job.id + ":answer");
-    history.push({ id: job.id, role: "user", text: job.prompt || "", fullText: job.prompt, status: job.status, at: Date.now() });
-    if (job.response) history.push({ id: job.id + ":answer", role: "assistant", text: job.response, status: job.status, error: job.error, at: Date.now() });
-    history = history.slice(-MAX_HISTORY); saveHistory(); renderHistory();
-    status(`${job.status} · ${job.charged || 0} ${lang === "bn" ? "ক্রেডিট" : "credits"}${job.transaction_id ? " · " + job.transaction_id.slice(0,8) : ""}`);
-  }
-  async function recoverJobs() {
-    const result = await chrome.runtime.sendMessage({ type: "ai", action: "history" });
-    if (result?.error) return showToast(result.error);
-    for (const job of [...(result.jobs || [])].reverse()) recordJob(job);
-    if (!sending) {
-      const pending = (result.jobs || []).find(j => ["pending", "processing"].includes(j.status));
-      runningJob = pending?.id || null;
-      $(".sp-stop").hidden = !runningJob;
-    }
-    licenseCall("status").catch(e => showToast(e.message));
   }
   async function onSend() {
     if (sending || !workflow.canSend(prepared, buildMessage(textarea.value.trim()), sending)) return;
     if (!license.active) return showToast("Activate a license first.");
-    const fingerprint = mode + ":" + prepared.text;
-    if (!pendingRequest || pendingRequest.fingerprint !== fingerprint) pendingRequest = { fingerprint, id: crypto.randomUUID() };
-    const jobId = pendingRequest.id; runningJob = jobId;
-    setSending(true); status(lang === "bn" ? "কাজ চলছে" : "Processing");
+    const warning = lang === "bn" ? "Prompt.txt Lovable AI-তে পাঠানো হবে। Lovable ক্রেডিট খরচ হতে পারে; Shekh Pro ক্রেডিট কাটবে না। পাঠাবেন?" : "Send Prompt.txt to Lovable AI? Lovable credits may be used. No Shekh Pro AI call or Shekh Pro credit charge will occur.";
+    if (!window.confirm(warning)) return;
+    const request = prepared;
+    setSending(true);
     try {
-      const result = await chrome.runtime.sendMessage({ type: "ai", action: "run", jobId, prompt: prepared.text, task: mode });
-      if (!result || result.error) throw new Error(result?.error || "Internal AI connection lost. Recover history.");
-      if (result.job) recordJob(result.job);
-      if (["completed", "failed", "cancelled"].includes(result.job?.status)) pendingRequest = null;
-      if (result.job?.status === "completed") {
-        textarea.value = ""; prepared = null; autoresize();
-        attachments.forEach(a => a.preview && URL.revokeObjectURL(a.preview)); attachments = []; renderAttachments();
-        licenseCall("status").catch(e => showToast(e.message));
-      } else showToast(result.job?.error || "Work is not complete. No successful charge claimed.");
-    } catch(e) { showToast(e.message); maybeBuyPlan(e.message); }
-    finally { runningJob = null; setSending(false); }
+      await globalThis.ShekhHostBridge.submit(request.file);
+      addMessage({ role: "user", text: request.text, files: ["Prompt.txt"], status: "submitted to Lovable · completion unverified", at: Date.now() });
+      textarea.value = ""; prepared = null; attachments.forEach(a => a.preview && URL.revokeObjectURL(a.preview)); attachments = []; renderAttachments(); autoresize();
+      status(lang === "bn" ? "Lovable Send চাপা হয়েছে; ফলাফল Lovable-এ দেখুন" : "Lovable Send clicked; check the result in Lovable");
+    } catch (e) {
+      prepared = null; showToast(e.message); status(lang === "bn" ? "Lovable-এর খসড়া দেখুন" : "Check the Lovable draft before retrying");
+    } finally { setSending(false); }
   }
   async function manualFallback() {
     const answer = [...history].reverse().find(m => m.role === "assistant");
@@ -511,13 +485,8 @@
     catch { showToast("Clipboard unavailable. Select the result and copy."); }
   }
   $(".sp-prepare").addEventListener("click", preparePrompt);
-  $(".sp-recover").addEventListener("click", () => recoverJobs().catch(e => showToast(e.message)));
-  $(".sp-stop").addEventListener("click", async () => {
-    if (!runningJob) return;
-    const result = await chrome.runtime.sendMessage({ type: "ai", action: "cancel", jobId: runningJob });
-    if (result?.error) return showToast(result.error);
-    recordJob(result.job); runningJob = null; setSending(false);
-  });
+  $(".sp-recover").hidden = true;
+  $(".sp-stop").hidden = true;
   function chime() {
     try {
       const ctx = new AudioContext();
@@ -543,8 +512,8 @@
 
   // ---------------------------------------------------------------- language
   const I18N = {
-    en: { ph: "Ask anything...", attach: "Attach File", send: "Send to Shekh Pro AI", act: "Activate Shekh Pro", actBtn: "Active", key: "Enter license key", copy: "Copy result", foot: "Shekh Pro AI only · 2 credits after a complete answer", sub: "Private AI Assistant • Code • Bug Fix", lang: "বাং", creditsLeft: "Credits:" },
-    bn: { ph: "যেকোনো কিছু লিখুন...", attach: "ফাইল যুক্ত করুন", send: "Shekh Pro AI-তে পাঠান", act: "Shekh Pro চালু করুন", actBtn: "চালু করুন", key: "লাইসেন্স কি লিখুন", copy: "ফলাফল কপি", foot: "শুধু Shekh Pro AI · সম্পূর্ণ উত্তরের পর ২ ক্রেডিট", sub: "নিজস্ব এআই সহকারী • কোড • বাগ ফিক্স", lang: "EN", creditsLeft: "ক্রেডিট:" },
+    en: { ph: "Ask anything...", attach: "Attach File", send: "Send to Lovable", act: "Activate Shekh Pro", actBtn: "Active", key: "Enter license key", copy: "Copy result", foot: "Lovable AI · Lovable credits may be used", sub: "Prompt.txt • Lovable submission", lang: "বাং", creditsLeft: "Credits:" },
+    bn: { ph: "যেকোনো কিছু লিখুন...", attach: "ফাইল যুক্ত করুন", send: "Lovable-এ পাঠান", act: "Shekh Pro চালু করুন", actBtn: "চালু করুন", key: "লাইসেন্স কি লিখুন", copy: "ফলাফল কপি", foot: "Lovable AI · Lovable ক্রেডিট খরচ হতে পারে", sub: "Prompt.txt • Lovable-এ পাঠানো", lang: "EN", creditsLeft: "ক্রেডিট:" },
   };
   let lang = "en";
   const T = () => I18N[lang];
@@ -558,7 +527,7 @@
     $(".sp-license-input").placeholder = t.key;
     $(".sp-manual").textContent = lang === "bn" ? "ফলাফল কপি" : "Copy result";
     $(".sp-foot-note").textContent = t.foot;
-    $(".sp-credit-safe").textContent = lang === "bn" ? "শুধু Shekh Pro AI · Lovable Ask Bar-এ কিছু পাঠানো হয় না" : "Shekh Pro AI only · Lovable Ask Bar stays untouched";
+    $(".sp-credit-safe").textContent = lang === "bn" ? "Lovable AI ব্যবহার হবে · Shekh Pro ক্রেডিট কাটবে না" : "Lovable AI is used · No Shekh Pro credit charge";
     $(".sp-sub").textContent = t.sub;
     $(".sp-txt").textContent = lang === "bn" ? "TXT ডাউনলোড" : "Download TXT";
     $(".sp-capture").textContent = lang === "bn" ? "এরর ধরুন" : "Capture errors";
@@ -694,7 +663,7 @@
         ok: true,
         projectId: projectId(),
         page: projectId() ? "editor" : "home",
-        manualOnly: true,
+        chatInputFound: !!globalThis.ShekhHostBridge.composer(),
         loggedOut: false,
         manualOnly: false,
         version: VERSION,
@@ -714,7 +683,7 @@
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") return;
-    for (const [key, value] of Object.entries(changes)) { if (key.startsWith("ai-job:") && value.newValue) recordJob(value.newValue); }
+
     if (changes.settings) {
       settings = { ...DEFAULTS, ...(changes.settings.newValue || {}) };
       applySettings();
@@ -735,7 +704,7 @@
     await loadHistory();
     renderAttachments();
     applyLang(); setSending(false);
-    licenseCall("status").then(() => { if (license.active) return recoverJobs(); }).catch(() => {});
+    licenseCall("status").catch(() => {});
     if (settings.autoOpen && settings.bubbleEnabled) openPanel();
     chrome.runtime.sendMessage({ type: "contentReady" }).catch(() => {});
   })();

@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Shekh Pro \u2013 AI Assistant for Lovable",
+  "name": "Shekh Pro – Prompt.txt for Lovable",
   "short_name": "Shekh Pro",
-  "version": "2.3.0",
-  "description": "Shekh Pro AI assistant for Lovable: prompt engine, code and bug-fix help, Prompt.txt and completion-only credits.",
+  "version": "2.4.0",
+  "description": "Prepare Prompt.txt locally and submit it to Lovable after confirmation. Lovable AI and Lovable credits are used.",
   "permissions": [
     "storage"
   ],
@@ -32,6 +32,7 @@
       ],
       "js": [
         "workflow.js",
+        "host-bridge.js",
         "content.js"
       ],
       "run_at": "document_idle"

@@ -235,3 +235,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sp-code-item button { border: 0; border-radius: 6px; padding: 4px 8px; background: var(--user); color: var(--user-fg); font-size: 11.5px; cursor: pointer; }
 .sp-code-all { justify-content: flex-end; background: transparent; border-style: dashed; }
 .sp-capture[hidden] { display: none; }
+
+/* Keep complete forms in normal flow; scroll the panel instead of shrinking controls. */
+.sp-body, .sp-workspace { flex: 0 0 auto; min-height: auto; }
+.sp-workspace > * { flex-shrink: 0; }
+.sp-messages { min-height: 0; }
+.sp-attachments { overflow-y: hidden; }
+.sp-head > button, .sp-theme { flex-shrink: 0; }
+.sp-credit-safe, .sp-foot-note { overflow-wrap: anywhere; }
+.sp[data-theme="light"] .sp-credit-safe,
+.sp[data-theme="light"] .sp-job-status,
+.sp[data-theme="light"] .sp-credit { color: var(--blue); }

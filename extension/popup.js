@@ -22,7 +22,7 @@ async function loadDashboard() {
     return;
   }
   conn.textContent = "Connected"; conn.dataset.kind = "ok";
-  $("d-ai").textContent = res.active ? (res.unlimited || res.credits >= 2 ? "Ready" : "Needs credits") : "Activate key";
+  $("d-ai").textContent = "Lovable AI (external)";
   $("d-license").textContent = res.active ? "Active" : "Not activated";
   $("d-credits").textContent = res.active ? String(res.credits) : "—";
   $("d-used").textContent = res.active ? String(res.usedCredits ?? 0) : "—";
@@ -63,8 +63,8 @@ async function refreshStatus() {
   $("open-assistant").disabled = false;
   onLovableReady = true;
   if (s.manualOnly) {
-    setPill(pill, "Shekh Pro AI ready", "ok");
-    detail.textContent = "Prompts go only to Shekh Pro AI. The extension never uses Lovable's Ask Bar or Send.";
+    setPill(pill, "Prompt.txt ready", "ok");
+    detail.textContent = "Prompt.txt is submitted to Lovable after confirmation; Lovable credits may be used.";
   } else if (s.chatInputFound) {
     setPill(pill, "Connected to Lovable", "ok");
     detail.textContent = s.projectId ? "Project " + s.projectId : "Lovable home – messages start a new project.";

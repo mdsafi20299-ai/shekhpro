@@ -1,7 +1,7 @@
 /* Browser-safe workflow rules; no host-page writes or private credentials. */
 (function (root) {
   const rules = {
-    canSend(prepared, text, busy) { return !busy && !!prepared && prepared.engine === "internal" && prepared.text === text; },
+    canSend(prepared, text, busy) { return !busy && !!prepared && prepared.engine === "lovable" && prepared.text === text && prepared.file?.name === "Prompt.txt"; },
     servers: { primary: "https://shekhpro.lovable.app", secondary: "https://project--b3f0420e-5246-48a7-b17d-99da206e483d.lovable.app" },
     serverOrder(choice) { return choice === "secondary" ? ["secondary", "primary"] : ["primary", "secondary"]; },
     shouldFailover(status) { return status === 0 || status === 404 || status >= 500; },
