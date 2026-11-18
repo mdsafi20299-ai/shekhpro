@@ -2,6 +2,7 @@
 ## Admin update — prompt-42
 - [x] Reported root property absent; current build passes; Home, Chat AI, Payment, Licence Key and Profile navigation added.
 - [x] Live dashboard chart, AI record summary and confirmed zero-credit key creation verified; saved profile/name/language/theme and phone layout checked; 76 tests pass. AI cannot verify external bKash/Nagad receipts; approval requires admin confirmation and was not exercised against real pending payments.
+- [x] Rechecked all five tabs, every payment/license row, all user credit forms, activity and releases at phone/desktop widths in both themes; fixed retained tab scrolling and cramped license details. No runtime errors or horizontal overflow.
 
 ## Credit-free reply portal
 - [x] Add a signed-in Portal page listing the user's credit-free prompts, replies, times and Shekh Pro credits charged; rename the engine to “Shekh Pro · Credit-free” (v2.9.1).
