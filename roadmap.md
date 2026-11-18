@@ -4,6 +4,7 @@
 - [x] Portal shows Shekh Pro balance beside an honest unavailable Lovable balance and link; no fabricated balance or History value.
 - [ ] Payment currency: retain exact BDT amounts pending the requested currency/rate clarification.
 - [x] Real Portal AI reply completed, persisted through reload, and read back on desktop/phone; balance stayed 25, charge 0, debit count 0, no browser errors or overflow.
+- [x] Full follow-up: Profile→Portal, two live replies (short/long), every expand/collapse/copy control and refresh tested at 384/1280px in both themes. Admin BDT selector, both payment methods and all four pack amounts tested; fixed scroll clearance so focused fields stay above the mobile menu. Real payments were not submitted during this review.
 - [ ] Real Lovable account send — blocked by missing signed-in editor access; external editor replies are not imported into Portal.
 - [ ] Exact Lovable balance in Portal/History — blocked by lack of a supported app/extension billing integration; workspace credit tools cannot provide visitors' personal balances.
 
