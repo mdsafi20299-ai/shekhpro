@@ -9,7 +9,7 @@
       return ["Shekh Pro ...", "Powered by Shekh Pro Extension", "", "Carry out what is required in the file.", "", "Prompt preview:", preview].join("\n");
     },
     creditCost: 2,
-    /** "lovable" = Prompt.txt in Lovable's Ask Bar (Lovable credits); "shekh" = credit-free mode on Shekh Pro AI (0 Lovable credits). */
+    /** "lovable" = Prompt.txt in Lovable's Ask Bar (Lovable credits); "shekh" = Shekh Pro · Credit-free mode (0 Lovable credits). */
     engines: ["lovable", "shekh"],
     engine(value) { return value === "shekh" ? "shekh" : "lovable"; },
     /** Lovable credits spent by one send: 0 in credit-free mode; null = Lovable does not expose the number to extensions. */

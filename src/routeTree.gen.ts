@@ -17,6 +17,7 @@ import { Route as ErrorFixRouteImport } from './routes/error-fix'
 import { Route as ExtensionRouteImport } from './routes/extension'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedPortalRouteImport } from './routes/_authenticated/portal'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedPurchasesRouteImport } from './routes/_authenticated/purchases'
 import { Route as ApiPublicExtensionAiRouteImport } from './routes/api/public/extension-ai'
@@ -61,6 +62,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedPortalRoute = AuthenticatedPortalRouteImport.update({
+  id: '/portal',
+  path: '/portal',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -90,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/extension': typeof ExtensionRoute
   '/plan': typeof PlanRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/portal': typeof AuthenticatedPortalRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/purchases': typeof AuthenticatedPurchasesRoute
   '/api/public/extension-ai': typeof ApiPublicExtensionAiRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/extension': typeof ExtensionRoute
   '/plan': typeof PlanRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/portal': typeof AuthenticatedPortalRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/purchases': typeof AuthenticatedPurchasesRoute
   '/api/public/extension-ai': typeof ApiPublicExtensionAiRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/extension': typeof ExtensionRoute
   '/plan': typeof PlanRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/portal': typeof AuthenticatedPortalRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/purchases': typeof AuthenticatedPurchasesRoute
   '/api/public/extension-ai': typeof ApiPublicExtensionAiRoute
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/extension'
     | '/plan'
     | '/reset-password'
+    | '/portal'
     | '/profile'
     | '/purchases'
     | '/api/public/extension-ai'
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/extension'
     | '/plan'
     | '/reset-password'
+    | '/portal'
     | '/profile'
     | '/purchases'
     | '/api/public/extension-ai'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/extension'
     | '/plan'
     | '/reset-password'
+    | '/_authenticated/portal'
     | '/_authenticated/profile'
     | '/_authenticated/purchases'
     | '/api/public/extension-ai'
@@ -237,6 +249,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/portal': {
+      id: '/_authenticated/portal'
+      path: '/portal'
+      fullPath: '/portal'
+      preLoaderRoute: typeof AuthenticatedPortalRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/profile': {
       id: '/_authenticated/profile'
       path: '/profile'
@@ -269,11 +288,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedPortalRoute: typeof AuthenticatedPortalRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedPurchasesRoute: typeof AuthenticatedPurchasesRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedPortalRoute: AuthenticatedPortalRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedPurchasesRoute: AuthenticatedPurchasesRoute,
 }

@@ -19,3 +19,4 @@
 - One device per key: device labels are written only by the key's own device via the license route; `shekh_release_device` (owner or admin) frees a key for another device.
 - Personal keys have no expiry or count cap, share their owner's wallet, and never mint credits; the login gift is an atomic once-per-account ledger grant to prevent repeated-login farming.
 - The purchase dashboard uses existing manual credit-pack payments; server-side catalog resolution fixes amounts, and purchased-key delivery verifies an approved owner payment before using the shared-wallet key RPC.
+- The website Portal (`/portal`) reads credit-free replies straight from `extension_ai_jobs` through the owner-only read rule — no extra server code, and other users' replies stay hidden.

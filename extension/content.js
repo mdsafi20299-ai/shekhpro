@@ -1,4 +1,4 @@
-/* Shekh Pro – two engines: Prompt.txt in Lovable's Ask Bar (user presses Send; 2 Shekh Pro credits after Lovable finishes) or Credit-free mode on Shekh Pro AI (0 Lovable credits). */
+/* Shekh Pro – two engines: Prompt.txt in Lovable's Ask Bar (user presses Send; 2 Shekh Pro credits after Lovable finishes) or Credit-free mode on Shekh Pro (0 Lovable credits). */
 (() => {
   if (window.__shekhProLoaded) return;
   window.__shekhProLoaded = true;
@@ -107,7 +107,7 @@
         <div class="sp-body">
           <form class="sp-activation"><img src="${logoUrl}" alt="Shekh Pro"><h2>Activate Shekh Pro</h2><input class="sp-license-input" aria-label="License key" placeholder="Enter license key" required maxlength="100"><button class="sp-activate" type="submit">Active</button><p class="sp-act-msg" role="alert"></p><p>Key required · 2 Shekh Pro credits after Lovable finishes</p></form>
           <div class="sp-workspace" hidden>
-          <div class="sp-engine" role="group" aria-label="Where to send"><button type="button" data-engine="lovable" aria-pressed="true">Lovable</button><button type="button" data-engine="shekh" aria-pressed="false">Credit-free · Shekh Pro AI</button></div><div class="sp-history-view" hidden></div><div class="sp-credit-safe" role="status">Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done</div><div class="sp-job-status" role="status">Ready</div><div class="sp-messages" aria-live="polite"></div>
+          <div class="sp-engine" role="group" aria-label="Where to send"><button type="button" data-engine="lovable" aria-pressed="true">Lovable</button><button type="button" data-engine="shekh" aria-pressed="false">Shekh Pro · Credit-free</button></div><div class="sp-history-view" hidden></div><div class="sp-credit-safe" role="status">Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done</div><div class="sp-job-status" role="status">Ready</div><div class="sp-messages" aria-live="polite"></div>
           <div class="sp-toast" role="alert" hidden></div>
           <div class="sp-engine-fields" hidden>
             <div class="sp-kind" role="group" aria-label="Prompt engine action"><button type="button" data-kind="improve" aria-pressed="true">Improve</button><button type="button" data-kind="generate" aria-pressed="false">Generate</button></div>
@@ -478,7 +478,7 @@
     for (const m of items) {
       const card = document.createElement("article"); card.className = "sp-hist-card";
       const tag = document.createElement("span"); tag.className = "sp-hist-tag"; tag.dataset.engine = m.engine || "lovable";
-      tag.textContent = (m.engine === "shekh" ? "Shekh Pro AI" : "Lovable") + " · " + (m.submissionStatus || "");
+      tag.textContent = (m.engine === "shekh" ? "Shekh Pro · Credit-free" : "Lovable") + " · " + (m.submissionStatus || "");
       const q = document.createElement("p"); q.className = "sp-hist-q"; q.textContent = m.text;
       const a = document.createElement("p"); a.className = "sp-hist-a";
       a.textContent = m.response || (m.engine === "shekh" ? (m.error || (lang === "bn" ? "উত্তর নেই" : "No answer")) : (lang === "bn" ? "Lovable-এর উত্তর পড়া যায়নি — Lovable চ্যাটে দেখুন।" : "Couldn't read Lovable's reply — open the Lovable chat."));
@@ -511,16 +511,16 @@
   function applyEngineText() {
     const bn = lang === "bn";
     $(".sp-credit-safe").textContent = engine === "shekh"
-      ? (bn ? "Credit-free · Shekh Pro AI উত্তর দেবে · Lovable ক্রেডিট ০ · সম্পূর্ণ উত্তরের পর ২ Shekh Pro ক্রেডিট" : "Credit-free · Shekh Pro AI answers here · 0 Lovable credits · 2 Shekh Pro credits after a full answer")
+      ? (bn ? "Shekh Pro · Credit-free উত্তর দেবে · Lovable ক্রেডিট ০ · সম্পূর্ণ উত্তরের পর ২ Shekh Pro ক্রেডিট" : "Shekh Pro · Credit-free answers here · 0 Lovable credits · 2 Shekh Pro credits after a full answer")
       : (bn ? "Shekh Pro → Lovable · কাজ শেষ হলে ২ Shekh Pro ক্রেডিট কাটবে · Lovable-ও নিজের ক্রেডিট নেয়" : "Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done · Lovable also uses its own credits");
-    $(".sp-sub").textContent = engine === "shekh" ? "Credit-free • Shekh Pro AI" : T().sub;
+    $(".sp-sub").textContent = engine === "shekh" ? "Shekh Pro · Credit-free" : T().sub;
     $(".sp-send-label").textContent = engine === "shekh" ? (bn ? "পাঠান" : "Send") : "Prompt.txt";
-    sendBtn.setAttribute("aria-label", engine === "shekh" ? "Send to Shekh Pro AI" : "Put Prompt.txt in Lovable's Ask Bar");
+    sendBtn.setAttribute("aria-label", engine === "shekh" ? "Send to Shekh Pro · Credit-free" : "Put Prompt.txt in Lovable's Ask Bar");
     $(".sp-foot-note").textContent = engine === "shekh" ? (bn ? "উত্তর এখানে দেখাবে; Lovable প্রজেক্টে নিজে প্রয়োগ করুন" : "Answer shows here; apply it to your project yourself") : T().foot;
   }
   shadow.querySelectorAll("[data-engine]").forEach(b => b.addEventListener("click", () => setEngine(b.dataset.engine)));
   chrome.storage.local.get("engine").then(r => { if (r.engine === "shekh") setEngine("shekh"); });
-  /** Credit-free mode: Shekh Pro AI answers; nothing goes to Lovable. Server charges 2 credits only after a complete answer. */
+  /** Credit-free mode: Shekh Pro answers; nothing goes to Lovable. Server charges 2 credits only after a complete answer. */
   async function runInternal() {
     const text = buildMessage(textarea.value.trim());
     if (!textarea.value.trim()) return showToast(lang === "bn" ? "প্রম্পট লিখুন।" : "Type a prompt first.");
@@ -532,11 +532,11 @@
     const entry = history[history.length - 1];
     textarea.value = ""; attachments = []; renderAttachments(); autoresize();
     const key = "ai-job:" + jobId;
-    const live = (changes, area) => { if (area === "local" && changes[key]?.newValue) { const j = changes[key].newValue; status((lang === "bn" ? "Shekh Pro AI লিখছে… " : "Shekh Pro AI writing… ") + (j.response || "").length + " chars"); } };
+    const live = (changes, area) => { if (area === "local" && changes[key]?.newValue) { const j = changes[key].newValue; status((lang === "bn" ? "Shekh Pro · Credit-free লিখছে… " : "Shekh Pro · Credit-free writing… ") + (j.response || "").length + " chars"); } };
     chrome.storage.onChanged.addListener(live);
     try {
       const res = await chrome.runtime.sendMessage({ type: "ai", action: "run", jobId, prompt: text, task: mode });
-      if (!res || res.error) throw new Error(res?.error || "Shekh Pro AI unavailable. No credits charged.");
+      if (!res || res.error) throw new Error(res?.error || "Shekh Pro · Credit-free unavailable. No credits charged.");
       const job = res.job || {};
       const done = job.status === "completed";
       Object.assign(entry, { completedAt: Date.now(), submissionStatus: done ? "Completed" : (job.status === "cancelled" ? "Cancelled" : "Failed"), response: job.response || "", error: job.error || "", creditStatus: done && job.charged ? job.charged + " credits" : "0 credits", status: done ? "completed" : "failed" });

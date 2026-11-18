@@ -48,7 +48,7 @@ describe("Prompt.txt is sent through Lovable's Ask Bar", () => {
   });
 });
 
-describe("Credit-free mode (Shekh Pro AI)", () => {
+describe("Credit-free mode (Shekh Pro · Credit-free)", () => {
   const r = rules as unknown as { engine: (v: string) => string; lovableCreditsUsed: (e: string) => number | null; canRunInternal: (t: string, b: boolean, c: number, u?: boolean) => boolean };
   it("uses 0 Lovable credits", () => expect(r.lovableCreditsUsed("shekh")).toBe(0));
   it("never invents a Lovable credit number for Lovable sends", () => expect(r.lovableCreditsUsed("lovable")).toBeNull());
@@ -56,5 +56,5 @@ describe("Credit-free mode (Shekh Pro AI)", () => {
   it("needs 2 Shekh Pro credits to run", () => { expect(r.canRunInternal("hi", false, 1)).toBe(false); expect(r.canRunInternal("hi", false, 2)).toBe(true); });
   it("unlimited accounts can run with 0 credits", () => expect(r.canRunInternal("hi", false, 0, true)).toBe(true));
   it("cannot run while busy", () => expect(r.canRunInternal("hi", true, 10)).toBe(false));
-  it("panel calls Shekh Pro AI, not Lovable Send, in credit-free mode", () => expect(readFileSync("extension/content.js", "utf8")).toContain('type: "ai", action: "run"'));
+  it("panel calls Shekh Pro credit-free service, not Lovable Send, in credit-free mode", () => expect(readFileSync("extension/content.js", "utf8")).toContain('type: "ai", action: "run"'));
 });

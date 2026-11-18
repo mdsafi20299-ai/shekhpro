@@ -1,0 +1,109 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { MessageSquareText, Loader2, RefreshCw, Copy, Coins } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+
+export const Route = createFileRoute("/_authenticated/portal")({
+  head: () => ({ meta: [
+    { title: "Shekh Pro — Credit-free prompts & replies" },
+    { name: "description", content: "Read every Shekh Pro credit-free prompt and reply, with the credits charged, without opening Lovable." },
+    { property: "og:title", content: "Shekh Pro portal" },
+    { property: "og:description", content: "Your credit-free extension prompts and replies in one place." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: PortalPage,
+});
+
+type Job = { id: string; prompt: string; response: string | null; status: string; charged: number; created_at: string; completed_at: string | null; error: string | null; task: string };
+
+const STATUS: Record<string, { label: string; cls: string }> = {
+  completed: { label: "সম্পূর্ণ", cls: "bg-primary/10 text-primary" },
+  pending: { label: "অপেক্ষমাণ", cls: "bg-muted text-muted-foreground" },
+  processing: { label: "চলছে", cls: "bg-accent/20 text-navy" },
+  failed: { label: "ব্যর্থ · ০ ক্রেডিট", cls: "bg-destructive/10 text-destructive" },
+  cancelled: { label: "বাতিল · ০ ক্রেডিট", cls: "bg-destructive/10 text-destructive" },
+};
+
+const fmt = (d: string | null) => (d ? new Date(d).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short" }) : "—");
+
+function PortalPage() {
+  const q = useQuery({
+    queryKey: ["portal-jobs"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("extension_ai_jobs")
+        .select("id, prompt, response, status, charged, created_at, completed_at, error, task")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return (data ?? []) as Job[];
+    },
+    refetchInterval: 20000,
+  });
+  const jobs = q.data ?? [];
+  const total = jobs.reduce((s, j) => s + (j.charged || 0), 0);
+
+  return (
+    <div className="space-y-5">
+      <section className="glass rounded-3xl p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-navy"><MessageSquareText className="size-6 text-primary" /> Portal</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Shekh Pro · Credit-free মোডে পাঠানো প্রম্পট ও উত্তর — Lovable না খুলেই পড়ুন। Lovable-এর ক্রেডিট ০, শুধু Shekh Pro ক্রেডিট কাটে।</p>
+          </div>
+          <Button variant="outline" size="icon" aria-label="রিফ্রেশ" onClick={() => q.refetch()} disabled={q.isFetching}>
+            {q.isFetching ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
+          </Button>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="rounded-2xl bg-primary/5 p-3"><p className="text-xs text-muted-foreground">মোট প্রম্পট</p><p className="font-display text-xl font-bold text-navy">{jobs.length}</p></div>
+          <div className="rounded-2xl bg-primary/5 p-3"><p className="flex items-center gap-1 text-xs text-muted-foreground"><Coins className="size-3" /> কাটা Shekh Pro ক্রেডিট</p><p className="font-display text-xl font-bold text-navy">{total}</p></div>
+        </div>
+      </section>
+
+      {q.isLoading ? (
+        <p className="flex items-center justify-center gap-2 py-10 text-muted-foreground"><Loader2 className="size-4 animate-spin" /> লোড হচ্ছে…</p>
+      ) : q.isError ? (
+        <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">ইতিহাস লোড করা যায়নি। রিফ্রেশ চাপুন।</p>
+      ) : jobs.length === 0 ? (
+        <div className="glass rounded-3xl p-6 text-center text-sm text-muted-foreground">
+          এখনো কোনো Credit-free প্রম্পট নেই। এক্সটেনশন প্যানেলে “Shekh Pro · Credit-free” বেছে একটি প্রম্পট পাঠান — উত্তর এখানে দেখাবে।
+          <div className="mt-3"><Button asChild variant="outline"><Link to="/extension">এক্সটেনশন</Link></Button></div>
+        </div>
+      ) : (
+        <ul className="space-y-3">{jobs.map((j) => <JobCard key={j.id} job={j} />)}</ul>
+      )}
+    </div>
+  );
+}
+
+function JobCard({ job }: { job: Job }) {
+  const [open, setOpen] = useState(false);
+  const s = STATUS[job.status] ?? { label: job.status, cls: "bg-muted text-muted-foreground" };
+  const reply = job.response?.trim() || (job.status === "failed" || job.status === "cancelled" ? job.error || "কোনো উত্তর নেই।" : "উত্তর এখনো আসেনি।");
+  const long = reply.length > 600;
+  return (
+    <li className="glass rounded-3xl p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className={`rounded-full px-2 py-0.5 font-semibold ${s.cls}`}>{s.label}</span>
+        <span className="text-muted-foreground">{job.charged > 0 ? `${job.charged} ক্রেডিট` : "০ ক্রেডিট"}</span>
+      </div>
+      <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">প্রম্পট · {fmt(job.created_at)}</p>
+      <p className="mt-1 line-clamp-4 whitespace-pre-wrap break-words text-sm text-navy">{job.prompt}</p>
+      <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">উত্তর · {fmt(job.completed_at)}</p>
+      <div className={`mt-1 whitespace-pre-wrap break-words rounded-2xl bg-muted/50 p-3 text-sm text-foreground ${long && !open ? "max-h-60 overflow-hidden" : ""}`}>{reply}</div>
+      <div className="mt-2 flex gap-2">
+        {long && <Button variant="ghost" size="sm" onClick={() => setOpen(!open)}>{open ? "কম দেখুন" : "আরো দেখুন"}</Button>}
+        {job.response && (
+          <Button variant="ghost" size="sm" onClick={() => navigator.clipboard.writeText(job.response ?? "").then(() => toast.success("কপি হয়েছে"))}>
+            <Copy className="size-4" /> কপি
+          </Button>
+        )}
+      </div>
+    </li>
+  );
+}
