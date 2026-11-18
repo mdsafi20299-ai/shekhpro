@@ -1,4 +1,8 @@
 # Shekh Pro work
+## Prompt-43 verification
+- [x] Reported Window property is absent from the root file; build OK at 2026-11-18T05:59:36Z, live homepage HTTP 200 without runtime errors, 31 focused tests passed. Downloadable v2.10.0 ZIP integrity and host/workflow/panel source parity checked. Simulated editor verified branded prompt.txt attachment, exactly one send, completed-work detection and reply read; no real credits were charged by this simulation.
+- [ ] Verify a real Lovable prompt, credit debit and History reply — requires a signed-in Lovable editor session and activated extension key; a website login does not provide editor access.
+
 ## Admin update — prompt-42
 - [x] Reported root property absent; current build passes; Home, Chat AI, Payment, Licence Key and Profile navigation added.
 - [x] Live dashboard chart, AI record summary and confirmed zero-credit key creation verified; saved profile/name/language/theme and phone layout checked; 76 tests pass. AI cannot verify external bKash/Nagad receipts; approval requires admin confirmation and was not exercised against real pending payments.
