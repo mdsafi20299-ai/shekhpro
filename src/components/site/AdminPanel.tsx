@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminOverview, manageLicense, grantUserCredits, reviewPayment } from "@/lib/licenses.functions";
+import { adminOverview, manageLicense, grantUserCredits, reviewPayment, recordPayment } from "@/lib/licenses.functions";
 import { releaseDevice } from "@/lib/account.functions";
-import { formatBdt } from "@/lib/plans";
+import { formatBdt, CREDIT_PACKS } from "@/lib/plans";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -76,7 +76,7 @@ export function AdminPanel() {
     {tab === "chat" && <AdminChat lang={lang} refetch={query.refetch} />}
     {tab === "profile" && <AdminProfile {...language} />}
     {tab==="users" && <UsersTab users={data.users} refetch={query.refetch} />}
-    {tab==="payments" && <PaymentsTab payments={data.payments} refetch={query.refetch} />}
+    {tab==="payments" && <><RecordPayment users={data.users} refetch={query.refetch} /><PaymentsTab payments={data.payments} refetch={query.refetch} /></>}
     {tab==="licenses" && <>
       <div className="space-y-3 border-y border-border py-4">
         <div className="flex flex-wrap items-center gap-2">
@@ -186,5 +186,50 @@ function PaymentsTab({ payments, refetch }: { payments: Payment[]; refetch: () =
         <Button size="sm" variant="destructive" disabled={busy === p.id} onClick={() => act(p, false)}>Reject</Button>
       </div>}
     </div>)}
+  </div>;
+}
+
+function RecordPayment({ users, refetch }: { users: AdminUser[]; refetch: () => Promise<unknown> }) {
+  const record = useServerFn(recordPayment);
+  const [email, setEmail] = useState("");
+  const [amount, setAmount] = useState("");
+  const [credits, setCredits] = useState("");
+  const [method, setMethod] = useState<"bkash" | "nagad">("bkash");
+  const [sender, setSender] = useState("");
+  const [trx, setTrx] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [last, setLast] = useState<{ email: string; balance: number } | null>(null);
+  const user = users.find(u => u.email.toLowerCase() === email.trim().toLowerCase());
+  async function submit() {
+    if (!user) { toast.error("Choose a registered user's email."); return; }
+    const a = parseInt(amount, 10), c = parseInt(credits, 10);
+    if (!a || !c) { toast.error("Enter the amount and credits."); return; }
+    if (trx.trim().length < 4) { toast.error("Enter the transaction ID."); return; }
+    setBusy(true);
+    try {
+      const r = await record({ data: { userId: user.user_id, amountBdt: a, credits: c, method, sender: sender.trim(), trxId: trx.trim() } });
+      setLast({ email: user.email, balance: r.balance });
+      toast.success(`${user.email} now has ${r.balance} credits`);
+      setAmount(""); setCredits(""); setSender(""); setTrx("");
+      await refetch();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Could not record payment"); }
+    finally { setBusy(false); }
+  }
+  return <div className="mb-6 space-y-3 rounded-2xl border border-border p-4">
+    <h3 className="font-semibold">Record a received payment</h3>
+    <p className="text-xs text-muted-foreground">Only record money you have confirmed in your bKash/Nagad account. Credits are added to the user immediately.</p>
+    <Input aria-label="User email" list="admin-user-emails" placeholder="User email" value={email} onChange={e => setEmail(e.target.value)} />
+    <datalist id="admin-user-emails">{users.map(u => <option key={u.user_id} value={u.email} />)}</datalist>
+    {email && <p className="text-xs text-muted-foreground">{user ? `Current balance: ${user.balance} credits` : "No registered user with this email."}</p>}
+    <div className="flex flex-wrap gap-2">{CREDIT_PACKS.map(p => <Button key={p.id} type="button" variant="outline" size="sm" onClick={() => { setAmount(String(p.bdt)); setCredits(String(p.credits)); }}>{formatBdt(p.bdt)} · {p.credits}</Button>)}</div>
+    <div className="grid grid-cols-2 gap-2">
+      <Input aria-label="Amount in taka" inputMode="numeric" placeholder="Amount ৳" value={amount} onChange={e => setAmount(e.target.value.replace(/[^0-9]/g, ""))} />
+      <Input aria-label="Credits to add" inputMode="numeric" placeholder="Credits" value={credits} onChange={e => setCredits(e.target.value.replace(/[^0-9]/g, ""))} />
+      <div className="col-span-2 flex gap-2">{(["bkash", "nagad"] as const).map(m => <Button key={m} type="button" size="sm" variant={method === m ? "default" : "outline"} aria-pressed={method === m} onClick={() => setMethod(m)}>{m === "bkash" ? "bKash" : "Nagad"}</Button>)}</div>
+      <Input aria-label="Sender number" placeholder="Sender number" value={sender} onChange={e => setSender(e.target.value)} />
+      <Input aria-label="Transaction ID" placeholder="TrxID" value={trx} onChange={e => setTrx(e.target.value)} />
+    </div>
+    <Button disabled={busy} onClick={submit}>{busy ? "Saving…" : "Record payment & add credits"}</Button>
+    {last && <p role="status" className="text-sm text-success">{last.email} balance: {last.balance} credits</p>}
   </div>;
 }

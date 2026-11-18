@@ -108,3 +108,10 @@
 - [x] Lovable Build was tested in v2.2.0; superseded by 2.3.0, which removes all Ask Bar injection and Lovable Send actions.
 - [x] Tested activation with an outside key and ask-bar send on a stand-in Lovable page
 - [ ] Live check on real lovable.dev editor (needs the user's signed-in Lovable account)
+
+## prompt-44
+- [x] Admin Payment: record a received bKash/Nagad payment → user balance updates (verified 25→75 with test account)
+- [x] Extension README: self-build steps + manifest file list; ZIP rebuilt
+- [ ] Real Lovable send + History + credit charge — blocked: needs user's signed-in Lovable editor
+- [ ] Credit-free prompt in Portal — blocked: Credit-free mode was removed in v2.10.0 at user's request
+- [ ] Real Lovable credit balance — not possible: extensions/websites can't read Lovable billing

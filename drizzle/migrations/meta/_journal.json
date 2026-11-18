@@ -71,6 +71,13 @@
       "when": 1794889055185,
       "tag": "0009_login_gift_and_multiple_personal_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794982853323,
+      "tag": "0010_admin_record_payment",
+      "breakpoints": true
     }
   ]
 }

@@ -410,6 +410,18 @@ export type Database = {
         Args: { p_amount: number; p_note?: string; p_target: string }
         Returns: Json
       }
+      shekh_admin_record_payment: {
+        Args: {
+          p_amount_bdt: number
+          p_credits: number
+          p_method: string
+          p_note?: string
+          p_sender: string
+          p_target: string
+          p_trx_id: string
+        }
+        Returns: Json
+      }
       shekh_admin_users: {
         Args: never
         Returns: {

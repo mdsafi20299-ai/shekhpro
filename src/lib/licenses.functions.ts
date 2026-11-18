@@ -66,3 +66,20 @@ export const manageLicense = createServerFn({ method: "POST" }).middleware([requ
     }
     return { ok: true };
   });
+export const recordPayment = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((v: unknown) => z.object({
+    userId: z.string().uuid(),
+    amountBdt: z.number().int().min(1).max(1000000),
+    credits: z.number().int().min(1).max(100000),
+    method: z.enum(["bkash", "nagad"]),
+    sender: z.string().trim().max(30).default(""),
+    trxId: z.string().trim().min(4).max(40),
+    note: z.string().trim().max(200).optional(),
+  }).parse(v)).handler(async ({ data, context }) => {
+    const { data: result, error } = await context.supabase.rpc("shekh_admin_record_payment", {
+      p_target: data.userId, p_amount_bdt: data.amountBdt, p_credits: data.credits, p_method: data.method,
+      p_sender: data.sender, p_trx_id: data.trxId, ...(data.note ? { p_note: data.note } : {}),
+    });
+    if (error) throw new Error(error.message);
+    return result as unknown as { id: string; balance: number };
+  });
