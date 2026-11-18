@@ -133,6 +133,7 @@ function RootComponent() {
   const router = useRouter();
   const [auth, setAuth] = useState<{ user: User | null; ready: boolean }>({ user: null, ready: false });
   useEffect(() => {
+    document.documentElement.classList.toggle("dark", localStorage.getItem("shekh_theme") === "dark");
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       setAuth({ user: session?.user ?? null, ready: true });
       if (event === "SIGNED_IN" || (event === "INITIAL_SESSION" && session?.user)) {

@@ -7,6 +7,10 @@ import { formatBdt } from "@/lib/plans";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { Home, MessageSquareText, CreditCard, KeyRound, UserRound, RefreshCw, Users, ArrowRight } from "lucide-react";
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from "recharts";
+import { useLang } from "@/lib/i18n";
+import { AdminChat, AdminProfile } from "./AdminExtras";
 
 type AdminUser = { user_id: string; email: string; full_name: string | null; balance: number; created_at: string };
 type Payment = {
@@ -19,7 +23,17 @@ export function AdminPanel() {
   const manage = useServerFn(manageLicense);
   const release = useServerFn(releaseDevice);
   const query = useQuery({ queryKey: ["shekh-admin"], queryFn: () => overview(), retry: false });
-  const [tab, setTab] = useState("users");
+  const language = useLang();
+  const { lang } = language;
+  const tr = (en: string, bn: string) => lang === "bn" ? bn : en;
+  const [tab, setTab] = useState("home");
+  const navigation = [
+    { id: "home", label: tr("Home", "হোম"), icon: Home },
+    { id: "chat", label: tr("Chat AI", "চ্যাট AI"), icon: MessageSquareText },
+    { id: "payments", label: tr("Payment", "পেমেন্ট"), icon: CreditCard },
+    { id: "licenses", label: tr("Licence Key", "লাইসেন্স"), icon: KeyRound },
+    { id: "profile", label: tr("Profile", "প্রোফাইল"), icon: UserRound },
+  ];
   const [code, setCode] = useState("");
   const [keyCredits, setKeyCredits] = useState("50");
   const [newKey, setNewKey] = useState<{ code: string; credits: number } | null>(null);
@@ -45,18 +59,25 @@ export function AdminPanel() {
   const licenses = data.licenses.filter(l => l.code_label.toLowerCase().includes(search.toLowerCase()));
   const pendingPayments = data.payments.filter(p => p.status === "pending");
   return <section className="space-y-5">
-    <h1 className="font-display text-3xl font-bold text-navy">Administration</h1>
+    <div className="flex items-center justify-between gap-3"><h1 className="font-display text-2xl font-bold text-navy">{tr("Admin workspace", "অ্যাডমিন ওয়ার্কস্পেস")}</h1><Button size="icon" variant="outline" aria-label="Refresh administration" title="Refresh" disabled={query.isFetching} onClick={() => query.refetch()}><RefreshCw className={`size-4 ${query.isFetching ? "animate-spin" : ""}`} /></Button></div>
+    <nav aria-label="Admin navigation" className="fixed inset-x-3 bottom-3 z-30 mx-auto grid max-w-3xl grid-cols-5 rounded-lg border border-border bg-background p-1 shadow-glass sm:static sm:max-w-none">{navigation.map(n => <Button key={n.id} variant={tab === n.id ? "default" : "ghost"} onClick={() => setTab(n.id)} className="h-14 min-w-0 flex-col gap-1 px-1 text-[10px] sm:text-xs"><n.icon className="size-5 shrink-0" /><span>{n.label}</span></Button>)}</nav>
+    {tab === "home" && <>
     <div className="grid grid-cols-2 gap-3 border-y border-border py-4 text-center sm:grid-cols-4">
-      <div><strong className="block text-xl">{data.users.length}</strong>Accounts</div>
-      <div><strong className="block text-xl">{data.licenses.length}</strong>Licenses</div>
-      <div><strong className="block text-xl">{pendingPayments.length}</strong>Pending payments</div>
-      <div><strong className="block text-xl">{data.licenses.reduce((n,l) => n+l.initial_credits-l.credits,0)}</strong>Credits used</div>
+      <div><strong className="block text-xl">{data.users.length}</strong>{tr("Accounts", "অ্যাকাউন্ট")}</div>
+      <div><strong className="block text-xl">{data.licenses.length}</strong>{tr("Recent keys", "সাম্প্রতিক কী")}</div>
+      <div><strong className="block text-xl">{pendingPayments.length}</strong>{tr("Pending in view", "তালিকায় অপেক্ষমাণ")}</div>
+      <div><strong className="block text-xl">{formatBdt(data.payments.filter(p => p.status === "approved").reduce((n,p) => n+p.amount_bdt,0))}</strong>{tr("Approved in view", "তালিকায় অনুমোদিত")}</div>
     </div>
-    <div className="flex flex-wrap gap-2">{["users","payments","licenses","transactions","versions"].map(t => <Button key={t} variant={tab===t ? "default" : "outline"} onClick={() => setTab(t)} className="capitalize">{t}{t==="payments" && pendingPayments.length>0 ? ` (${pendingPayments.length})` : ""}</Button>)}</div>
+    <div className="border-b border-border pb-4"><h2 className="mb-3 text-lg font-semibold">{tr("Payment overview", "পেমেন্ট চার্ট")}</h2><div className="h-56 w-full overflow-hidden" aria-label="Payment status chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={["pending", "approved", "rejected"].map(status => ({ status, count: data.payments.filter(p => p.status === status).length }))}><XAxis dataKey="status" tick={{ fill: "var(--muted-foreground)" }} /><YAxis allowDecimals={false} tick={{ fill: "var(--muted-foreground)" }} /><Tooltip contentStyle={{ background: "var(--background)", borderColor: "var(--border)", color: "var(--foreground)" }} /><Bar dataKey="count" fill="var(--brand-blue)" radius={[4,4,0,0]} /></BarChart></ResponsiveContainer></div><p className="text-xs text-muted-foreground">{tr("Latest 100 payment requests and keys; latest 30 releases.", "সর্বশেষ ১০০ পেমেন্ট ও কী; সর্বশেষ ৩০ রিলিজ।")}</p></div>
+    <div className="grid grid-cols-2 gap-3">{[{ id: "users", label: tr("All users", "সব ইউজার"), icon: Users }, { id: "payments", label: tr("Payment", "পেমেন্ট"), icon: CreditCard }, { id: "licenses", label: tr("Create key", "কী তৈরি"), icon: KeyRound }, { id: "transactions", label: tr("Credit activity", "ক্রেডিট কার্যক্রম"), icon: RefreshCw }, { id: "versions", label: tr("Extension releases", "এক্সটেনশন রিলিজ"), icon: ArrowRight }].map(item => <Button key={item.id} variant="outline" className="h-16 justify-start whitespace-normal" onClick={() => setTab(item.id)}><item.icon className="size-5 shrink-0" />{item.label}</Button>)}</div>
+    <h2 className="text-xl font-semibold">{tr("All users", "সব ইউজার")}</h2><UsersTab users={data.users} refetch={query.refetch} />
+    </>}
+    {tab === "chat" && <AdminChat lang={lang} refetch={query.refetch} />}
+    {tab === "profile" && <AdminProfile {...language} />}
     {tab==="users" && <UsersTab users={data.users} refetch={query.refetch} />}
     {tab==="payments" && <PaymentsTab payments={data.payments} refetch={query.refetch} />}
     {tab==="licenses" && <>
-      <div className="glass space-y-3 rounded-2xl p-4">
+      <div className="space-y-3 border-y border-border py-4">
         <div className="flex flex-wrap items-center gap-2">
           <label className="text-sm font-semibold text-navy" htmlFor="key-credits">Credits</label>
           <Input id="key-credits" className="w-28" inputMode="numeric" value={keyCredits} onChange={e => setKeyCredits(e.target.value.replace(/[^0-9]/g, ""))} />

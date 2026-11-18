@@ -20,3 +20,5 @@
 - Personal keys have no expiry or count cap, share their owner's wallet, and never mint credits; the login gift is an atomic once-per-account ledger grant to prevent repeated-login farming.
 - The purchase dashboard uses existing manual credit-pack payments; server-side catalog resolution fixes amounts, and purchased-key delivery verifies an approved owner payment before using the shared-wallet key RPC.
 - The website Portal (`/portal`) reads credit-free replies straight from `extension_ai_jobs` through the owner-only read rule — no extra server code, and other users' replies stay hidden.
+- Admin AI proposes one validated operation from live records; existing role-checked functions execute only after explicit confirmation, and payment receipts require human verification because transaction IDs are not proof of funds.
+- Admin workspace tabs share the existing overview cache; profile settings reuse account functions and theme/language preferences persist locally, never granting access.

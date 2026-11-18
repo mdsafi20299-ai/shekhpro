@@ -5,6 +5,7 @@ import { Home, Puzzle, Crown, UserRound, LogIn, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "./Logo";
 import { useAuth, displayName, avatarUrl } from "@/lib/auth-context";
+import { Button } from "@/components/ui/button";
 
 const NAV = [
   { to: "/", label: "Home", icon: Home },
@@ -78,15 +79,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
   if (isAdmin) {
     return (
-      <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col px-4 pb-10 pt-4">
+      <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col px-4 pb-28 pt-4">
         <header className="glass sticky top-3 z-30 flex items-center justify-between gap-2 rounded-full px-3 py-2">
           <span className="flex items-center gap-2 pl-1">
             <Logo className="size-11" />
             <span className="font-display text-lg font-bold text-navy">Shekh <span className="text-gradient-brand">Pro</span> Admin</span>
           </span>
-          <button onClick={signOut} className="inline-flex items-center gap-1.5 rounded-full bg-destructive px-3 py-2 text-sm font-semibold text-destructive-foreground">
+          <Button variant="destructive" size="sm" onClick={signOut}>
             <LogOut className="size-4" /> Logout
-          </button>
+          </Button>
         </header>
         <main className="flex-1 pt-6">{pathname === "/admin" ? children : null}</main>
       </div>
