@@ -33,7 +33,7 @@
   }
   const norm = v => String(v || "").replace(/\s+/g, " ").trim();
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-  /** Attach Prompt.txt and write the message in Lovable's Ask Bar. Never presses Send: the user does. */
+  /** Attach Prompt.txt and write the message in Lovable's Ask Bar. Sending is a separate step (send). */
   async function attach(file, { doc = document, timeout = 15000, message = instruction, onStatus = () => {} } = {}) {
     onStatus("detecting");
     const target = composer(doc);
@@ -63,6 +63,17 @@
       await sleep(100);
     }
     throw new Error('Prompt.txt did not appear in Lovable. Attach it manually; no automatic retry.');
+  }
+  /** Presses Lovable's Send exactly once, only while our Prompt.txt and message are the draft. */
+  async function send(fileName, { doc = document, timeout = 8000 } = {}) {
+    const start = Date.now();
+    while (Date.now() - start < timeout) {
+      const c = composer(doc);
+      if (!c || !hasChip(c.scope, fileName) || !text(c.input).trim()) throw new Error('Lovable draft changed before sending. Check it and press Send yourself.');
+      if (!c.send.disabled && c.send.getAttribute('aria-disabled') !== 'true') { c.send.click(); return true; }
+      await sleep(150);
+    }
+    throw new Error('Lovable Send stayed disabled. Prompt.txt is attached — press Send yourself.');
   }
   function hasChip(scope, name) {
     return [...scope.querySelectorAll('*')].some(el => !['INPUT', 'TEXTAREA'].includes(el.tagName) && visible(el) && el.textContent?.trim() === name);
@@ -104,5 +115,5 @@
     const last = els[els.length - 1];
     return last ? String(last.innerText || last.textContent || "").trim().slice(0, 8000) : "";
   }
-  globalThis.ShekhHostBridge = { instruction, composer, attach, waitForUserSend, waitForCompletion, working, lastReply };
+  globalThis.ShekhHostBridge = { instruction, composer, attach, send, waitForUserSend, waitForCompletion, working, lastReply };
 })();

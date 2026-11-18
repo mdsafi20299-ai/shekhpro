@@ -21,10 +21,15 @@ describe("Prompt.txt is sent through Lovable's Ask Bar", () => {
     const m = JSON.parse(readFileSync("extension/manifest.json", "utf8"));
     expect(m.content_scripts[1].js).toEqual(["workflow.js", "host-bridge.js", "content.js"]);
   });
-  it("panel only attaches; the user presses Lovable Send", () => {
+  it("Prompt.txt button attaches then sends straight to Lovable", () => {
     const src = readFileSync("extension/content.js", "utf8");
-    expect(src).toContain("ShekhHostBridge.attach(request.file,");
-    expect(readFileSync("extension/host-bridge.js", "utf8")).not.toContain(".send.click()");
+    expect(src.indexOf("ShekhHostBridge.attach(request.file,")).toBeGreaterThan(-1);
+    expect(src.indexOf("ShekhHostBridge.send(request.file.name)")).toBeGreaterThan(src.indexOf("ShekhHostBridge.attach(request.file,"));
+  });
+  it("extension panel has no chat or credit-free switch", () => {
+    const src = readFileSync("extension/content.js", "utf8");
+    expect(src).not.toContain('data-engine="shekh"');
+    expect(src).not.toContain('type: "ai", action: "run"');
   });
   it("extension has no chat mode", () => expect(readFileSync("extension/content.js", "utf8")).not.toContain('data-mode="chat"'));
   it("charges 2 Shekh Pro credits only after Lovable completed", () => {
@@ -56,5 +61,4 @@ describe("Credit-free mode (Shekh Pro · Credit-free)", () => {
   it("needs 2 Shekh Pro credits to run", () => { expect(r.canRunInternal("hi", false, 1)).toBe(false); expect(r.canRunInternal("hi", false, 2)).toBe(true); });
   it("unlimited accounts can run with 0 credits", () => expect(r.canRunInternal("hi", false, 0, true)).toBe(true));
   it("cannot run while busy", () => expect(r.canRunInternal("hi", true, 10)).toBe(false));
-  it("panel calls Shekh Pro credit-free service, not Lovable Send, in credit-free mode", () => expect(readFileSync("extension/content.js", "utf8")).toContain('type: "ai", action: "run"'));
 });

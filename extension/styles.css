@@ -265,3 +265,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sp-hist-meta dt { color: var(--muted); }
 .sp-hist-meta dd { margin: 0; }
 .sp-history-view[hidden] { display: none; }
+
+/* No chat inside the panel: prompts go to Lovable; replies live in Lovable and History. */
+.sp-messages, .sp-engine { display: none !important; }
