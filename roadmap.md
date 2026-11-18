@@ -1,6 +1,7 @@
 # Shekh Pro work
 ## Prompt-43 verification
 - [x] Reported Window property is absent from the root file; build OK at 2026-11-18T05:59:36Z, live homepage HTTP 200 without runtime errors, 31 focused tests passed. Downloadable v2.10.0 ZIP integrity and host/workflow/panel source parity checked. Simulated editor verified branded prompt.txt attachment, exactly one send, completed-work detection and reply read; no real credits were charged by this simulation.
+- [x] Rechecked all three installation options and six help items at phone/desktop widths in both themes, plus both download buttons as a real signed-in temporary member: eight downloaded ZIPs passed integrity/version checks; no overflow or runtime errors. Corrected stale manual-send instructions and page version metadata to match automatic sending. Latest build and 27 focused tests pass.
 - [ ] Verify a real Lovable prompt, credit debit and History reply — requires a signed-in Lovable editor session and activated extension key; a website login does not provide editor access.
 
 ## Admin update — prompt-42

@@ -13,8 +13,8 @@ export const Route = createFileRoute("/extension")({
   head: () => ({
     meta: [
       { title: "Shekh Pro Extension – Prompt.txt for Lovable" },
-      { name: "description", content: "Download Shekh Pro 2.6: send your request to Lovable as Prompt.txt, tagged Shekh Pro, in one click." },
-      { property: "og:title", content: "Shekh Pro Extension 2.6" },
+      { name: "description", content: `Download Shekh Pro ${EXTENSION_VERSION}: send your request to Lovable as Prompt.txt, tagged Shekh Pro, in one click.` },
+      { property: "og:title", content: `Shekh Pro Extension ${EXTENSION_VERSION}` },
       { property: "og:description", content: "One click attaches Prompt.txt in Lovable's Ask Bar, tagged Shekh Pro, and sends it." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -128,7 +128,7 @@ function ExtensionPage() {
           <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
             SHEKH <span className="text-gradient-brand">PRO</span> EXTENSION
           </h1>
-          <p className="mt-3 text-lg text-navy">Put your request in Lovable's Ask Bar as Prompt.txt, tagged Shekh Pro. You press Send; 2 Shekh Pro credits are charged after Lovable finishes.</p>
+          <p className="mt-3 text-lg text-navy">Press Prompt.txt to attach your request in Lovable's Ask Bar and send it once, tagged Shekh Pro. After Lovable finishes, 2 Shekh Pro credits are charged; Lovable also uses its own credits.</p>
           <div className="mt-5"><DownloadButton /></div>
         </div>
         <MockEditor />
@@ -216,7 +216,7 @@ function ExtensionPage() {
           ))}
         </ol>
         <p className="mt-3 text-sm text-muted-foreground">
-          The Prompt.txt button puts your full request as a real prompt.txt file in Lovable's Ask Bar with “Carry out what is required in the file.” You press Lovable's Send, and the message appears as “Shekh Pro ...”. When Lovable finishes, 2 Shekh Pro credits are charged once — nothing if it isn't sent or completion isn't detected. Lovable's AI does the work, so Lovable may also use its own credits. There is no chat inside the extension; existing drafts are never overwritten, and Download TXT is there if your Lovable layout isn't supported.
+          The Prompt.txt button attaches your full request as a real prompt.txt file in Lovable's Ask Bar with “Carry out what is required in the file.” It presses Lovable's Send once while the attached file and message are intact, and the message begins “Shekh Pro ...”. Replies appear in Lovable; the extension's History stores the reply when it can detect it. When Lovable finishes, 2 Shekh Pro credits are charged once — nothing if it isn't sent or completion isn't detected. Lovable also uses its own credits. There is no chat inside the extension; existing drafts are never overwritten. If automatic sending isn't available, review the attached draft and press Lovable Send yourself, or use Download TXT to attach it manually.
         </p>
       </section>
 
