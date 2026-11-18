@@ -60,8 +60,8 @@ function PortalPage() {
           </Button>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-primary/5 p-3"><p className="text-xs text-muted-foreground">মোট প্রম্পট</p><p className="font-display text-xl font-bold text-navy">{jobs.length}</p></div>
-          <div className="rounded-2xl bg-primary/5 p-3"><p className="flex items-center gap-1 text-xs text-muted-foreground"><Coins className="size-3" /> কাটা Shekh Pro ক্রেডিট</p><p className="font-display text-xl font-bold text-navy">{total}</p></div>
+          <div className="rounded-2xl bg-primary/5 p-3"><p className="text-xs text-muted-foreground">মোট প্রম্পট</p><p className="font-display text-xl font-bold text-navy">{jobs.length.toLocaleString("bn-BD")}</p></div>
+          <div className="rounded-2xl bg-primary/5 p-3"><p className="flex items-center gap-1 text-xs text-muted-foreground"><Coins className="size-3" /> কাটা Shekh Pro ক্রেডিট</p><p className="font-display text-xl font-bold text-navy">{total.toLocaleString("bn-BD")}</p></div>
         </div>
       </section>
 
@@ -90,7 +90,7 @@ function JobCard({ job }: { job: Job }) {
     <li className="glass rounded-3xl p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className={`rounded-full px-2 py-0.5 font-semibold ${s.cls}`}>{s.label}</span>
-        <span className="text-muted-foreground">{job.charged > 0 ? `${job.charged} ক্রেডিট` : "০ ক্রেডিট"}</span>
+        <span className="text-muted-foreground">{job.charged.toLocaleString("bn-BD")} ক্রেডিট</span>
       </div>
       <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">প্রম্পট · {fmt(job.created_at)}</p>
       <p className="mt-1 line-clamp-4 whitespace-pre-wrap break-words text-sm text-navy">{job.prompt}</p>
