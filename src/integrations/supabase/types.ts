@@ -324,6 +324,42 @@ export type Database = {
         }
         Relationships: []
       }
+      portal_prompt_jobs: {
+        Row: {
+          charged: number
+          completed_at: string | null
+          created_at: string
+          error: string | null
+          id: string
+          prompt: string
+          response: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          charged?: number
+          completed_at?: string | null
+          created_at?: string
+          error?: string | null
+          id: string
+          prompt: string
+          response?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          charged?: number
+          completed_at?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          prompt?: string
+          response?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -459,6 +495,19 @@ export type Database = {
         Returns: Json
       }
       shekh_is_admin: { Args: never; Returns: boolean }
+      shekh_portal_begin: {
+        Args: { p_id: string; p_prompt: string }
+        Returns: Json
+      }
+      shekh_portal_finish: {
+        Args: {
+          p_error?: string
+          p_id: string
+          p_response: string
+          p_user: string
+        }
+        Returns: undefined
+      }
       shekh_prepare:
         | {
             Args: { p_device_hash: string; p_request_id: string }

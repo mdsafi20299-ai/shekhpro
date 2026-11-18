@@ -1,7 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { MessageSquareText, Loader2, RefreshCw, Copy, Coins } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { sendPortalPrompt } from "@/lib/portal.functions";
+import { portalCharges } from "@/lib/portal-rules";
+import { Textarea } from "@/components/ui/textarea";
+import { MessageSquareText, Loader2, RefreshCw, Copy, Coins, Send } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -9,9 +13,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authenticated/portal")({
   head: () => ({ meta: [
     { title: "Shekh Pro — Credit-free prompts & replies" },
-    { name: "description", content: "Read every Shekh Pro credit-free prompt and reply, with the credits charged, without opening Lovable." },
+    { name: "description", content: "Send free Shekh Pro Portal prompts and read your private replies without opening Lovable." },
     { property: "og:title", content: "Shekh Pro portal" },
-    { property: "og:description", content: "Your credit-free extension prompts and replies in one place." },
+    { property: "og:description", content: "Free Portal prompts and private reply history with no prompt credit deductions." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
@@ -31,34 +35,60 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short" }) : "—");
 
 function PortalPage() {
+  const send = useServerFn(sendPortalPrompt);
+  const [prompt, setPrompt] = useState("");
+  const [busy, setBusy] = useState(false);
+  const balances = useQuery({ queryKey: ["portal-balance"], queryFn: async () => {
+    const { data, error } = await supabase.from("account_wallets").select("balance").maybeSingle();
+    if (error) throw error;
+    return data?.balance ?? 0;
+  } });
   const q = useQuery({
     queryKey: ["portal-jobs"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const [legacy, free] = await Promise.all([supabase
         .from("extension_ai_jobs")
         .select("id, prompt, response, status, charged, created_at, completed_at, error, task")
         .order("created_at", { ascending: false })
-        .limit(100);
-      if (error) throw error;
-      return (data ?? []) as Job[];
+        .limit(100), supabase.from("portal_prompt_jobs").select("id,prompt,response,status,charged,created_at,completed_at,error").order("created_at", { ascending: false }).limit(100)]);
+      if (legacy.error || free.error) throw legacy.error || free.error;
+      return [...(legacy.data ?? []), ...(free.data ?? []).map(j => ({ ...j, task: "chat" }))].sort((a,b) => b.created_at.localeCompare(a.created_at)).slice(0,100) as Job[];
     },
     refetchInterval: 20000,
   });
   const jobs = q.data ?? [];
   const total = jobs.reduce((s, j) => s + (j.charged || 0), 0);
+  async function submit() {
+    if (busy || !prompt.trim()) return;
+    setBusy(true);
+    const id = crypto.randomUUID();
+    try {
+      await send({ data: { id, prompt: prompt.trim() } });
+      setPrompt("");
+    } catch (e) { toast.error(e instanceof Error ? e.message : "পাঠানো যায়নি"); }
+    finally { setBusy(false); await q.refetch(); await balances.refetch(); }
+  }
 
   return (
     <div className="space-y-5">
-      <section className="glass rounded-3xl p-5">
+      <section className="border-b border-border pb-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-navy"><MessageSquareText className="size-6 text-primary" /> Portal</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Shekh Pro · Credit-free মোডে পাঠানো প্রম্পট ও উত্তর — Lovable না খুলেই পড়ুন। Lovable-এর ক্রেডিট ০, শুধু Shekh Pro ক্রেডিট কাটে।</p>
+            <p className="mt-1 text-sm text-muted-foreground">Credit-free · প্রতি প্রম্পটে Shekh Pro {portalCharges().shekh}, Lovable {portalCharges().lovable} ক্রেডিট। Lovable প্রজেক্টে পরিবর্তন প্রয়োগ করা হয় না।</p>
           </div>
           <Button variant="outline" size="icon" aria-label="রিফ্রেশ" onClick={() => q.refetch()} disabled={q.isFetching}>
             {q.isFetching ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
           </Button>
         </div>
+        <div className="mt-4 grid grid-cols-2 gap-3 border-y border-border py-3">
+          <div><p className="text-xs text-muted-foreground">Shekh Pro ব্যালেন্স</p><strong>{balances.isError ? "অনুপলব্ধ" : balances.data === undefined ? "…" : balances.data.toLocaleString("bn-BD")}</strong></div>
+          <div><p className="text-xs text-muted-foreground">Lovable ব্যালেন্স</p><strong>অনুপলব্ধ</strong><a className="block text-xs text-primary underline" href="https://lovable.dev" target="_blank" rel="noreferrer">Lovable-এ দেখুন</a></div>
+        </div>
+        <form className="mt-4 space-y-3" onSubmit={e => { e.preventDefault(); void submit(); }}>
+          <Textarea aria-label="Portal prompt" placeholder="আপনার প্রম্পট…" value={prompt} maxLength={12000} disabled={busy} onChange={e => setPrompt(e.target.value)} />
+          <Button type="submit" disabled={busy || !prompt.trim()}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}{busy ? "উত্তর আসছে…" : "পাঠান · ০ ক্রেডিট"}</Button>
+        </form>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-primary/5 p-3"><p className="text-xs text-muted-foreground">মোট প্রম্পট</p><p className="font-display text-xl font-bold text-navy">{jobs.length.toLocaleString("bn-BD")}</p></div>
           <div className="rounded-2xl bg-primary/5 p-3"><p className="flex items-center gap-1 text-xs text-muted-foreground"><Coins className="size-3" /> কাটা Shekh Pro ক্রেডিট</p><p className="font-display text-xl font-bold text-navy">{total.toLocaleString("bn-BD")}</p></div>
@@ -71,7 +101,7 @@ function PortalPage() {
         <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">ইতিহাস লোড করা যায়নি। রিফ্রেশ চাপুন।</p>
       ) : jobs.length === 0 ? (
         <div className="glass rounded-3xl p-6 text-center text-sm text-muted-foreground">
-          এখনো কোনো Credit-free প্রম্পট নেই। এক্সটেনশন প্যানেলে “Shekh Pro · Credit-free” বেছে একটি প্রম্পট পাঠান — উত্তর এখানে দেখাবে।
+          এখনো কোনো Credit-free প্রম্পট নেই।
           <div className="mt-3"><Button asChild variant="outline"><Link to="/extension">এক্সটেনশন</Link></Button></div>
         </div>
       ) : (

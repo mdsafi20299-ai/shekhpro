@@ -6,6 +6,7 @@ import { releaseDevice } from "@/lib/account.functions";
 import { formatBdt, CREDIT_PACKS } from "@/lib/plans";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { Home, MessageSquareText, CreditCard, KeyRound, UserRound, RefreshCw, Users, ArrowRight } from "lucide-react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from "recharts";
@@ -223,6 +224,7 @@ function RecordPayment({ users, refetch }: { users: AdminUser[]; refetch: () => 
     {email && <p className="text-xs text-muted-foreground">{user ? `Current balance: ${user.balance} credits` : "No registered user with this email."}</p>}
     <div className="flex flex-wrap gap-2">{CREDIT_PACKS.map(p => <Button key={p.id} type="button" variant="outline" size="sm" onClick={() => { setAmount(String(p.bdt)); setCredits(String(p.credits)); }}>{formatBdt(p.bdt)} · {p.credits}</Button>)}</div>
     <div className="grid grid-cols-2 gap-2">
+      <div className="col-span-2"><Select value="BDT"><SelectTrigger aria-label="Payment currency"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="BDT">BDT · Bangladeshi taka (৳)</SelectItem></SelectContent></Select></div>
       <Input aria-label="Amount in taka" inputMode="numeric" placeholder="Amount ৳" value={amount} onChange={e => setAmount(e.target.value.replace(/[^0-9]/g, ""))} />
       <Input aria-label="Credits to add" inputMode="numeric" placeholder="Credits" value={credits} onChange={e => setCredits(e.target.value.replace(/[^0-9]/g, ""))} />
       <div className="col-span-2 flex gap-2">{(["bkash", "nagad"] as const).map(m => <Button key={m} type="button" size="sm" variant={method === m ? "default" : "outline"} aria-pressed={method === m} onClick={() => setMethod(m)}>{m === "bkash" ? "bKash" : "Nagad"}</Button>)}</div>

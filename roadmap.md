@@ -1,4 +1,12 @@
 # Shekh Pro work
+## prompt-45
+- [x] Reported Window property absent; current build OK. Added signed-in free Portal prompts with private durable replies and a database-enforced zero charge; 78 tests passed.
+- [x] Portal shows Shekh Pro balance beside an honest unavailable Lovable balance and link; no fabricated balance or History value.
+- [ ] Payment currency: retain exact BDT amounts pending the requested currency/rate clarification.
+- [x] Real Portal AI reply completed, persisted through reload, and read back on desktop/phone; balance stayed 25, charge 0, debit count 0, no browser errors or overflow.
+- [ ] Real Lovable account send — blocked by missing signed-in editor access; external editor replies are not imported into Portal.
+- [ ] Exact Lovable balance in Portal/History — blocked by lack of a supported app/extension billing integration; workspace credit tools cannot provide visitors' personal balances.
+
 ## Prompt-43 verification
 - [x] Reported Window property is absent from the root file; build OK at 2026-11-18T05:59:36Z, live homepage HTTP 200 without runtime errors, 31 focused tests passed. Downloadable v2.10.0 ZIP integrity and host/workflow/panel source parity checked. Simulated editor verified branded prompt.txt attachment, exactly one send, completed-work detection and reply read; no real credits were charged by this simulation.
 - [x] Rechecked all three installation options and six help items at phone/desktop widths in both themes, plus both download buttons as a real signed-in temporary member: eight downloaded ZIPs passed integrity/version checks; no overflow or runtime errors. Corrected stale manual-send instructions and page version metadata to match automatic sending. Latest build and 27 focused tests pass.
