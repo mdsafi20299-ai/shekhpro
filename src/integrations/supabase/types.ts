@@ -25,6 +25,7 @@ export type Database = {
           reward_day: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           balance: number
@@ -55,6 +56,7 @@ export type Database = {
           started_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string | null
@@ -81,6 +83,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           last_claim_day?: string | null
@@ -111,6 +114,7 @@ export type Database = {
           license_id: string
           request_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           balance: number
@@ -155,6 +159,7 @@ export type Database = {
           transaction_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           charged?: number
           completed_at?: string | null
@@ -204,6 +209,7 @@ export type Database = {
           release_notes: string
           version: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           download_path: string
@@ -240,6 +246,7 @@ export type Database = {
           owner_user_id: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string | null
           claimed_at?: string | null
@@ -292,6 +299,7 @@ export type Database = {
           trx_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           amount_bdt: number
@@ -336,6 +344,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           charged?: number
           completed_at?: string | null
@@ -370,6 +379,7 @@ export type Database = {
           referred_by: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -398,6 +408,7 @@ export type Database = {
           text: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -420,6 +431,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: string
@@ -437,7 +449,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      shekh_account_sync: { Args: never; Returns: Json }
+      shekh_account_sync: { Args: Record<PropertyKey, never>; Returns: Json }
       shekh_activate: {
         Args: { p_code_hash: string; p_device_hash: string }
         Returns: Json
@@ -459,7 +471,7 @@ export type Database = {
         Returns: Json
       }
       shekh_admin_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           balance: number
           created_at: string
@@ -488,13 +500,13 @@ export type Database = {
         Returns: Json
       }
       shekh_apply_referral: { Args: { p_code: string }; Returns: Json }
-      shekh_claim_daily: { Args: never; Returns: Json }
+      shekh_claim_daily: { Args: Record<PropertyKey, never>; Returns: Json }
       shekh_claim_license: { Args: { p_code_hash: string }; Returns: Json }
       shekh_create_my_key: {
         Args: { p_code_hash: string; p_label: string }
         Returns: Json
       }
-      shekh_is_admin: { Args: never; Returns: boolean }
+      shekh_is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       shekh_portal_begin: {
         Args: { p_id: string; p_prompt: string }
         Returns: Json
@@ -526,7 +538,7 @@ export type Database = {
         Args: { p_approve: boolean; p_note?: string; p_request_id: string }
         Returns: Json
       }
-      shekh_start_trial: { Args: never; Returns: Json }
+      shekh_start_trial: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       [_ in never]: never
