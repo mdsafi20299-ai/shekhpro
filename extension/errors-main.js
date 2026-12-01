@@ -1,5 +1,5 @@
-/* Runs in the page's own world on lovable.dev. Only forwards error text to the
-   Shekh Pro panel on the same tab; nothing is sent anywhere until the user presses Send. */
+/* Runs in lovable.dev's page world. Forwards error text only to the local Shekh Pro panel;
+   it does not submit prompts or error text by itself. */
 (function () {
   if (window.__shekhProErrors) return;
   window.__shekhProErrors = true;

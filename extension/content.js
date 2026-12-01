@@ -557,7 +557,7 @@
     closePanel(); // Show Lovable's chat so the user can watch it work.
     trackJob(job);
   }
-  /** Follows one job: user presses Lovable Send → Lovable works → finished → charge 2 Shekh Pro credits once. */
+  /** Follows one auto-sent job: Lovable works → finishes → charge 2 Shekh Pro credits once. */
   async function trackJob(job) {
     const bridge = globalThis.ShekhHostBridge;
     const save = patch => { Object.assign(job, patch); return chrome.storage.local.set({ pendingJob: job }); };

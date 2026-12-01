@@ -64,7 +64,7 @@ async function refreshStatus() {
   onLovableReady = true;
   if (s.manualOnly) {
     setPill(pill, "Prompt.txt ready", "ok");
-    detail.textContent = "Prompt.txt goes into Lovable's Ask Bar; you press Send. 2 Shekh Pro credits are charged after Lovable finishes.";
+    detail.textContent = "Shekh Pro attaches Prompt.txt and presses Lovable Send once after checking the draft. 2 Shekh Pro credits are charged after Lovable finishes.";
   } else if (s.chatInputFound) {
     setPill(pill, "Connected to Lovable", "ok");
     detail.textContent = s.projectId ? "Project " + s.projectId : "Lovable home – messages start a new project.";

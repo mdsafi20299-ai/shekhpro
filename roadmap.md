@@ -1,4 +1,9 @@
 # Shekh Pro work
+## prompt-47
+- [x] Checked the reported `utils.ts` error: current file has six lines, the reported line 8 is absent, and the build log is OK.
+- [x] Corrected stale manual-Send instructions; verified automatic Prompt.txt send ordering and exactly one Send call; rebuilt ZIP as v2.10.1.
+- [x] Clarified the platform limitation: extensions cannot change Lovable billing or read/replace its credit balance.
+
 ## prompt-45
 - [x] Reported Window property absent; current build OK. Added signed-in free Portal prompts with private durable replies and a database-enforced zero charge; 78 tests passed.
 - [x] Portal shows Shekh Pro balance beside an honest unavailable Lovable balance and link; no fabricated balance or History value.

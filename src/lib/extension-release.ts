@@ -1,8 +1,8 @@
 /** Current extension release shown on the website. Keep in sync with extension/manifest.json. */
-export const EXTENSION_VERSION = "2.10.0";
+export const EXTENSION_VERSION = "2.10.1";
 
 export const RELEASE_NOTES = [
-  "Prompt.txt now sends straight to Lovable: write your message, press Prompt.txt, and it appears in Lovable as prompt.txt + “Shekh Pro ...” without pressing Lovable's Send.",
+  "Prompt.txt attaches the file and Shekh Pro message, then presses Lovable's Send once after verifying the draft.",
   "No chat inside the extension any more — replies appear in Lovable's own chat, and every send is listed on the History page (🕘).",
   "2 Shekh Pro credits are charged only after Lovable finishes the work. Lovable also uses its own credits for each send.",
 ]

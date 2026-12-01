@@ -1,4 +1,4 @@
-# Shekh Pro 2.10.0 — Prompt.txt for Lovable
+# Shekh Pro 2.10.1 — Prompt.txt for Lovable
 
 Write your request in the Shekh Pro panel on lovable.dev and press Prompt.txt. A real prompt.txt (UTF-8) is attached in Lovable's Ask Bar with the message "Shekh Pro ... / Powered by Shekh Pro Extension / Carry out what is required in the file." and Lovable's Send is pressed once, only while that draft is intact. If sending can't happen automatically, press Lovable Send yourself. There is no chat inside the extension; replies appear in Lovable and in the extension's History when detected.
 

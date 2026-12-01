@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Shekh Pro – Prompt.txt for Lovable",
   "short_name": "Shekh Pro",
-  "version": "2.10.0",
+  "version": "2.10.1",
   "description": "Prompt.txt for Lovable's Ask Bar, or Shekh Pro · Credit-free mode, with a History page.",
   "permissions": [
     "storage"

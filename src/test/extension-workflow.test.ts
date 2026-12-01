@@ -25,6 +25,7 @@ describe("Prompt.txt is sent through Lovable's Ask Bar", () => {
     const src = readFileSync("extension/content.js", "utf8");
     expect(src.indexOf("ShekhHostBridge.attach(request.file,")).toBeGreaterThan(-1);
     expect(src.indexOf("ShekhHostBridge.send(request.file.name)")).toBeGreaterThan(src.indexOf("ShekhHostBridge.attach(request.file,"));
+    expect(src.match(/ShekhHostBridge\.send\(request\.file\.name\)/g)).toHaveLength(1);
   });
   it("extension panel has no chat or credit-free switch", () => {
     const src = readFileSync("extension/content.js", "utf8");
