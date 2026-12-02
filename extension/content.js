@@ -512,7 +512,7 @@
     const bn = lang === "bn";
     $(".sp-credit-safe").textContent = engine === "shekh"
       ? (bn ? "Shekh Pro · Credit-free উত্তর দেবে · Lovable ক্রেডিট ০ · সম্পূর্ণ উত্তরের পর ২ Shekh Pro ক্রেডিট" : "Shekh Pro · Credit-free answers here · 0 Lovable credits · 2 Shekh Pro credits after a full answer")
-      : (bn ? "Shekh Pro → Lovable · কাজ শেষ হলে ২ Shekh Pro ক্রেডিট কাটবে · Lovable-ও নিজের ক্রেডিট নেয়" : "Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done · Lovable also uses its own credits");
+      : (bn ? "Shekh Pro → Lovable · কাজ শেষ হলে ২ Shekh Pro ক্রেডিট কাটবে · Lovable-��� নিজের ক্রেডিট নেয়" : "Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done · Lovable also uses its own credits");
     $(".sp-sub").textContent = engine === "shekh" ? "Shekh Pro · Credit-free" : T().sub;
     $(".sp-send-label").textContent = engine === "shekh" ? (bn ? "পাঠান" : "Send") : "Prompt.txt";
     sendBtn.setAttribute("aria-label", engine === "shekh" ? "Send to Shekh Pro · Credit-free" : "Send Prompt.txt to Lovable");
