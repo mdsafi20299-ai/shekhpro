@@ -33,7 +33,7 @@ export function AdminPanel() {
     { id: "home", label: tr("Home", "হোম"), icon: Home },
     { id: "chat", label: tr("Chat AI", "চ্যাট AI"), icon: MessageSquareText },
     { id: "payments", label: tr("Payment", "পেমেন্ট"), icon: CreditCard },
-    { id: "licenses", label: tr("Licence Key", "লাইসেন���স"), icon: KeyRound },
+    { id: "licenses", label: tr("Licence Key", "লাইসেন্স"), icon: KeyRound },
     { id: "profile", label: tr("Profile", "প্রোফাইল"), icon: UserRound },
   ];
   const [code, setCode] = useState("");

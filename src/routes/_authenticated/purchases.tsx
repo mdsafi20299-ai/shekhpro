@@ -65,10 +65,10 @@ function PurchasesPage() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {CREDIT_PACKS.map((item) => <Button key={item.id} variant="outline" aria-pressed={packId === item.id} onClick={() => setPackId(item.id)} className={`h-24 flex-col gap-1 ${packId === item.id ? "border-primary bg-primary/10" : "bg-card"}`}><span className="text-2xl font-bold text-navy">{item.credits}</span><span className="text-muted-foreground">credits · {formatBdt(item.bdt)}</span></Button>)}
         </div>
-        <p className="mt-3 text-sm text-muted-foreground">ক্রেডিট প্যাকের মেয়াদ নেই। এটি Lovable-এর AI ক্রেডিট বা সময়ভিত্তিক Premium প্ল্য��ন নয়।</p>
+        <p className="mt-3 text-sm text-muted-foreground">ক্রেডিট প্যাকের মেয়াদ নেই। এটি Lovable-এর AI ক্রেডিট বা সময়ভিত্তিক Premium প্ল্যান নয়।</p>
       </section>
       <section className="border-y border-border py-5">
-        <h2 className="text-xl font-bold text-navy">পেমেন্ট জমা দিন</h2>
+        <h2 className="text-xl font-bold text-navy">পেমেন্ট ��মা দিন</h2>
         <p className="mt-2 text-sm text-muted-foreground">পেমেন্ট নির্দেশনা WhatsApp-এ নিন। bKash / Nagad পেমেন্টের পর TrxID জমা দিন; অ্যাডমিন যাচাই করলে ক্রেডিট যোগ হবে।</p>
         <Button asChild variant="outline" className="mt-3"><a href={`https://wa.me/${SUPPORT_WHATSAPP}?text=${proof}`} target="_blank" rel="noreferrer">পেমেন্ট নির্দেশনা নিন</a></Button>
         <div className="my-4 flex gap-2">{(["bkash", "nagad"] as const).map((value) => <Button key={value} variant={method === value ? "default" : "outline"} aria-pressed={method === value} onClick={() => setMethod(value)}>{value === "bkash" ? "bKash" : "Nagad"}</Button>)}</div>
@@ -80,14 +80,14 @@ function PurchasesPage() {
       </section>
       <section>
         <h2 className="mb-3 text-xl font-bold text-navy">পেমেন্ট ইতিহাস</h2>
-        {!account.payments.length ? <p className="text-sm text-muted-foreground">কোনো পেমেন্ট জমা হয়নি।</p> : <ul className="divide-y divide-border">{account.payments.map((payment) => <li key={payment.id} className="flex items-start justify-between gap-3 py-3"><div className="min-w-0"><strong className="text-navy">{payment.credits} credits · {formatBdt(payment.amount_bdt)}</strong><p className="break-all text-xs text-muted-foreground">TrxID {payment.trx_id} · {payment.method}</p>{payment.admin_note && <p className="text-sm text-muted-foreground">{payment.admin_note}</p>}</div><span className={`shrink-0 text-sm font-semibold ${payment.status === "approved" ? "text-success" : payment.status === "rejected" ? "text-destructive" : "text-primary"}`}>{payment.status === "approved" ? "অনুমোদিত" : payment.status === "rejected" ? "বাতিল" : "যাচাই চলছে"}</span></li>)}</ul>}
+        {!account.payments.length ? <p className="text-sm text-muted-foreground">কোনো পেমেন্ট জমা হয়নি।</p> : <ul className="divide-y divide-border">{account.payments.map((payment) => <li key={payment.id} className="flex items-start justify-between gap-3 py-3"><div className="min-w-0"><strong className="text-navy">{payment.credits} credits · {formatBdt(payment.amount_bdt)}</strong><p className="break-all text-xs text-muted-foreground">TrxID {payment.trx_id} · {payment.method}</p>{payment.admin_note && <p className="text-sm text-muted-foreground">{payment.admin_note}</p>}</div><span className={`shrink-0 text-sm font-semibold ${payment.status === "approved" ? "text-success" : payment.status === "rejected" ? "text-destructive" : "text-primary"}`}>{payment.status === "approved" ? "অনুমো��িত" : payment.status === "rejected" ? "বাতিল" : "যাচাই চলছে"}</span></li>)}</ul>}
       </section>
       <section className="space-y-3 border-t border-border pt-5">
         <h2 className="flex items-center gap-2 text-xl font-bold text-navy"><KeyRound className="size-5 text-primary" /> লাইসেন্স ডেলিভারি</h2>
         <Button disabled={!approved || delivery.isPending} onClick={() => delivery.mutate()}>{delivery.isPending && <Loader2 className="animate-spin" />} পেমেন্টের কী নিন</Button>
         {!approved && <p className="text-sm text-muted-foreground">পেমেন্ট অনুমোদন হলে কী নেওয়া যাবে।</p>}
         {key && <div className="flex items-center gap-2 rounded-lg border border-border bg-card p-3"><code className="min-w-0 flex-1 break-all text-sm text-navy">{key}</code><Button size="icon" variant="outline" aria-label="Copy delivered key" onClick={() => navigator.clipboard.writeText(key).then(() => toast.success("Key copied"), () => toast.error("Could not copy key"))}><Copy /></Button></div>}
-        <p className="text-sm text-muted-foreground">সব কী একই ব্যালেন্স ব্যবহার করে; নতুন কীতে অতিরিক্ত ক্রেডিট যোগ হয় না। চালু করতে কমপক্ষে ২ ক্রেডিট লাগবে।</p>
+        <p className="text-sm text-muted-foreground">সব কী একই ব্যালেন্স ব্যবহার করে; নতুন কীতে অতিরিক্�� ক্রেডিট যোগ হয় না। চালু করতে কমপক্ষে ২ ক্রেডিট লাগবে।</p>
         <div className="flex flex-wrap gap-3"><DownloadButton size="md" /><Button asChild variant="outline"><Link to="/profile">সব কী ও প্রোফাইল</Link></Button></div>
       </section>
     </div>
