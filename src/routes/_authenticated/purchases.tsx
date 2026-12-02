@@ -38,7 +38,7 @@ function PurchasesPage() {
   const pack = purchasePack(packId);
   const request = useMutation({
     mutationFn: () => submit({ data: { packId, packLabel: `${pack.credits} credits`, amountBdt: pack.bdt, credits: pack.credits, method, senderNumber: sender, trxId: trx } }),
-    onSuccess: () => { setTrx(""); toast.success("পেমেন্ট যা���াইয়ের জন্য জমা হয়েছে"); qc.invalidateQueries({ queryKey: ["account"] }); },
+    onSuccess: () => { setTrx(""); toast.success("পেমেন্ট যাচাইয়ের জন্য জমা হয়েছে"); qc.invalidateQueries({ queryKey: ["account"] }); },
     onError: (e) => toast.error(e.message),
   });
   const delivery = useMutation({

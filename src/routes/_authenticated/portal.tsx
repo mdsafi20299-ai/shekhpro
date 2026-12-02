@@ -114,7 +114,7 @@ function PortalPage() {
 function JobCard({ job }: { job: Job }) {
   const [open, setOpen] = useState(false);
   const s = STATUS[job.status] ?? { label: job.status, cls: "bg-muted text-muted-foreground" };
-  const reply = job.response?.trim() || (job.status === "failed" || job.status === "cancelled" ? job.error || "কোনো উত্তর ন��ই।" : "উত্তর এখনো আসেনি।");
+  const reply = job.response?.trim() || (job.status === "failed" || job.status === "cancelled" ? job.error || "কোনো উত্তর নেই।" : "উত্তর এখনো আসেনি।");
   const long = reply.length > 600;
   return (
     <li className="glass rounded-3xl p-4">

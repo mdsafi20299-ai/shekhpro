@@ -140,7 +140,7 @@ function UsersTab({ users, refetch }: { users: AdminUser[]; refetch: () => Promi
       </div>)}
     </div>
     {selected && <div className="glass space-y-3 rounded-2xl p-4">
-      <p className="font-semibold text-navy">{selected.email} <span className="font-normal text-muted-foreground">· balance {selected.balance}</span></p>
+      <p className="font-semibold text-navy">{selected.email} <span className="font-normal text-muted-foreground">�� balance {selected.balance}</span></p>
       <div className="flex flex-wrap gap-2">
         {[50, 100, 500, 1000].map(n => <Button key={n} variant="outline" size="sm" onClick={() => setAmount(String(n))}>+{n}</Button>)}
         <Input aria-label="Credit amount" className="w-28" inputMode="numeric" placeholder="Amount" value={amount} onChange={e => setAmount(e.target.value.replace(/[^0-9]/g, ""))} />

@@ -8,7 +8,7 @@ export const Route = createFileRoute("/plan")({
   head: () => ({
     meta: [
       { title: "Shekh Pro Premium plans – from ৳125" },
-      { name: "description", content: "Shekh Pro Premium: 1 day ৳125, 2 days ৳250, 7 days ��875, 1 month ৳3,750 or lifetime ৳8,000." },
+      { name: "description", content: "Shekh Pro Premium: 1 day ৳125, 2 days ৳250, 7 days ৳875, 1 month ৳3,750 or lifetime ৳8,000." },
       { property: "og:title", content: "Shekh Pro Premium plans" },
       { property: "og:description", content: "Pick a Shekh Pro Premium plan: daily, weekly, monthly or lifetime." },
       { property: "og:type", content: "website" },
