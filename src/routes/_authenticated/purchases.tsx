@@ -65,7 +65,7 @@ function PurchasesPage() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {CREDIT_PACKS.map((item) => <Button key={item.id} variant="outline" aria-pressed={packId === item.id} onClick={() => setPackId(item.id)} className={`h-24 flex-col gap-1 ${packId === item.id ? "border-primary bg-primary/10" : "bg-card"}`}><span className="text-2xl font-bold text-navy">{item.credits}</span><span className="text-muted-foreground">credits · {formatBdt(item.bdt)}</span></Button>)}
         </div>
-        <p className="mt-3 text-sm text-muted-foreground">ক্রেডিট প্যাকের মেয়াদ নেই। এটি Lovable-এর AI ক্রেডিট বা সময়ভিত্তিক Premium প্ল্যান নয়।</p>
+        <p className="mt-3 text-sm text-muted-foreground">ক্রেডিট প্যাকের মেয়াদ ��েই। এটি Lovable-এর AI ক্রেডিট বা সময়ভিত্তিক Premium প্ল্যান নয়।</p>
       </section>
       <section className="border-y border-border py-5">
         <h2 className="text-xl font-bold text-navy">পেমেন্ট জমা দিন</h2>
@@ -73,7 +73,7 @@ function PurchasesPage() {
         <Button asChild variant="outline" className="mt-3"><a href={`https://wa.me/${SUPPORT_WHATSAPP}?text=${proof}`} target="_blank" rel="noreferrer">পেমেন্ট নির্দেশনা নিন</a></Button>
         <div className="my-4 flex gap-2">{(["bkash", "nagad"] as const).map((value) => <Button key={value} variant={method === value ? "default" : "outline"} aria-pressed={method === value} onClick={() => setMethod(value)}>{value === "bkash" ? "bKash" : "Nagad"}</Button>)}</div>
         <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); request.mutate(); }}>
-          <div className="space-y-1"><Label htmlFor="purchase-sender">প্রেরকের মোবাইল নম্বর</Label><Input id="purchase-sender" inputMode="numeric" pattern="01[0-9]{9}" maxLength={11} value={sender} onChange={(e) => setSender(e.target.value)} required /></div>
+          <div className="space-y-1"><Label htmlFor="purchase-sender">প্রেরকের ��োবাইল নম্বর</Label><Input id="purchase-sender" inputMode="numeric" pattern="01[0-9]{9}" maxLength={11} value={sender} onChange={(e) => setSender(e.target.value)} required /></div>
           <div className="space-y-1"><Label htmlFor="purchase-trx">Transaction ID</Label><Input id="purchase-trx" minLength={4} maxLength={40} value={trx} onChange={(e) => setTrx(e.target.value)} required /></div>
           <Button type="submit" disabled={request.isPending}>{request.isPending && <Loader2 className="animate-spin" />} {formatBdt(pack.bdt)} · যাচাইয়ের জন্য জমা দিন</Button>
         </form>
