@@ -3,7 +3,7 @@ export const EXTENSION_VERSION = "2.10.1";
 
 export const RELEASE_NOTES = [
   "Prompt.txt attaches the file and Shekh Pro message, then presses Lovable's Send once after verifying the draft.",
-  "No chat inside the extension any more — replies appear in Lovable's own chat, and every send is listed on the History page (🕘).",
+  "No chat inside the extension any more — replies appear in Lovable's own chat, and every send is listed on the History page (���).",
   "2 Shekh Pro credits are charged only after Lovable finishes the work. Lovable also uses its own credits for each send.",
 ]
 
