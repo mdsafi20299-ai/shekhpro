@@ -481,7 +481,7 @@
       tag.textContent = (m.engine === "shekh" ? "Shekh Pro · Credit-free" : "Lovable") + " · " + (m.submissionStatus || "");
       const q = document.createElement("p"); q.className = "sp-hist-q"; q.textContent = m.text;
       const a = document.createElement("p"); a.className = "sp-hist-a";
-      a.textContent = m.response || (m.engine === "shekh" ? (m.error || (lang === "bn" ? "উত্তর নে���" : "No answer")) : (lang === "bn" ? "Lovable-এর উত্তর পড়া যায়নি — Lovable চ্যাটে দেখুন।" : "Couldn't read Lovable's reply — open the Lovable chat."));
+      a.textContent = m.response || (m.engine === "shekh" ? (m.error || (lang === "bn" ? "উত্তর নেই" : "No answer")) : (lang === "bn" ? "Lovable-এর উত্তর পড়া যায়নি — Lovable চ্যাটে দেখুন।" : "Couldn't read Lovable's reply — open the Lovable chat."));
       const meta = document.createElement("dl"); meta.className = "sp-hist-meta";
       const row = (k, v) => { const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); dd.textContent = v; meta.append(dt, dd); };
       row(lang === "bn" ? "পাঠানো" : "Sent", fmtTime(m.at));

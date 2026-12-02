@@ -65,7 +65,7 @@ function PurchasesPage() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {CREDIT_PACKS.map((item) => <Button key={item.id} variant="outline" aria-pressed={packId === item.id} onClick={() => setPackId(item.id)} className={`h-24 flex-col gap-1 ${packId === item.id ? "border-primary bg-primary/10" : "bg-card"}`}><span className="text-2xl font-bold text-navy">{item.credits}</span><span className="text-muted-foreground">credits · {formatBdt(item.bdt)}</span></Button>)}
         </div>
-        <p className="mt-3 text-sm text-muted-foreground">ক্রেডিট প্যাকের মেয়াদ নেই। এটি Lovable-এর AI ক্রেডিট বা সময়ভিত্তিক Premium প্ল্যান নয়।</p>
+        <p className="mt-3 text-sm text-muted-foreground">ক্রেডিট প্যাকের মেয়াদ নেই। এটি Lovable-এর AI ক্রে��িট বা সময়ভিত্তিক Premium প্ল্যান নয়।</p>
       </section>
       <section className="border-y border-border py-5">
         <h2 className="text-xl font-bold text-navy">পেমেন্ট জমা দিন</h2>
@@ -87,7 +87,7 @@ function PurchasesPage() {
         <Button disabled={!approved || delivery.isPending} onClick={() => delivery.mutate()}>{delivery.isPending && <Loader2 className="animate-spin" />} পেমেন্টের কী নিন</Button>
         {!approved && <p className="text-sm text-muted-foreground">পেমেন্ট অনুমোদন হলে কী নেওয়া যাবে।</p>}
         {key && <div className="flex items-center gap-2 rounded-lg border border-border bg-card p-3"><code className="min-w-0 flex-1 break-all text-sm text-navy">{key}</code><Button size="icon" variant="outline" aria-label="Copy delivered key" onClick={() => navigator.clipboard.writeText(key).then(() => toast.success("Key copied"), () => toast.error("Could not copy key"))}><Copy /></Button></div>}
-        <p className="text-sm text-muted-foreground">সব কী একই ��্যালেন্স ব্যবহার করে; নতুন কীতে অতিরিক্ত ক্রেডিট যোগ হয় না। চালু করতে কমপক্ষে ২ ক্রেডিট লাগবে।</p>
+        <p className="text-sm text-muted-foreground">সব কী একই ব্যালেন্স ব্যবহার করে; নতুন কীতে অতিরিক্ত ক্রেডিট যোগ হয় না। চালু করতে কমপক্ষে ২ ক্রেডিট লাগবে।</p>
         <div className="flex flex-wrap gap-3"><DownloadButton size="md" /><Button asChild variant="outline"><Link to="/profile">সব কী ও প্রোফাইল</Link></Button></div>
       </section>
     </div>

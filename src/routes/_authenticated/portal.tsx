@@ -82,7 +82,7 @@ function PortalPage() {
           </Button>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 border-y border-border py-3">
-          <div><p className="text-xs text-muted-foreground">Shekh Pro ব্যালেন্স</p><strong>{balances.isError ? "অনুপলব্ধ" : balances.data === undefined ? "…" : balances.data.toLocaleString("bn-BD")}</strong></div>
+          <div><p className="text-xs text-muted-foreground">Shekh Pro ব্যা��েন্স</p><strong>{balances.isError ? "অনুপলব্ধ" : balances.data === undefined ? "…" : balances.data.toLocaleString("bn-BD")}</strong></div>
           <div><p className="text-xs text-muted-foreground">Lovable ব্যালেন্স</p><strong>অনুপলব্ধ</strong><a className="block text-xs text-primary underline" href="https://lovable.dev" target="_blank" rel="noreferrer">Lovable-এ দেখুন</a></div>
         </div>
         <form className="mt-4 space-y-3" onSubmit={e => { e.preventDefault(); void submit(); }}>
