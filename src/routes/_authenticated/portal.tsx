@@ -98,7 +98,7 @@ function PortalPage() {
       {q.isLoading ? (
         <p className="flex items-center justify-center gap-2 py-10 text-muted-foreground"><Loader2 className="size-4 animate-spin" /> লোড হচ্ছে…</p>
       ) : q.isError ? (
-        <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">ইতিহাস লোড করা যায়নি�� রিফ্রেশ চাপুন।</p>
+        <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">ইতিহাস লোড করা যায়নি। রিফ্রেশ চাপুন।</p>
       ) : jobs.length === 0 ? (
         <div className="glass rounded-3xl p-6 text-center text-sm text-muted-foreground">
           এখনো কোনো Credit-free প্রম্পট নেই।
@@ -114,7 +114,7 @@ function PortalPage() {
 function JobCard({ job }: { job: Job }) {
   const [open, setOpen] = useState(false);
   const s = STATUS[job.status] ?? { label: job.status, cls: "bg-muted text-muted-foreground" };
-  const reply = job.response?.trim() || (job.status === "failed" || job.status === "cancelled" ? job.error || "কোনো উত্তর নেই।" : "উত্তর এখনো আসেনি।");
+  const reply = job.response?.trim() || (job.status === "failed" || job.status === "cancelled" ? job.error || "কোনো উত্তর ন��ই।" : "উত্তর এখনো আসেনি।");
   const long = reply.length > 600;
   return (
     <li className="glass rounded-3xl p-4">
