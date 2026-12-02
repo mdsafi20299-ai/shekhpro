@@ -61,7 +61,7 @@ export function AdminPanel() {
   const licenses = data.licenses.filter(l => l.code_label.toLowerCase().includes(search.toLowerCase()));
   const pendingPayments = data.payments.filter(p => p.status === "pending");
   return <section className="space-y-5">
-    <div className="flex items-center justify-between gap-3"><h1 className="font-display text-2xl font-bold text-navy">{tr("Admin workspace", "অ্যাডমিন ওয়ার্কস্পেস")}</h1><Button size="icon" variant="outline" aria-label="Refresh administration" title="Refresh" disabled={query.isFetching} onClick={() => query.refetch()}><RefreshCw className={`size-4 ${query.isFetching ? "animate-spin" : ""}`} /></Button></div>
+    <div className="flex items-center justify-between gap-3"><h1 className="font-display text-2xl font-bold text-navy">{tr("Admin workspace", "অ্যাডমি�� ওয়ার্কস্পেস")}</h1><Button size="icon" variant="outline" aria-label="Refresh administration" title="Refresh" disabled={query.isFetching} onClick={() => query.refetch()}><RefreshCw className={`size-4 ${query.isFetching ? "animate-spin" : ""}`} /></Button></div>
     <nav aria-label="Admin navigation" className="fixed inset-x-3 bottom-3 z-30 mx-auto grid max-w-3xl grid-cols-5 rounded-lg border border-border bg-background p-1 shadow-glass sm:static sm:max-w-none">{navigation.map(n => <Button key={n.id} variant={tab === n.id ? "default" : "ghost"} onClick={() => setTab(n.id)} className="h-14 min-w-0 flex-col gap-1 px-1 text-[10px] sm:text-xs"><n.icon className="size-5 shrink-0" /><span>{n.label}</span></Button>)}</nav>
     {tab === "home" && <>
     <div className="grid grid-cols-2 gap-3 border-y border-border py-4 text-center sm:grid-cols-4">

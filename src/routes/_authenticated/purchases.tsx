@@ -69,7 +69,7 @@ function PurchasesPage() {
       </section>
       <section className="border-y border-border py-5">
         <h2 className="text-xl font-bold text-navy">পেমেন্ট জমা দিন</h2>
-        <p className="mt-2 text-sm text-muted-foreground">পেমেন্ট নির্দেশনা WhatsApp-এ নিন। bKash / Nagad পেমেন্টের পর TrxID জমা দিন; অ্যাডমিন যাচাই করলে ক্রেডিট যোগ হবে।</p>
+        <p className="mt-2 text-sm text-muted-foreground">পেমেন্ট নির্দেশনা WhatsApp-এ নিন। bKash / Nagad পেমেন্টের পর TrxID জমা দিন; অ্যা��মিন যাচাই করলে ক্রেডিট যোগ হবে।</p>
         <Button asChild variant="outline" className="mt-3"><a href={`https://wa.me/${SUPPORT_WHATSAPP}?text=${proof}`} target="_blank" rel="noreferrer">পেমেন্ট নির্দেশনা নিন</a></Button>
         <div className="my-4 flex gap-2">{(["bkash", "nagad"] as const).map((value) => <Button key={value} variant={method === value ? "default" : "outline"} aria-pressed={method === value} onClick={() => setMethod(value)}>{value === "bkash" ? "bKash" : "Nagad"}</Button>)}</div>
         <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); request.mutate(); }}>

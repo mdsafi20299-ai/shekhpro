@@ -96,7 +96,7 @@
             <strong>Shekh <em>Pro</em> <i class="sp-verified" aria-hidden="true">✓</i></strong>
             <span class="sp-sub">Prompt.txt → Lovable</span><span class="sp-credit">License activation</span><span class="sp-target" hidden></span>
           </div>
-          <button class="sp-icon sp-hist-toggle" type="button" aria-label="History" title="History" aria-pressed="false">🕘</button><button class="sp-lang" type="button" aria-label="Language">বাং</button><div class="sp-theme" role="group" aria-label="Theme"><button class="sp-light" type="button" aria-label="Light mode">☀ Light</button><button class="sp-dark" type="button" aria-label="Dark mode">☾ Dark</button></div>
+          <button class="sp-icon sp-hist-toggle" type="button" aria-label="History" title="History" aria-pressed="false">🕘</button><button class="sp-lang" type="button" aria-label="Language">ব��ং</button><div class="sp-theme" role="group" aria-label="Theme"><button class="sp-light" type="button" aria-label="Light mode">☀ Light</button><button class="sp-dark" type="button" aria-label="Dark mode">☾ Dark</button></div>
           <button class="sp-icon sp-min" type="button" aria-label="Minimize" title="Minimize">
             <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
           </button>
@@ -467,7 +467,7 @@
   function lovableCreditLine(m) {
     const used = workflow.lovableCreditsUsed(m.engine || "lovable");
     if (used === 0) return lang === "bn" ? "Lovable ক্রেডিট: ০ (Lovable-এ পাঠানো হয়নি)" : "Lovable credits: 0 (not sent to Lovable)";
-    return lang === "bn" ? "Lovable ক্রেডিট: Lovable এই সংখ্যা এ��্সটেনশনকে দেয় না — lovable.dev-এর Usage পেজে দেখুন" : "Lovable credits: Lovable doesn't share this number — see Usage on lovable.dev";
+    return lang === "bn" ? "Lovable ক্রেডিট: Lovable এই সংখ্যা এক্সটেনশনকে দেয় না — lovable.dev-এর Usage পেজে দেখুন" : "Lovable credits: Lovable doesn't share this number — see Usage on lovable.dev";
   }
   // History page: each prompt, its reply and when it was answered.
   function renderHistoryView() {
@@ -534,7 +534,7 @@
     if (!license.unlimited && Number(license.credits) < workflow.creditCost) { maybeBuyPlan("Insufficient credits"); return showToast(lang === "bn" ? "ক্রেডিট নেই। Plan পেজ থেকে কিনুন।" : "Not enough Shekh Pro credits. Buy a plan."); }
     const request = prepared;
     const submitted = history.filter(m => m.role === "user" && m.submissionStatus === "Submitted").map(m => m.text);
-    if (workflow.isDuplicate(request.text, submitted)) return showToast(lang === "bn" ? "এই মেসেজ আগেই পাঠানো হয়েছে। নতুন কিছু লিখুন।" : "This message was already submitted. Change it before sending again.");
+    if (workflow.isDuplicate(request.text, submitted)) return showToast(lang === "bn" ? "এই মেসেজ আগেই পা��ানো হয়েছে। নতুন কিছু লিখুন।" : "This message was already submitted. Change it before sending again.");
     const jobId = workflow.jobId(), startedAt = Date.now();
     const steps = { detecting: ["Detecting Ask Bar", "Ask Bar খোঁজা হচ্ছে"], attaching: ["Attaching File", "ফাইল যুক্ত হচ্ছে"], verifying: ["Verifying Attachment", "ফাইল যাচাই হচ্ছে"], ready: ["Attached", "ফাইল যুক্ত হয়েছে"], sending: ["Sending to Lovable", "Lovable-এ পাঠানো হচ্ছে"] };
     const step = k => status((lang === "bn" ? steps[k][1] : steps[k][0]) + " · " + jobId);
