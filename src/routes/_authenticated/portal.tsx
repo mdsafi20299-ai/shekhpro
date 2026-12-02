@@ -27,7 +27,7 @@ type Job = { id: string; prompt: string; response: string | null; status: string
 const STATUS: Record<string, { label: string; cls: string }> = {
   completed: { label: "সম্পূর্ণ", cls: "bg-primary/10 text-primary" },
   pending: { label: "অপেক্ষমাণ", cls: "bg-muted text-muted-foreground" },
-  processing: { label: "চলছ��", cls: "bg-accent/20 text-navy" },
+  processing: { label: "চলছে", cls: "bg-accent/20 text-navy" },
   failed: { label: "ব্যর্থ · ০ ক্রেডিট", cls: "bg-destructive/10 text-destructive" },
   cancelled: { label: "বাতিল · ০ ক্রেডিট", cls: "bg-destructive/10 text-destructive" },
 };
@@ -98,7 +98,7 @@ function PortalPage() {
       {q.isLoading ? (
         <p className="flex items-center justify-center gap-2 py-10 text-muted-foreground"><Loader2 className="size-4 animate-spin" /> লোড হচ্ছে…</p>
       ) : q.isError ? (
-        <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">ইতিহাস লোড করা যায়নি। রিফ্রেশ চাপুন।</p>
+        <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">ইতিহাস লোড করা যায়নি�� রিফ্রেশ চাপুন।</p>
       ) : jobs.length === 0 ? (
         <div className="glass rounded-3xl p-6 text-center text-sm text-muted-foreground">
           এখনো কোনো Credit-free প্রম্পট নেই।

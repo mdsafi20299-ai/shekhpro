@@ -640,7 +640,7 @@
     $(".sp-license-input").placeholder = t.key;
     $(".sp-manual").textContent = lang === "bn" ? "ফলাফল কপি" : "Copy result";
     $(".sp-foot-note").textContent = t.foot;
-    $(".sp-credit-safe").textContent = lang === "bn" ? "Shekh Pro → Lovable · কাজ শেষ হলে ২ Shekh Pro ক্রেডিট কাটবে" : "Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done";
+    $(".sp-credit-safe").textContent = lang === "bn" ? "Shekh Pro → Lovable · ��াজ শেষ হলে ২ Shekh Pro ক্রেডিট কাটবে" : "Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done";
     $(".sp-sub").textContent = t.sub;
     $(".sp-txt").textContent = lang === "bn" ? "TXT ডাউনলোড" : "Download TXT";
     $(".sp-capture").textContent = lang === "bn" ? "এরর ধরুন" : "Capture errors";
