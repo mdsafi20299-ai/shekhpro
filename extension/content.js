@@ -467,7 +467,7 @@
   function lovableCreditLine(m) {
     const used = workflow.lovableCreditsUsed(m.engine || "lovable");
     if (used === 0) return lang === "bn" ? "Lovable ক্রেডিট: ০ (Lovable-এ পাঠানো হয়নি)" : "Lovable credits: 0 (not sent to Lovable)";
-    return lang === "bn" ? "Lovable ক্রেডিট: Lovable এই সংখ্যা এক্সটেনশনকে দেয় না — lovable.dev-এর Usage পেজে দেখুন" : "Lovable credits: Lovable doesn't share this number — see Usage on lovable.dev";
+    return lang === "bn" ? "Lovable ক্রেডিট: Lovable এই সংখ্যা এ��্সটেনশনকে দেয় না — lovable.dev-এর Usage পেজে দেখুন" : "Lovable credits: Lovable doesn't share this number — see Usage on lovable.dev";
   }
   // History page: each prompt, its reply and when it was answered.
   function renderHistoryView() {

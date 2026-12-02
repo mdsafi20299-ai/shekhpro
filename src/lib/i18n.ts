@@ -10,9 +10,9 @@ const DICT = {
   streak: ["Streak", "টানা দিন"], bonusRule: ["5 credits every day, 25 on every 7th day in a row.", "প্রতিদিন ৫ ক্রেডিট, টানা ৭ম দিনে ২৫ ক্রেডিট।"],
   time: ["Time", "সময়"], dhakaTime: ["Bangladesh time", "বাংলাদেশ সময়"], resetIn: ["Next bonus in", "পরের বোনাস"],
   promptHistory: ["Prompt History", "প্রম্পট হিস্টোরি"], noPrompts: ["No prompts yet. Prompts sent from the extension appear here.", "এখনও কোনো প্রম্পট নেই। এক্সটেনশন থেকে পাঠানো প্রম্পট এখানে দেখাবে।"], copy: ["Copy", "কপি"],
-  referral: ["Referral", "রেফারেল"], yourCode: ["Your code", "আপনার ���োড"], copyLink: ["Copy invite link", "ইনভাইট লিংক কপি"], friends: ["friends joined", "জন বন্ধু যোগ দিয়েছে"],
+  referral: ["Referral", "রেফারেল"], yourCode: ["Your code", "আপনার কোড"], copyLink: ["Copy invite link", "ইনভাইট লিংক কপি"], friends: ["friends joined", "জন বন্ধু যোগ দিয়েছে"],
   referralRule: ["You and your friend each get 5 credits.", "আপনি ও আপনার বন্ধু দুজনেই ৫ ক্রেডিট পাবেন।"],
-  member: ["Member since", "সদস্য হয়েছেন"], logout: ["Logout", "লগআউট"], history: ["Credit History", "ক্রেডিট হিস্টোরি"],
+  member: ["Member since", "সদ���্য হয়েছেন"], logout: ["Logout", "লগআউট"], history: ["Credit History", "ক্রেডিট হিস্টোরি"],
 } as const;
 export type TKey = keyof typeof DICT;
 
