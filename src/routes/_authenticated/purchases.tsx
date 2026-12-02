@@ -38,7 +38,7 @@ function PurchasesPage() {
   const pack = purchasePack(packId);
   const request = useMutation({
     mutationFn: () => submit({ data: { packId, packLabel: `${pack.credits} credits`, amountBdt: pack.bdt, credits: pack.credits, method, senderNumber: sender, trxId: trx } }),
-    onSuccess: () => { setTrx(""); toast.success("পেমেন্ট যাচাইয়ের জন্য জমা হয়েছে"); qc.invalidateQueries({ queryKey: ["account"] }); },
+    onSuccess: () => { setTrx(""); toast.success("���েমেন্ট যাচাইয়ের জন্য জমা হয়েছে"); qc.invalidateQueries({ queryKey: ["account"] }); },
     onError: (e) => toast.error(e.message),
   });
   const delivery = useMutation({
@@ -69,7 +69,7 @@ function PurchasesPage() {
       </section>
       <section className="border-y border-border py-5">
         <h2 className="text-xl font-bold text-navy">পেমেন্ট জমা দিন</h2>
-        <p className="mt-2 text-sm text-muted-foreground">পেমেন্ট নির্দেশনা WhatsApp-এ নিন। bKash / Nagad পেমেন্টের পর TrxID জমা দিন; অ্যা��মিন যাচাই করলে ক্রেডিট যোগ হবে।</p>
+        <p className="mt-2 text-sm text-muted-foreground">পেমেন্ট নির্দেশনা WhatsApp-এ নিন। bKash / Nagad পেমেন্টের পর TrxID জমা দিন; অ্যাডমিন যাচাই করলে ক্রেডিট যোগ হবে।</p>
         <Button asChild variant="outline" className="mt-3"><a href={`https://wa.me/${SUPPORT_WHATSAPP}?text=${proof}`} target="_blank" rel="noreferrer">পেমেন্ট নির্দেশনা নিন</a></Button>
         <div className="my-4 flex gap-2">{(["bkash", "nagad"] as const).map((value) => <Button key={value} variant={method === value ? "default" : "outline"} aria-pressed={method === value} onClick={() => setMethod(value)}>{value === "bkash" ? "bKash" : "Nagad"}</Button>)}</div>
         <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); request.mutate(); }}>
@@ -87,7 +87,7 @@ function PurchasesPage() {
         <Button disabled={!approved || delivery.isPending} onClick={() => delivery.mutate()}>{delivery.isPending && <Loader2 className="animate-spin" />} পেমেন্টের কী নিন</Button>
         {!approved && <p className="text-sm text-muted-foreground">পেমেন্ট অনুমোদন হলে কী নেওয়া যাবে।</p>}
         {key && <div className="flex items-center gap-2 rounded-lg border border-border bg-card p-3"><code className="min-w-0 flex-1 break-all text-sm text-navy">{key}</code><Button size="icon" variant="outline" aria-label="Copy delivered key" onClick={() => navigator.clipboard.writeText(key).then(() => toast.success("Key copied"), () => toast.error("Could not copy key"))}><Copy /></Button></div>}
-        <p className="text-sm text-muted-foreground">সব কী একই ব্যালেন্স ব্যবহার করে; নতুন কীতে অতিরিক্ত ক্রেডিট যোগ হয় না। চালু করতে কমপক্ষে ২ ক্রেডিট লাগবে।</p>
+        <p className="text-sm text-muted-foreground">সব কী একই ব্যালেন্স ব্যবহার ��রে; নতুন কীতে অতিরিক্ত ক্রেডিট যোগ হয় না। চালু করতে কমপক্ষে ২ ক্রেডিট লাগবে।</p>
         <div className="flex flex-wrap gap-3"><DownloadButton size="md" /><Button asChild variant="outline"><Link to="/profile">সব কী ও প্রোফাইল</Link></Button></div>
       </section>
     </div>
