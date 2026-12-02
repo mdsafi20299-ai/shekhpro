@@ -447,7 +447,7 @@
   // Host submission requires explicit confirmation.
   const workflow = globalThis.ShekhWorkflow;
   function status(text) { $(".sp-job-status").textContent = text; }
-  function resetPreparation() { prepared = null; renderAttachments(); setSending(false); status(lang === "bn" ? "প্রস্তুত করুন" : "Ready"); }
+  function resetPreparation() { prepared = null; renderAttachments(); setSending(false); status(lang === "bn" ? "প্রস্তুত ক���ুন" : "Ready"); }
   async function preparePrompt() {
     if (sending) return;
     const text = buildMessage(textarea.value.trim());
@@ -551,7 +551,7 @@
     }
     textarea.value = ""; prepared = null; attachments.forEach(a => a.preview && URL.revokeObjectURL(a.preview)); attachments = []; renderAttachments(); autoresize();
     setSending(false);
-    showToast(lang === "bn" ? "Prompt.txt Lovable-এ পাঠানো হয়েছে।" : "Prompt.txt sent to Lovable.", "success");
+    showToast(lang === "bn" ? "Prompt.txt Lovable-এ পাঠানো হয়ে���ে।" : "Prompt.txt sent to Lovable.", "success");
     const job = { jobId, requestId: crypto.randomUUID(), text: request.text, fileName: request.file.name, startedAt, stage: "attached" };
     await chrome.storage.local.set({ pendingJob: job });
     closePanel(); // Show Lovable's chat so the user can watch it work.

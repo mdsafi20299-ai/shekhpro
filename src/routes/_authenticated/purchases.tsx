@@ -65,7 +65,7 @@ function PurchasesPage() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {CREDIT_PACKS.map((item) => <Button key={item.id} variant="outline" aria-pressed={packId === item.id} onClick={() => setPackId(item.id)} className={`h-24 flex-col gap-1 ${packId === item.id ? "border-primary bg-primary/10" : "bg-card"}`}><span className="text-2xl font-bold text-navy">{item.credits}</span><span className="text-muted-foreground">credits · {formatBdt(item.bdt)}</span></Button>)}
         </div>
-        <p className="mt-3 text-sm text-muted-foreground">ক্রেডিট প্যাকের মেয়াদ নেই। এটি Lovable-এর AI ক্রে��িট বা সময়ভিত্তিক Premium প্ল্যান নয়।</p>
+        <p className="mt-3 text-sm text-muted-foreground">ক্রেডিট প্যাকের মেয়াদ নেই। এটি Lovable-এর AI ক্রেডিট বা সময়ভিত্তিক Premium প্ল্যান নয়।</p>
       </section>
       <section className="border-y border-border py-5">
         <h2 className="text-xl font-bold text-navy">পেমেন্ট জমা দিন</h2>

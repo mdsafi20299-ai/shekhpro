@@ -82,7 +82,7 @@ function PortalPage() {
           </Button>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 border-y border-border py-3">
-          <div><p className="text-xs text-muted-foreground">Shekh Pro ব্যা��েন্স</p><strong>{balances.isError ? "অনুপলব্ধ" : balances.data === undefined ? "…" : balances.data.toLocaleString("bn-BD")}</strong></div>
+          <div><p className="text-xs text-muted-foreground">Shekh Pro ব্যালেন্স</p><strong>{balances.isError ? "অনুপলব্ধ" : balances.data === undefined ? "…" : balances.data.toLocaleString("bn-BD")}</strong></div>
           <div><p className="text-xs text-muted-foreground">Lovable ব্যালেন্স</p><strong>অনুপলব্ধ</strong><a className="block text-xs text-primary underline" href="https://lovable.dev" target="_blank" rel="noreferrer">Lovable-এ দেখুন</a></div>
         </div>
         <form className="mt-4 space-y-3" onSubmit={e => { e.preventDefault(); void submit(); }}>
@@ -124,7 +124,7 @@ function JobCard({ job }: { job: Job }) {
       </div>
       <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">প্রম্পট · {fmt(job.created_at)}</p>
       <p className="mt-1 line-clamp-4 whitespace-pre-wrap break-words text-sm text-navy">{job.prompt}</p>
-      <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">উত্তর · {fmt(job.completed_at)}</p>
+      <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">��ত্তর · {fmt(job.completed_at)}</p>
       <div className={`mt-1 whitespace-pre-wrap break-words rounded-2xl bg-muted/50 p-3 text-sm text-foreground ${long && !open ? "max-h-60 overflow-hidden" : ""}`}>{reply}</div>
       <div className="mt-2 flex gap-2">
         {long && <Button variant="ghost" size="sm" onClick={() => setOpen(!open)}>{open ? "কম দেখুন" : "আরো দেখুন"}</Button>}

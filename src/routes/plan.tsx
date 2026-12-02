@@ -26,7 +26,7 @@ function PlanPage() {
         <h1 className="mt-2 font-display text-5xl font-extrabold text-navy">
           Shekh <span className="text-gradient-brand">Pro</span>
         </h1>
-        <p className="font-display text-2xl font-bold text-navy">আপনার প্ল্যান বেছে নিন</p>
+        <p className="font-display text-2xl font-bold text-navy">আপনার প্ল্যান বে��ে নিন</p>
         <p className="mt-2 text-muted-foreground">bKash / Nagad · পেমেন্ট যাচাইয়ের পর অনুমোদন</p>
         <Button asChild className="mt-4 bg-gradient-brand"><Link to="/purchases"><Zap /> ক্রেডিট প্যাক কিনুন</Link></Button>
         <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-brand px-6 py-2.5 font-display font-semibold text-primary-foreground shadow-glow">
