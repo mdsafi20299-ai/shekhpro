@@ -693,7 +693,7 @@
       const said = [...e.results].map(r => r[0].transcript).join(" ").trim();
       if (said) { textarea.value = (textarea.value ? textarea.value + " " : "") + said; autoresize(); resetPreparation(); }
     };
-    recognition.onerror = (e) => showToast(e.error === "not-allowed" ? (lang === "bn" ? "মাইক্রোফোনের অনুম���ি দিন।" : "Allow microphone access to use voice input.") : "Voice input stopped: " + e.error);
+    recognition.onerror = (e) => showToast(e.error === "not-allowed" ? (lang === "bn" ? "মাইক্রোফোনের অনুমতি দিন।" : "Allow microphone access to use voice input.") : "Voice input stopped: " + e.error);
     recognition.onend = () => { recognition = null; $(".sp-voice").classList.remove("is-on"); };
     $(".sp-voice").classList.add("is-on");
     status(lang === "bn" ? "শুনছি…" : "Listening…");

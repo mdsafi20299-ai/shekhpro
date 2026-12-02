@@ -27,7 +27,7 @@ type Job = { id: string; prompt: string; response: string | null; status: string
 const STATUS: Record<string, { label: string; cls: string }> = {
   completed: { label: "সম্পূর্ণ", cls: "bg-primary/10 text-primary" },
   pending: { label: "অপেক্ষমাণ", cls: "bg-muted text-muted-foreground" },
-  processing: { label: "চলছে", cls: "bg-accent/20 text-navy" },
+  processing: { label: "চলছ��", cls: "bg-accent/20 text-navy" },
   failed: { label: "ব্যর্থ · ০ ক্রেডিট", cls: "bg-destructive/10 text-destructive" },
   cancelled: { label: "বাতিল · ০ ক্রেডিট", cls: "bg-destructive/10 text-destructive" },
 };
