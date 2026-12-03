@@ -73,8 +73,7 @@ function PlanPage() {
                 </ul>
               </div>
               <div className="col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:block sm:text-right">
-                <div><div className="font-display text-xl font-extrabold text-navy">${p.usd}</div>
-                <div className="font-display text-3xl font-bold text-primary">{formatBdt(p.bdt)}</div></div>
+                <div className="font-display text-3xl font-bold text-primary">{formatBdt(p.bdt)}</div>
                 <Button asChild className="h-11 bg-gradient-brand sm:mt-3"><Link to="/profile"><Zap className="size-4" /> যোগাযোগ / রিচার্জ</Link></Button>
               </div>
             </div>

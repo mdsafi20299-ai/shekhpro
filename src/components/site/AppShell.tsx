@@ -122,7 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Main"
-        className="glass !bg-background/90 fixed inset-x-3 bottom-3 z-30 mx-auto grid max-w-xl grid-cols-4 rounded-[2rem] p-1.5 sm:hidden"
+        className="glass !bg-background fixed inset-x-3 bottom-3 z-30 mx-auto grid max-w-xl grid-cols-4 rounded-[2rem] p-1.5 sm:hidden"
       >
         {NAV.map((n) => (
           <Link

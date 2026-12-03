@@ -1,8 +1,8 @@
 # Shekh Pro work
 ## prompt-49 — Lastzone-inspired Shekh Pro storefront
-- [ ] Keep the existing Shekh Pro product and branding; use only comparable public feature categories, not copied brand assets, false unlimited-credit claims, or Lovable billing manipulation.
-- [ ] Improve the existing product journey with the information and links users need for extension download, device setup, BDT plans, account purchases, and support.
-- [ ] Rebuild and inspect the downloadable extension ZIP from the current source; do not bump its version unless extension source changes.
+- [x] Keep the existing Shekh Pro product and branding; use only comparable public feature categories, not copied brand assets, false unlimited-credit claims, or Lovable billing manipulation.
+- [x] Improve the existing product journey with the information and links users need for extension download, device setup, BDT plans, account purchases, and support.
+- [x] Rebuild and inspect the downloadable extension ZIP from the current source; do not bump its version unless extension source changes.
 - [x] Recheck the reported utils.ts error: the present file returns a string, line 8 is absent, and the focused utility test passes.
 
 ## prompt-47
