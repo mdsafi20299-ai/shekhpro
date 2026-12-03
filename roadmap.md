@@ -4,6 +4,7 @@
 - [x] Improve the existing product journey with the information and links users need for extension download, device setup, BDT plans, account purchases, and support.
 - [x] Rebuild and inspect the downloadable extension ZIP from the current source; do not bump its version unless extension source changes.
 - [x] Recheck the reported utils.ts error: the present file returns a string, line 8 is absent, and the focused utility test passes.
+- [ ] Add a separate Games page while keeping Shekh Pro, payments, and the extension; page content awaits the user's choice between playable games and a digital-product storefront.
 
 ## prompt-47
 - [x] Checked the reported `utils.ts` error: current file has six lines, the reported line 8 is absent, and the build log is OK.
