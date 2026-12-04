@@ -1,10 +1,11 @@
 # Shekh Pro work
-## prompt-49 — Lastzone-inspired Shekh Pro storefront
+## prompt-49 — Shekh Pro Extension + License website
 - [x] Keep the existing Shekh Pro product and branding; use only comparable public feature categories, not copied brand assets, false unlimited-credit claims, or Lovable billing manipulation.
 - [x] Improve the existing product journey with the information and links users need for extension download, device setup, BDT plans, account purchases, and support.
 - [x] Rebuild and inspect the downloadable extension ZIP from the current source; do not bump its version unless extension source changes.
 - [x] Recheck the reported utils.ts error: the present file returns a string, line 8 is absent, and the focused utility test passes.
-- [ ] Add a separate Games page while keeping Shekh Pro, payments, and the extension; page content awaits the user's choice between playable games and a digital-product storefront.
+- [x] User clarified this is not a generic Store or Games page; the intended product is an Extension + License website comparable in function to Lastzone/Lovablezone.
+- [ ] Confirm whether to reshape the current Shekh Pro website or create a separate website; then implement the chosen scope with truthful credit/payment disclosures.
 
 ## prompt-47
 - [x] Checked the reported `utils.ts` error: current file has six lines, the reported line 8 is absent, and the build log is OK.
