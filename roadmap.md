@@ -5,7 +5,8 @@
 - [x] Rebuild and inspect the downloadable extension ZIP from the current source; do not bump its version unless extension source changes.
 - [x] Recheck the reported utils.ts error: the present file returns a string, line 8 is absent, and the focused utility test passes.
 - [x] User clarified this is not a generic Store or Games page; the intended product is an Extension + License website comparable in function to Lastzone/Lovablezone.
-- [ ] Confirm whether to reshape the current Shekh Pro website or create a separate website; then implement the chosen scope with truthful credit/payment disclosures.
+- [x] Continue on the current Shekh Pro website; no separate website, generic Store, or Games page was created.
+- [x] Surface License access in desktop/mobile navigation and the home page; verify both widths and the signed-out redirect.
 
 ## prompt-47
 - [x] Checked the reported `utils.ts` error: current file has six lines, the reported line 8 is absent, and the build log is OK.

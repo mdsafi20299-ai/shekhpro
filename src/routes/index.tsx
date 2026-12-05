@@ -5,11 +5,11 @@ import {
   BookOpen,
   CreditCard,
   HelpCircle,
+  KeyRound,
   Monitor,
   Puzzle,
   ShieldCheck,
   Smartphone,
-  UserRound,
   Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -107,8 +107,8 @@ function Home() {
             <ArrowRight className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-1" />
           </Link>
           <Link to="/profile" className="group flex items-center gap-4 rounded-lg border border-border bg-card p-4 transition hover:border-primary">
-            <UserRound className="size-7 shrink-0 text-primary" />
-            <span className="min-w-0 flex-1"><strong className="block text-navy">Profile & keys</strong><span className="text-sm text-muted-foreground">Check your account balance and manage devices</span></span>
+            <KeyRound className="size-7 shrink-0 text-primary" />
+            <span className="min-w-0 flex-1"><strong className="block text-navy">License & keys</strong><span className="text-sm text-muted-foreground">Check your balance, activate keys and manage devices</span></span>
             <ArrowRight className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-1" />
           </Link>
         </div>

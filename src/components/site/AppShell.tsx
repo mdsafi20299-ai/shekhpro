@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Home, Puzzle, Crown, UserRound, LogIn, LogOut } from "lucide-react";
+import { Home, Puzzle, Crown, KeyRound, LogIn, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "./Logo";
 import { useAuth, displayName, avatarUrl } from "@/lib/auth-context";
@@ -11,7 +11,7 @@ const NAV = [
   { to: "/", label: "Home", icon: Home },
   { to: "/extension", label: "Extension", icon: Puzzle },
   { to: "/plan", label: "Pricing", icon: Crown },
-  { to: "/profile", label: "Profile", icon: UserRound },
+  { to: "/profile", label: "License", icon: KeyRound },
 ] as const;
 
 export function UserAvatar({ className = "size-10" }: { className?: string }) {
@@ -103,7 +103,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
         </Link>
         <nav className="hidden items-center gap-1 sm:flex">
-          {NAV.filter((n) => n.to !== "/profile").map((n) => (
+          {NAV.map((n) => (
             <Link
               key={n.to}
               to={n.to}
@@ -133,7 +133,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             activeProps={{ className: "bg-brand-cyan/20 !text-primary shadow-[inset_0_0_0_1px_var(--color-border)]" }}
           >
             {n.to === "/profile" && user ? <UserAvatar className="size-6 text-xs" /> : <n.icon className="size-6" />}
-            {n.to === "/profile" && !user ? "Login" : n.label}
+            {n.label}
           </Link>
         ))}
       </nav>
