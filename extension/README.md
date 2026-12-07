@@ -1,6 +1,6 @@
-# Shekh Pro 2.10.1 — Prompt.txt for Lovable
+# Shekh Pro 2.11.0 — Prompt.txt for Lovable
 
-Write your request in the Shekh Pro panel on lovable.dev and press Prompt.txt. A real prompt.txt (UTF-8) is attached in Lovable's Ask Bar with the message "Shekh Pro ... / Powered by Shekh Pro Extension / Carry out what is required in the file." and Lovable's Send is pressed once, only while that draft is intact. If sending can't happen automatically, press Lovable Send yourself. There is no chat inside the extension; replies appear in Lovable and in the extension's History when detected.
+Write your request in Lovable's Ask Bar (it glows blue) and press the blue Prompt.txt button beside Send. All the text becomes a prompt.txt file and the message becomes "Shekhpro". Press Lovable Send: a box loads 1–100% in 3 seconds and says "Script injected", then Shekh Pro tracks the job. There is no floating bubble.
 
 ## Credits
 - 2 Shekh Pro credits are charged once per Job ID, only after Lovable was seen working and then finished.
@@ -9,7 +9,7 @@ Write your request in the Shekh Pro panel on lovable.dev and press Prompt.txt. A
 
 ## Build it yourself (no compiler needed)
 The extension is plain JavaScript (Manifest V3). There is no build or compile step.
-1. Put these files in one folder: manifest.json, background.js, workflow.js, host-bridge.js, content.js, errors-main.js, popup.html, popup.js, popup.css, styles.css, assets/logo.png, icons/icon16.png, icons/icon32.png, icons/icon48.png, icons/icon128.png.
+1. Put these files in one folder: manifest.json, background.js, workflow.js, host-bridge.js, content.js, inline.js, errors-main.js, popup.html, popup.js, popup.css, styles.css, assets/logo.png, icons/icon16.png, icons/icon32.png, icons/icon48.png, icons/icon128.png.
 2. Optional ZIP: inside that folder run `zip -r shekh-pro-extension.zip .` (manifest.json must be at the top of the ZIP, not inside a sub-folder).
 
 ## Installation

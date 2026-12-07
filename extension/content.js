@@ -156,7 +156,8 @@
   const sendBtn = $(".sp-send");
 
   function mount() {
-    if (!host.isConnected) document.documentElement.appendChild(host);
+    // v2.11: no floating bubble on Lovable — inline.js adds the Ask Bar Prompt.txt button instead.
+    return;
   }
 
   function applySettings() {

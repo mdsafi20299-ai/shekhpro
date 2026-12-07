@@ -1,10 +1,10 @@
 /** Current extension release shown on the website. Keep in sync with extension/manifest.json. */
-export const EXTENSION_VERSION = "2.10.1";
+export const EXTENSION_VERSION = "2.11.0";
 
 export const RELEASE_NOTES = [
-  "Prompt.txt attaches the file and Shekh Pro message, then presses Lovable's Send once after verifying the draft.",
-  "No chat inside the extension any more — replies appear in Lovable's own chat, and every send is listed on the History page (🕘).",
-  "2 Shekh Pro credits are charged only after Lovable finishes the work. Lovable also uses its own credits for each send.",
+  "No floating bubble on Lovable: the Ask Bar glows blue and a blue Prompt.txt button sits beside Lovable's Send.",
+  "Prompt.txt turns everything in the Ask Bar into prompt.txt and leaves \"Shekhpro\" as the message; you press Lovable Send.",
+  "After Send a 3-second 1–100% \"Script injected\" box appears; 2 Shekh Pro credits are charged only after Lovable finishes. Lovable also uses its own credits.",
 ]
 
 /** True when `latest` is a higher dotted version than `current` (e.g. 2.0.1 > 2.0.0). */
