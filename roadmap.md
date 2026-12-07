@@ -1,4 +1,8 @@
 # Shekh Pro work
+## Portal credit display request
+- [ ] Portal 0/2 Shekh Pro credit switch — waiting for the user to choose; real Lovable cost per prompt can't be read by the app.
+- [x] Suggest next steps after the remix.
+
 ## prompt-49 — Shekh Pro Extension + License website
 - [x] Keep the existing Shekh Pro product and branding; use only comparable public feature categories, not copied brand assets, false unlimited-credit claims, or Lovable billing manipulation.
 - [x] Improve the existing product journey with the information and links users need for extension download, device setup, BDT plans, account purchases, and support.
