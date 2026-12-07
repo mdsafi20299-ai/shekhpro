@@ -1,4 +1,8 @@
 # Shekh Pro work
+## Ask Bar button and glow
+- [ ] Restore the Prompt.txt button beside Lovable Send and a visible blue glow for the Ask Bar, including changed editor layouts.
+- [ ] Verify behavior against desktop/mobile Ask Bar fixtures and rebuild the extension ZIP.
+
 ## Portal credit display request
 - [ ] Portal 0/2 Shekh Pro credit switch — waiting for the user to choose; real Lovable cost per prompt can't be read by the app.
 - [x] Suggest next steps after the remix.
