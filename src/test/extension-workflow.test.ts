@@ -20,6 +20,7 @@ describe("Prompt.txt is sent through Lovable's Ask Bar", () => {
   it("manifest loads the Lovable composer adapter before the panel", () => {
     const m = JSON.parse(readFileSync("extension/manifest.json", "utf8"));
     expect(m.content_scripts[1].js).toEqual(["workflow.js", "host-bridge.js", "content.js", "inline.js"]);
+    expect(m.content_scripts[1].matches).toContain("https://lovable.dev/*");
   });
   it("Prompt.txt button attaches then sends straight to Lovable", () => {
     const src = readFileSync("extension/content.js", "utf8");

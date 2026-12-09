@@ -1,9 +1,11 @@
 /* Ask Bar integration: blue glow + blue Prompt.txt button beside Lovable Send. Never executes prompt text. */
 (() => {
+  if (globalThis.__shekhProInlineInstalled) return;
+  globalThis.__shekhProInlineInstalled = true;
   const bridge = globalThis.ShekhHostBridge, workflow = globalThis.ShekhWorkflow;
   if (!bridge || !workflow) return;
   const MARK = "Shekhpro";
-  let busy = false, glowed = null;
+  let busy = false, glowed = null, originalGlow = null;
 
   const btnHost = document.createElement("span");
   btnHost.id = "shekh-pro-inline";
@@ -14,6 +16,12 @@
     button:hover{filter:brightness(1.12)} button[disabled]{opacity:.55;cursor:wait}
   </style><button type="button" title="Turn the Ask Bar text into Prompt.txt">Prompt.txt</button>`;
   const button = sh.querySelector("button");
+  const GLOW = new Map([
+    ["box-shadow", "0 0 0 1.5px #3b82f6, 0 0 24px 5px rgba(59,130,246,.72)"],
+    ["outline", "2px solid rgba(59,130,246,.9)"],
+    ["outline-offset", "3px"],
+    ["border-radius", "18px"],
+  ]);
 
   // Overlay (also isolated in its own Shadow DOM).
   const ovHost = document.createElement("div");
@@ -107,13 +115,30 @@
 
   function place() {
     const c = bridge.composer();
-    const box = c ? (c.scope.matches("form") ? c.scope : c.scope.querySelector("form") || c.scope) : null;
-    if (glowed && glowed !== box) { glowed.style.removeProperty("box-shadow"); glowed.style.removeProperty("border-radius"); }
-    if (!c) { glowed = null; return; }
-    box.style.setProperty("box-shadow", "0 0 0 1.5px #3b82f6, 0 0 22px 4px rgba(59,130,246,.55)", "important");
-    box.style.setProperty("border-radius", "18px", "important");
-    glowed = box;
-    if (btnHost.nextElementSibling !== c.send) c.send.parentElement.insertBefore(btnHost, c.send);
+    const box = c?.scope || null;
+    if (glowed && (glowed !== box || !glowed.isConnected)) {
+      for (const [property, value] of GLOW) {
+        if (glowed.style.getPropertyValue(property) !== value) continue;
+        const old = originalGlow?.get(property);
+        if (old?.value) glowed.style.setProperty(property, old.value, old.priority);
+        else glowed.style.removeProperty(property);
+      }
+      glowed = null;
+      originalGlow = null;
+    }
+    if (!c) { btnHost.remove(); return; }
+    if (glowed !== box) {
+      originalGlow = new Map([...GLOW.keys()].map(property => [property, {
+        value: box.style.getPropertyValue(property),
+        priority: box.style.getPropertyPriority(property),
+      }]));
+      glowed = box;
+    }
+    for (const [property, value] of GLOW) box.style.setProperty(property, value, "important");
+    if (!c.send?.isConnected || !c.send.parentElement) { btnHost.remove(); return; }
+    if (btnHost.parentElement !== c.send.parentElement || btnHost.nextElementSibling !== c.send) {
+      c.send.parentElement.insertBefore(btnHost, c.send);
+    }
   }
   let queued = false;
   new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; place(); }); } })

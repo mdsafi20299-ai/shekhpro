@@ -62,12 +62,12 @@ async function refreshStatus() {
   }
   $("open-assistant").disabled = false;
   onLovableReady = true;
-  if (s.manualOnly) {
-    setPill(pill, "Prompt.txt ready", "ok");
-    detail.textContent = "Shekh Pro attaches Prompt.txt and presses Lovable Send once after checking the draft. 2 Shekh Pro credits are charged after Lovable finishes.";
-  } else if (s.chatInputFound) {
-    setPill(pill, "Connected to Lovable", "ok");
-    detail.textContent = s.projectId ? "Project " + s.projectId : "Lovable home – messages start a new project.";
+  if (s.promptButtonReady) {
+    setPill(pill, "Ask Bar ready", "ok");
+    detail.textContent = "Blue glow and Prompt.txt button are beside Lovable Send.";
+  } else if (s.askBarFound || s.chatInputFound) {
+    setPill(pill, "Ask Bar found", "warn");
+    detail.textContent = "The Ask Bar is highlighted. Prompt.txt appears when Lovable Send is available.";
   } else if (s.loggedOut) {
     setPill(pill, "Not signed in", "warn");
     detail.textContent = "Sign in to Lovable to send messages.";

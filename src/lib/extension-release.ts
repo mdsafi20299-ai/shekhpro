@@ -1,8 +1,8 @@
 /** Current extension release shown on the website. Keep in sync with extension/manifest.json. */
-export const EXTENSION_VERSION = "2.11.0";
+export const EXTENSION_VERSION = "2.11.1";
 
 export const RELEASE_NOTES = [
-  "No floating bubble on Lovable: the Ask Bar glows blue and a blue Prompt.txt button sits beside Lovable's Send.",
+  "Improved Ask Bar detection: the blue glow and Prompt.txt button work across common Lovable editor layouts; no floating bubble appears on Lovable.",
   "Prompt.txt turns everything in the Ask Bar into prompt.txt and leaves \"Shekhpro\" as the message; you press Lovable Send.",
   "After Send a 3-second 1–100% \"Script injected\" box appears; 2 Shekh Pro credits are charged only after Lovable finishes. Lovable also uses its own credits.",
 ]

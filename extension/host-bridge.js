@@ -1,19 +1,81 @@
 /* Scoped host adapter. Never execute prompt text as JavaScript. */
 (() => {
   const instruction = "Carry out what is required in the file.";
+  const INPUTS = 'textarea, [contenteditable="true"]';
   function visible(el) {
-    return !!el && el.isConnected && el.getBoundingClientRect().width > 0 && getComputedStyle(el).display !== "none" && getComputedStyle(el).visibility !== "hidden";
+    if (!el || !el.isConnected) return false;
+    const rect = el.getBoundingClientRect();
+    const style = el.ownerDocument?.defaultView?.getComputedStyle(el);
+    return rect.width > 0 && rect.height > 0 && style?.display !== "none" && style?.visibility !== "hidden";
+  }
+  function isOurs(el) { return !!el.closest("#shekh-pro-root, #shekh-pro-inline"); }
+  function usableInput(el) { return visible(el) && !isOurs(el) && !el.disabled && !el.readOnly && el.getAttribute("aria-disabled") !== "true"; }
+  function acceptsPrompt(upload) {
+    const accept = String(upload.getAttribute("accept") || "").toLowerCase().trim();
+    return !accept || accept.split(",").some(value => [".txt", "text/plain", "text/*", "*/*"].includes(value.trim()));
+  }
+  function findUpload(scope, doc) {
+    const within = [...scope.querySelectorAll('input[type="file"]')].filter(acceptsPrompt);
+    if (within.length === 1) return within[0];
+    if (within.length > 1) return null;
+    const all = [...doc.querySelectorAll('input[type="file"]')].filter(el => !isOurs(el) && acceptsPrompt(el));
+    return all.length === 1 ? all[0] : null;
+  }
+  function sendControls(scope) {
+    return [...scope.querySelectorAll('button, [role="button"], input[type="submit"]')]
+      .filter(el => {
+        if (!visible(el) || isOurs(el)) return false;
+        const label = [el.getAttribute("aria-label"), el.getAttribute("title"), el.getAttribute("data-testid"), el.innerText, el.textContent]
+          .filter(Boolean).join(" ").toLowerCase();
+        return el.matches('button[type="submit"], input[type="submit"]') || /\bsend\b|\bsubmit\b/.test(label);
+      });
+  }
+  function actionControls(scope) {
+    return [...scope.querySelectorAll('button, [role="button"], input[type="submit"]')].filter(el => visible(el) && !isOurs(el));
+  }
+  function ancestors(input, doc) {
+    const list = [];
+    let node = input.parentElement;
+    let depth = 0;
+    while (node && node !== doc.body && depth < 12) {
+      list.push(node);
+      node = node.parentElement;
+      depth += 1;
+    }
+    return list;
   }
   function composer(doc = document) {
-    const candidates = [...doc.querySelectorAll('textarea, [contenteditable="true"][role="textbox"], .tiptap[contenteditable="true"]')]
-      .filter(el => visible(el) && !el.closest('#shekh-pro-root') && !el.disabled && !el.readOnly)
-      .map(input => {
-        const scope = input.closest('form') || input.closest('[data-testid="chat-input"]');
-        if (!scope) return null;
-        const uploads = [...scope.querySelectorAll('input[type="file"]')];
-        const sends = [...scope.querySelectorAll('button[type="submit"], button[aria-label*="send" i], button[title*="send" i]')].filter(visible);
-        return uploads.length === 1 && sends.length === 1 ? { input, scope, upload: uploads[0], send: sends[0] } : null;
-      }).filter(Boolean);
+    const inputs = [...doc.querySelectorAll(INPUTS)].filter(usableInput);
+    const candidates = [];
+    for (const input of inputs) {
+      const scopes = ancestors(input, doc);
+      let candidate = null;
+      for (const scope of scopes) {
+        const editors = [...scope.querySelectorAll(INPUTS)].filter(usableInput);
+        if (editors.length !== 1 || editors[0] !== input) continue;
+        const sends = sendControls(scope);
+        if (sends.length === 1) {
+          candidate = { input, scope, upload: findUpload(scope, doc), send: sends[0] };
+          break;
+        }
+      }
+      if (!candidate) {
+        for (const scope of scopes) {
+          const editors = [...scope.querySelectorAll(INPUTS)].filter(usableInput);
+          if (editors.length !== 1 || editors[0] !== input) continue;
+          const hinted = scope.matches('form, [data-testid*="chat-input" i], [data-testid*="composer" i], [aria-label*="ask" i]');
+          const upload = findUpload(scope, doc);
+          if (hinted || upload || actionControls(scope).length) {
+            candidate = { input, scope, upload, send: null };
+            break;
+          }
+        }
+      }
+      if (candidate) candidates.push(candidate);
+    }
+    const ready = candidates.filter(candidate => candidate.send);
+    if (ready.length === 1) return ready[0];
+    if (ready.length > 1) return null;
     return candidates.length === 1 ? candidates[0] : null;
   }
   const text = el => 'value' in el ? el.value : el.textContent || '';
@@ -38,6 +100,7 @@
     onStatus("detecting");
     const target = composer(doc);
     if (!target) throw new Error('Lovable composer not found or ambiguous. Download Prompt.txt and attach it manually.');
+    if (!target.upload) throw new Error('Lovable file upload control was not found. Download Prompt.txt and attach it manually.');
     if (text(target.input).trim() || target.upload.files?.length || /Prompt\.txt/i.test(target.scope.textContent || '')) {
       throw new Error('Lovable already has a draft or file. Clear or send it first; nothing was overwritten.');
     }
@@ -69,7 +132,7 @@
     const start = Date.now();
     while (Date.now() - start < timeout) {
       const c = composer(doc);
-      if (!c || !hasChip(c.scope, fileName) || !text(c.input).trim()) throw new Error('Lovable draft changed before sending. Check it and press Send yourself.');
+      if (!c || !c.send || !hasChip(c.scope, fileName) || !text(c.input).trim()) throw new Error('Lovable draft changed before sending. Check it and press Send yourself.');
       if (!c.send.disabled && c.send.getAttribute('aria-disabled') !== 'true') { c.send.click(); return true; }
       await sleep(150);
     }

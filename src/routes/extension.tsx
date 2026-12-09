@@ -13,9 +13,9 @@ export const Route = createFileRoute("/extension")({
   head: () => ({
     meta: [
       { title: "Shekh Pro Extension – Prompt.txt for Lovable" },
-      { name: "description", content: `Download Shekh Pro ${EXTENSION_VERSION}: send your request to Lovable as Prompt.txt, tagged Shekh Pro, in one click.` },
+      { name: "description", content: `Download Shekh Pro ${EXTENSION_VERSION}: prepare a Prompt.txt file from Lovable's Ask Bar, with a blue glow and button beside Send.` },
       { property: "og:title", content: `Shekh Pro Extension ${EXTENSION_VERSION}` },
-      { property: "og:description", content: "One click attaches Prompt.txt in Lovable's Ask Bar, tagged Shekh Pro, and sends it." },
+      { property: "og:description", content: "A blue glow highlights Lovable's Ask Bar and the Prompt.txt button prepares your request for Send." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -42,7 +42,7 @@ function ResumeDownload() {
 }
 
 const FEATURES = [
-  { icon: Zap, text: "Floating Prompt.txt assistant on lovable.dev" },
+  { icon: Zap, text: "Blue-glowing Lovable Ask Bar with a Prompt.txt button beside Send" },
   { icon: Wand2, text: "Prompt templates · Improve & Generate requests" },
   { icon: Bug, text: "Code Assistant, Bug Fix & Project Planner" },
   { icon: Mic, text: "Voice input where the browser allows it" },
@@ -62,7 +62,7 @@ const PLATFORMS: { id: Platform; icon: typeof Monitor; title: string; badge: str
       "Click Load unpacked and choose the unzipped folder.",
       "Open lovable.dev and reload any Lovable tab that was already open.",
     ],
-    note: "All extension features work here.",
+    note: "The Ask Bar glows blue and the Prompt.txt button appears beside Send.",
   },
   {
     id: "android", icon: Smartphone, title: "Android", badge: "Selected browsers",
@@ -71,10 +71,10 @@ const PLATFORMS: { id: Platform; icon: typeof Monitor; title: string; badge: str
       "Install an Android browser that supports Chrome extensions.",
       "Download the ZIP from this page inside that browser.",
       "Open the browser's extensions page and add the ZIP (steps differ per browser).",
-      "Open lovable.dev in that browser and tap the Shekh Pro bubble.",
+      "Open lovable.dev, reload the tab, then use the blue Prompt.txt button beside Send.",
       "No extension support? Use the Shekh Pro website: browser menu → Add to Home screen.",
     ],
-    note: "Floating assistant and voice input depend on the browser. We haven't tested every Android browser.",
+    note: "Ask Bar controls and voice input depend on the browser. We haven't tested every Android browser.",
   },
   {
     id: "ios", icon: Apple, title: "iPhone / iOS", badge: "Website only for now",
@@ -84,7 +84,7 @@ const PLATFORMS: { id: Platform; icon: typeof Monitor; title: string; badge: str
       "Tap Share → Add to Home Screen.",
       "Open Shekh Pro from your home screen to manage your key, credits, plans and history.",
     ],
-    note: "The floating assistant on lovable.dev isn't available on iPhone yet.",
+    note: "The Lovable Ask Bar button isn't available on iPhone yet because Safari can't load this extension ZIP.",
   },
 ];
 
@@ -98,13 +98,13 @@ const REQUIREMENTS = [
 const ACTIVATION = [
   "Sign in on this website and open Profile.",
   "Press Create Key and copy your key.",
-  "Open lovable.dev, tap the Shekh Pro bubble and paste the key.",
+  "Open the Shekh Pro extension from the browser toolbar, choose Open Assistant, and paste the key.",
   "Press Active. Your account credits now show in the extension.",
   "Changing computers? On Profile press Deactivate device, then activate on the new one.",
 ];
 
 const TROUBLESHOOTING = [
-  { q: "I don't see the bubble on lovable.dev", a: "Reload the Lovable tab. If it still doesn't appear, check that Shekh Pro is turned on in your browser's extensions page." },
+  { q: "I don't see the blue glow or Prompt.txt button", a: "Install v2.11.1 or newer, then reload the Lovable tab. The glow marks the Ask Bar; Prompt.txt appears beside Send. If Lovable is generating, wait until Stop changes back to Send." },
   { q: "“Manifest file is missing or unreadable”", a: "You selected the ZIP or the wrong folder. Unzip first, then choose the folder that contains manifest.json." },
   { q: "My key says it has no credits", a: "Each answer needs 2 credits. Buy a plan or recharge from the Plan page, then press ↻ in the assistant." },
   { q: "The key is used on another device", a: "Open Profile and press Deactivate device on that key, then activate it again here." },
@@ -128,7 +128,7 @@ function ExtensionPage() {
           <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
             SHEKH <span className="text-gradient-brand">PRO</span> EXTENSION
           </h1>
-          <p className="mt-3 text-lg text-navy">Press Prompt.txt to attach your request in Lovable's Ask Bar and send it once, tagged Shekh Pro. After Lovable finishes, 2 Shekh Pro credits are charged; Lovable also uses its own credits.</p>
+          <p className="mt-3 text-lg text-navy">The blue glow marks Lovable's Ask Bar. Press Prompt.txt beside Send to attach your request, then press Lovable Send. After Lovable finishes, 2 Shekh Pro credits are charged; Lovable also uses its own credits.</p>
           <div className="mt-5"><DownloadButton /></div>
         </div>
         <MockEditor />
@@ -216,7 +216,7 @@ function ExtensionPage() {
           ))}
         </ol>
         <p className="mt-3 text-sm text-muted-foreground">
-          The Prompt.txt button attaches your full request as a real prompt.txt file in Lovable's Ask Bar with “Carry out what is required in the file.” It presses Lovable's Send once while the attached file and message are intact, and the message begins “Shekh Pro ...”. Replies appear in Lovable; the extension's History stores the reply when it can detect it. When Lovable finishes, 2 Shekh Pro credits are charged once — nothing if it isn't sent or completion isn't detected. Lovable also uses its own credits. There is no chat inside the extension; existing drafts are never overwritten. If automatic sending isn't available, review the attached draft and press Lovable Send yourself, or use Download TXT to attach it manually.
+          The Prompt.txt button attaches your full request as a real prompt.txt file in Lovable's Ask Bar with “Carry out what is required in the file.” Then press Lovable Send; the message begins “Shekh Pro ...”. Replies appear in Lovable; the extension's History stores the reply when it can detect it. When Lovable finishes, 2 Shekh Pro credits are charged once — nothing if it isn't sent or completion isn't detected. Lovable also uses its own credits. There is no chat inside the extension; existing drafts are never overwritten. If the button is missing, install v2.11.1 or newer and reload lovable.dev. If the button cannot attach automatically, use Download TXT and attach the file manually.
         </p>
       </section>
 

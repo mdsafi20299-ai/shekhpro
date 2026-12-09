@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Shekh Pro \u2013 Prompt.txt for Lovable",
   "short_name": "Shekh Pro",
-  "version": "2.11.0",
+  "version": "2.11.1",
   "description": "Blue Prompt.txt button in Lovable's Ask Bar with completion-based Shekh Pro credit charging.",
   "permissions": [
     "storage"

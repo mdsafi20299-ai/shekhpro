@@ -1,4 +1,4 @@
-/* Shekh Pro – no in-panel chat: Prompt.txt button attaches Prompt.txt in Lovable's Ask Bar and presses Send; 2 Shekh Pro credits after Lovable finishes. */
+/* Shekh Pro – the inline Prompt.txt button prepares a file in Lovable's Ask Bar; the user presses Send. */
 (() => {
   if (window.__shekhProLoaded) return;
   window.__shekhProLoaded = true;
@@ -163,7 +163,7 @@
   function applySettings() {
     root.dataset.theme = settings.theme === "dark" ? "dark" : "light";
     root.dataset.pos = settings.bubblePosition === "bottom-left" ? "bottom-left" : "bottom-right";
-    bubble.hidden = !settings.bubbleEnabled && panel.hidden;
+    bubble.hidden = true;
     if (!settings.bubbleEnabled && panel.hidden) host.style.display = "none";
     else host.style.display = "";
   }
@@ -775,11 +775,14 @@
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id) return false;
     if (msg.type === "status") {
+      const askBar = globalThis.ShekhHostBridge?.composer();
       sendResponse({
         ok: true,
         projectId: projectId(),
         page: projectId() ? "editor" : "home",
-        chatInputFound: !!document.querySelector("textarea, [contenteditable=\"true\"]"),
+        chatInputFound: !!askBar,
+        askBarFound: !!askBar,
+        promptButtonReady: !!askBar?.send,
         loggedOut: false,
         manualOnly: false,
         version: VERSION,
