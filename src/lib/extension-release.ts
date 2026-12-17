@@ -1,5 +1,5 @@
 /** Current extension release shown on the website. Keep in sync with extension/manifest.json. */
-export const EXTENSION_VERSION = "2.11.1";
+export const EXTENSION_VERSION = "2.11.2";
 
 export const RELEASE_NOTES = [
   "Improved Ask Bar detection: the blue glow and Prompt.txt button work across common Lovable editor layouts; no floating bubble appears on Lovable.",

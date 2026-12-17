@@ -27,7 +27,7 @@
         if (!visible(el) || isOurs(el)) return false;
         const label = [el.getAttribute("aria-label"), el.getAttribute("title"), el.getAttribute("data-testid"), el.innerText, el.textContent]
           .filter(Boolean).join(" ").toLowerCase();
-        return el.matches('button[type="submit"], input[type="submit"]') || /\bsend\b|\bsubmit\b/.test(label);
+        return el.matches('button[type="submit"], input[type="submit"]') || /\bsend\b|\bsubmit\b/.test(label) || !!el.querySelector('svg.lucide-arrow-up, svg.lucide-send, svg.lucide-arrow-up-right');
       });
   }
   function actionControls(scope) {

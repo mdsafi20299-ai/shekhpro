@@ -1,7 +1,11 @@
 # Shekh Pro work
+## MASTER POWER ENGINE request
+- [ ] Independent project editing — waiting for the user's authorized GitHub repository or patch-only choice; no Lovable private API or credit bypass.
 ## Ask Bar button and glow
-- [ ] Restore the Prompt.txt button beside Lovable Send and a visible blue glow for the Ask Bar, including changed editor layouts.
-- [ ] Verify behavior against desktop/mobile Ask Bar fixtures and rebuild the extension ZIP.
+- [x] Restore the Prompt.txt button beside Lovable Send and a visible blue glow for common form/non-form and icon-only layouts; keep it disabled beside labeled Stop during generation.
+- [x] Six desktop/mobile Ask Bar fixtures verified attachment, glow and rerender behavior; rebuild and inspect v2.11.2 ZIP. Real Lovable editor access remains unavailable.
+- [x] Reported root Window property is absent; current typecheck and running homepage passed.
+- [ ] Full-suite historical SQL tests — two suites reference migration source files absent from this remix; retain them without inventing migration history.
 
 ## Portal credit display request
 - [ ] Portal 0/2 Shekh Pro credit switch — waiting for the user to choose; real Lovable cost per prompt can't be read by the app.

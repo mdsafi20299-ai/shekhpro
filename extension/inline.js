@@ -135,9 +135,11 @@
       glowed = box;
     }
     for (const [property, value] of GLOW) box.style.setProperty(property, value, "important");
-    if (!c.send?.isConnected || !c.send.parentElement) { btnHost.remove(); return; }
-    if (btnHost.parentElement !== c.send.parentElement || btnHost.nextElementSibling !== c.send) {
-      c.send.parentElement.insertBefore(btnHost, c.send);
+    const anchor = c.send || [...box.querySelectorAll('button')].find(el => /stop/i.test([el.getAttribute('aria-label'), el.getAttribute('title'), el.getAttribute('data-testid')].join(' ')));
+    button.disabled = busy || !c.send;
+    if (!anchor?.isConnected || !anchor.parentElement) { btnHost.remove(); return; }
+    if (btnHost.parentElement !== anchor.parentElement || btnHost.nextElementSibling !== anchor) {
+      anchor.parentElement.insertBefore(btnHost, anchor);
     }
   }
   let queued = false;
