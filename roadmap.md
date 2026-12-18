@@ -158,3 +158,9 @@
 - [ ] Real Lovable send + History + credit charge — blocked: needs user's signed-in Lovable editor
 - [ ] Credit-free prompt in Portal — blocked: Credit-free mode was removed in v2.10.0 at user's request
 - [ ] Real Lovable credit balance — not possible: extensions/websites can't read Lovable billing
+
+## Current request — Ask Bar activation and reference styling
+- [x] Add rounded blue light ring and polished Prompt.txt button.
+- [x] Open a server-verified license activation box before sending; preserve the draft.
+- [x] Verified activation success/failure, draft preservation, and exactly-once send in fixtures; rebuilt and byte-checked v2.11.4 ZIP (39 focused tests passed).
+- [ ] Real Lovable verification waits for the owner’s signed-in editor and installed extension.

@@ -5,19 +5,20 @@
   const bridge = globalThis.ShekhHostBridge, workflow = globalThis.ShekhWorkflow;
   if (!bridge || !workflow) return;
   const MARK = "Shekhpro";
-  let busy = false, glowed = null, originalGlow = null;
+  let busy = false, checking = false, glowed = null, originalGlow = null;
 
   const btnHost = document.createElement("span");
   btnHost.id = "shekh-pro-inline";
   btnHost.style.cssText = "all: initial; display: inline-flex; align-items: center; margin-right: 6px; vertical-align: middle;";
   const sh = btnHost.attachShadow({ mode: "open" });
   sh.innerHTML = `<style>
-    button{all:unset;box-sizing:border-box;cursor:pointer;font:650 13px/1 system-ui,sans-serif;letter-spacing:.01em;color:#fff;background:linear-gradient(135deg,#2563eb,#4f46e5);padding:9px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(59,130,246,.34);white-space:nowrap;transition:filter .15s ease,transform .15s ease}
+    :host{--brand:#2165ff;--ink:#fff;--halo:rgba(59,130,246,.45)}
+    button{all:unset;box-sizing:border-box;cursor:pointer;font:700 13px/1 system-ui,sans-serif;letter-spacing:.01em;color:var(--ink);background:linear-gradient(135deg,#3985ff,var(--brand));padding:11px 16px;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 4px 18px var(--halo);white-space:nowrap;transition:filter .15s ease,transform .15s ease}
     button:hover{filter:brightness(1.12);transform:translateY(-1px)} button:focus-visible{outline:2px solid #93c5fd;outline-offset:2px} button[disabled]{opacity:.55;cursor:wait;transform:none}
   </style><button type="button" title="Turn the Ask Bar text into Prompt.txt">Prompt.txt</button>`;
   const button = sh.querySelector("button");
   const GLOW = new Map([
-    ["box-shadow", "0 0 22px 7px rgba(59,130,246,.68), 0 0 44px 15px rgba(59,130,246,.38)"],
+    ["box-shadow", "0 0 0 2px #3985ff, 0 0 26px 8px rgba(59,130,246,.55), 0 0 64px 20px rgba(37,99,235,.32)"],
   ]);
 
   // Overlay (also isolated in its own Shadow DOM).
@@ -65,14 +66,71 @@
   }
   function license(action, extra = {}) { return chrome.runtime.sendMessage({ type: "license", action, ...extra }); }
 
+  let activationHost = null;
+  function showActivation() {
+    if (activationHost?.isConnected) return;
+    activationHost = document.createElement("div");
+    activationHost.id = "shekh-pro-activation";
+    const root = activationHost.attachShadow({ mode: "open" });
+    root.innerHTML = `<style>
+      :host{all:initial;--brand:#3985ff;--surface:#101827;--ink:#f1f5f9;--muted:#a6b4cd;--danger:#fda4af;position:fixed;inset:0;z-index:2147483647;font-family:system-ui,sans-serif}
+      *{box-sizing:border-box}.backdrop{height:100%;display:grid;place-items:center;padding:20px;background:rgba(2,6,23,.76);backdrop-filter:blur(8px)}
+      .card{width:min(360px,100%);max-height:90dvh;overflow:auto;padding:26px;border:1px solid var(--brand);border-radius:24px;background:var(--surface);color:var(--ink);box-shadow:0 0 45px rgba(59,130,246,.3)}
+      .head{display:flex;justify-content:space-between;align-items:center}.brand{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--brand)}
+      h2{font-size:23px;margin:18px 0 8px}p{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 22px}
+      label{display:block;font-size:13px;font-weight:650;margin-bottom:8px}input{width:100%;border:1px solid var(--muted);border-radius:12px;background:transparent;color:var(--ink);padding:14px;font:14px system-ui}
+      button{cursor:pointer;font:700 14px system-ui}.close{border:0;background:transparent;color:var(--muted);width:36px;height:36px;font-size:24px}
+      .activate{width:100%;margin-top:14px;padding:13px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--brand),#2165ff);color:var(--ink);box-shadow:0 5px 20px rgba(59,130,246,.3)}
+      button:disabled{opacity:.55;cursor:wait}input:focus-visible,button:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+      .message{font-size:13px;line-height:1.5;margin-top:14px;color:var(--muted)}.message[data-error=true]{color:var(--danger)}
+    </style><div class="backdrop"><section class="card" role="dialog" aria-modal="true" aria-labelledby="activation-title">
+      <div class="head"><span class="brand">SHEKH PRO</span><button class="close" type="button" aria-label="Close activation">×</button></div>
+      <h2 id="activation-title">Activate your license</h2><p>Your prompt stays in the Ask Bar. Activate your key first, then tap Prompt.txt again to send.</p>
+      <form><label for="license-key">Your Licence Key</label><input id="license-key" type="password" placeholder="Enter your licence key" autocomplete="off" required>
+      <button class="activate" type="submit">Active</button><div class="message" role="status" aria-live="polite"></div></form>
+    </section></div>`;
+    const host = activationHost, input = root.querySelector("input"), submit = root.querySelector(".activate"), closeButton = root.querySelector(".close"), message = root.querySelector(".message");
+    let submitting = false;
+    const close = () => { if (submitting) return; input.value = ""; host.remove(); activationHost = null; button.focus(); };
+    closeButton.addEventListener("click", close);
+    root.addEventListener("keydown", event => {
+      if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(); }
+      if (event.key === "Tab") {
+        const controls = [closeButton, input, submit].filter(el => !el.disabled);
+        const index = controls.indexOf(root.activeElement);
+        event.preventDefault(); controls[(index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length].focus();
+      }
+    });
+    root.querySelector("form").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (submitting || !input.value.trim()) return;
+      submitting = true; submit.disabled = true; closeButton.disabled = true; input.disabled = true;
+      message.dataset.error = "false"; message.textContent = "Activating…";
+      try {
+        const result = await license("activate", { code: input.value.trim() });
+        if (!result?.active || result.error) throw new Error(result?.error || "This key could not be activated. Check your key and try again.");
+        submitting = false; close();
+        toast("License active. Tap Prompt.txt again to send your draft.");
+      } catch (error) {
+        message.dataset.error = "true"; message.textContent = error instanceof Error ? error.message : "Activation failed. Try again.";
+      } finally {
+        submitting = false; submit.disabled = false; closeButton.disabled = false; input.disabled = false;
+        if (host.isConnected) input.focus();
+      }
+    });
+    document.documentElement.appendChild(host); input.focus();
+  }
+
   async function onClick() {
-    if (busy) return;
+    if (busy || checking || activationHost?.isConnected) return;
     let c = bridge.composer();
     if (!c) return toast("Lovable Ask Bar not found.");
     const prompt = text(c.input).trim();
     if (!prompt) return toast("Write your request in the Ask Bar first.");
+    checking = true;
     const lic = await license("status").catch(() => null);
-    if (!lic?.active) return toast("Activate your Shekh Pro key from the extension popup first.");
+    checking = false;
+    if (!lic?.active) return showActivation();
     if (!lic.unlimited && Number(lic.credits) < workflow.creditCost) { toast("Not enough Shekh Pro credits."); try { window.open("https://shekhpro.lovable.app/plan", "_blank"); } catch (_) {} return; }
     try {
       if (typeof bridge.ensureBuild === "function" && !(await bridge.ensureBuild())) return toast("Could not select Build mode. Choose Build manually and try again.");
