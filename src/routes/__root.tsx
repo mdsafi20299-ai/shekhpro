@@ -116,7 +116,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <head>
         <HeadContent />
       </head>
@@ -133,7 +133,7 @@ function RootComponent() {
   const router = useRouter();
   const [auth, setAuth] = useState<{ user: User | null; ready: boolean }>({ user: null, ready: false });
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", localStorage.getItem("shekh_theme") === "dark");
+    document.documentElement.classList.toggle("dark", localStorage.getItem("shekh_theme") !== "light");
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       setAuth({ user: session?.user ?? null, ready: true });
       if (event === "SIGNED_IN" || (event === "INITIAL_SESSION" && session?.user)) {

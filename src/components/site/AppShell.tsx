@@ -94,7 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   }
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col px-4 pb-32 pt-4">
+    <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-32 pt-4 sm:px-6 lg:px-8">
       <header className="glass sticky top-3 z-30 flex items-center justify-between gap-2 rounded-full px-3 py-2">
         <Link to="/" className="flex items-center gap-2 pl-1" aria-label="Shekh Pro home">
           <Logo className="size-11" />

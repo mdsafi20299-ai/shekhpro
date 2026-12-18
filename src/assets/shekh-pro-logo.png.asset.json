@@ -1,11 +1,11 @@
 {
-  "asset_id": "dc0b0ba0-c93f-4ee9-81b9-37d799224e92",
-  "content_type": "image/png",
-  "created_at": "2026-11-13T02:09:53Z",
+  "version": 1,
+  "asset_id": "d7108e01-57eb-4ff5-a3ab-4d40932cae66",
+  "project_id": "4490a23d-6fd7-41e9-9de0-a62577e8dc03",
+  "url": "/__l5e/assets-v1/d7108e01-57eb-4ff5-a3ab-4d40932cae66/shekh-pro-logo.png",
+  "r2_key": "a/v1/4490a23d-6fd7-41e9-9de0-a62577e8dc03/d7108e01-57eb-4ff5-a3ab-4d40932cae66/shekh-pro-logo.png",
   "original_filename": "shekh-pro-logo.png",
-  "project_id": "3b2647df-3750-447b-a2e7-993bb087b61f",
-  "r2_key": "a/v1/3b2647df-3750-447b-a2e7-993bb087b61f/dc0b0ba0-c93f-4ee9-81b9-37d799224e92/shekh-pro-logo.png",
-  "size": 275605,
-  "url": "/__l5e/assets-v1/dc0b0ba0-c93f-4ee9-81b9-37d799224e92/shekh-pro-logo.png",
-  "version": 1
+  "size": 85000,
+  "content_type": "image/png",
+  "created_at": "2026-12-18T13:36:30Z"
 }

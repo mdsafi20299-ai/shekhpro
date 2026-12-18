@@ -1,4 +1,12 @@
 # Shekh Pro work
+## prompt-15 — Lovablezone-inspired full website
+- [x] Verify the reported use-mobile UMD-global error against current source and typecheck; no such code error exists.
+- [x] Restyle the shared shell and rebuild the home page with a distinctive dark purple/blue extension-and-license experience.
+- [x] Surface download, packages, purchase, My Key, Portal, Error Fix, device setup, features and FAQ while preserving real routes and rules.
+- [x] Keep BDT-only manual payments, truthful Lovable billing disclosures and existing extension source unchanged.
+- [x] Replace the remixed project's inaccessible logo pointer with the existing extension logo uploaded as a current-project CDN asset.
+- [x] Verify desktop/mobile layouts, all six destinations, BDT packs, FAQ, Pricing navigation, signed-out download, 8 focused tests and build diagnostics; nine browser checks pass with no console errors.
+
 ## Extension 2.11.3 — Ask Bar, activation, and History summaries
 - [x] Auto-send a verified Prompt.txt draft once, select Build when a visible Chat mode control allows it, and keep the existing completion-only 2 Shekh Pro debit.
 - [x] Add License activation to the extension popup and improve the Prompt.txt styling/glow without altering Lovable's native Send button.
