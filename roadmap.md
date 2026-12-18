@@ -110,7 +110,7 @@
 - [x] Buy-credits flow: bKash/Nagad recharge form on profile, payment history tracker, WhatsApp proof button, admin one-click approve/reject.
 - [x] Admin: registered-accounts list with search, direct credit grant/deduct with note, pending-payments review.
 - [x] Auto-assign admin role to mdsafi20277@gmail.com on signup (shekh_grant_initial_admin trigger).
-- [ ] Extension shows account balance after sync (extension UI label update) and install/last-connected status on profile.
+- [x] Extension popup reads the shared account wallet for claimed keys; Profile shows active licenses and their latest server check without claiming live installation status.
 - [ ] Remaining profile sections: notifications, login history/sessions, language (Bangla), connected services, usage analytics, project history.
 - [ ] AI project workspace (old/new projects, file explorer, editor, preview, versions) — large separate phase.
 - [ ] Admin: manage users, trials, wallets, rewards, purchases, audit logs.

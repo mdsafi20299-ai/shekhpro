@@ -88,6 +88,10 @@ function ProfilePage() {
   const a = q.data;
   const name = a.profile?.full_name || displayName(user);
   const trial = trialStatus(a.trial);
+  const activeExtensionLicenses = a.licenses.filter((license) => license.status === "active");
+  const lastCheckedLicense = activeExtensionLicenses
+    .filter((license) => license.last_active_at)
+    .sort((left, right) => Date.parse(right.last_active_at ?? "") - Date.parse(left.last_active_at ?? ""))[0];
 
   return (
     <div className="space-y-5">
@@ -188,7 +192,19 @@ function ProfilePage() {
 
       <Card icon={Puzzle} title="Extension">
         <p className="text-sm text-navy">Latest version: <span className="font-bold">{a.latestVersion?.version ?? "1.1.0"}</span> · Chrome, Edge and other Chromium browsers</p>
-        <p className="mt-1 text-sm text-muted-foreground">Install status and last connection aren't tracked yet — the extension isn't linked to your account.</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {activeExtensionLicenses.length > 0
+            ? lang === "bn"
+              ? `${activeExtensionLicenses.length}টি সক্রিয় Extension লাইসেন্স${lastCheckedLicense?.last_active_at ? ` · সর্বশেষ সার্ভার যাচাই ${fmtDateTime(lastCheckedLicense.last_active_at)}` : " · এখনো কোনো সার্ভার যাচাই রেকর্ড নেই"}`
+              : `${activeExtensionLicenses.length} active extension license${activeExtensionLicenses.length === 1 ? "" : "s"}${lastCheckedLicense?.last_active_at ? ` · Last server check ${fmtDateTime(lastCheckedLicense.last_active_at)}` : " · No server check recorded yet"}`
+            : a.licenses.length > 0
+              ? lang === "bn"
+                ? "লাইসেন্স কী তৈরি আছে, তবে এখনো কোনো ডিভাইসে সক্রিয় করা হয়নি।"
+                : "A license key exists, but no device has activated it yet."
+              : lang === "bn"
+                ? "এখনো কোনো Extension key তৈরি হয়নি। নিচে Create Key দিয়ে শুরু করুন।"
+                : "No extension key has been created yet. Use Create Key below to get started."}
+        </p>
         <div className="mt-3"><DownloadButton size="md" /></div>
       </Card>
 
@@ -401,7 +417,7 @@ function LicenseCard({ licenses, balance }: { licenses: License[]; balance: numb
                 <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-muted/50 p-2 text-xs text-navy">
                   <span className="min-w-0 flex-1">
                     <strong className="block">{l.device_name ?? "Connected device"}</strong>
-                    <span className="text-muted-foreground">Activated {fmtDate(l.activated_at)} · last active {fmtDate(l.last_active_at)}</span>
+                    <span className="text-muted-foreground">Activated {fmtDate(l.activated_at)} · last server check {fmtDate(l.last_active_at)}</span>
                   </span>
                   <Button size="sm" variant="outline" disabled={rd.isPending} onClick={() => rd.mutate(l.id)}>Deactivate device</Button>
                 </div>
