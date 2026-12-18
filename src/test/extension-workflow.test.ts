@@ -28,6 +28,20 @@ describe("Prompt.txt is sent through Lovable's Ask Bar", () => {
     expect(src.indexOf("ShekhHostBridge.send(request.file.name)")).toBeGreaterThan(src.indexOf("ShekhHostBridge.attach(request.file,"));
     expect(src.match(/ShekhHostBridge\.send\(request\.file\.name\)/g)).toHaveLength(1);
   });
+  it("Ask Bar Prompt.txt now auto-selects Build when possible and sends once without waiting for manual Send", () => {
+    const src = readFileSync("extension/inline.js", "utf8");
+    expect(src).toContain("bridge.ensureBuild()");
+    expect(src.indexOf("await bridge.attach(file,")).toBeGreaterThan(-1);
+    expect(src.indexOf("await bridge.send(file.name)")).toBeGreaterThan(src.indexOf("await bridge.attach(file,"));
+    expect(src).not.toContain("waitForUserSend(file.name)");
+  });
+  it("shows license activation in the browser-action popup", () => {
+    const html = readFileSync("extension/popup.html", "utf8");
+    const script = readFileSync("extension/popup.js", "utf8");
+    expect(html).toContain('id="license-activation"');
+    expect(html).toContain('id="license-code"');
+    expect(script).toContain('action: "activate"');
+  });
   it("extension panel has no chat or credit-free switch", () => {
     const src = readFileSync("extension/content.js", "utf8");
     expect(src).not.toContain('data-engine="shekh"');
@@ -57,7 +71,7 @@ describe("Prompt.txt is sent through Lovable's Ask Bar", () => {
 
 describe("Credit-free mode (Shekh Pro · Credit-free)", () => {
   const r = rules as unknown as { engine: (v: string) => string; lovableCreditsUsed: (e: string) => number | null; canRunInternal: (t: string, b: boolean, c: number, u?: boolean) => boolean };
-  it("uses 0 Lovable credits", () => expect(r.lovableCreditsUsed("shekh")).toBe(0));
+  it("uses no Lovable editor credit only when no Lovable editor request is sent", () => expect(r.lovableCreditsUsed("shekh")).toBe(0));
   it("never invents a Lovable credit number for Lovable sends", () => expect(r.lovableCreditsUsed("lovable")).toBeNull());
   it("unknown engine falls back to Lovable", () => expect(r.engine("x")).toBe("lovable"));
   it("needs 2 Shekh Pro credits to run", () => { expect(r.canRunInternal("hi", false, 1)).toBe(false); expect(r.canRunInternal("hi", false, 2)).toBe(true); });

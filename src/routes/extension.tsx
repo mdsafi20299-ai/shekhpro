@@ -42,12 +42,12 @@ function ResumeDownload() {
 }
 
 const FEATURES = [
-  { icon: Zap, text: "Blue-glowing Lovable Ask Bar with a Prompt.txt button beside Send" },
+  { icon: Zap, text: "Blue-glowing Lovable Ask Bar with a one-click Prompt.txt Send button" },
   { icon: Wand2, text: "Prompt templates · Improve & Generate requests" },
   { icon: Bug, text: "Code Assistant, Bug Fix & Project Planner" },
   { icon: Mic, text: "Voice input where the browser allows it" },
   { icon: Paperclip, text: "Local Prompt.txt preparation & download" },
-  { icon: ShieldCheck, text: "Secure keys · Lovable bills AI requests" },
+  { icon: ShieldCheck, text: "Secure keys · completion-based Shekh Pro charging" },
 ];
 
 type Platform = "desktop" | "android" | "ios";
@@ -62,7 +62,7 @@ const PLATFORMS: { id: Platform; icon: typeof Monitor; title: string; badge: str
       "Click Load unpacked and choose the unzipped folder.",
       "Open lovable.dev and reload any Lovable tab that was already open.",
     ],
-    note: "The Ask Bar glows blue and the Prompt.txt button appears beside Send.",
+    note: "The Ask Bar glows blue. Prompt.txt attaches and sends once; completion tracking controls the Shekh Pro charge.",
   },
   {
     id: "android", icon: Smartphone, title: "Android", badge: "Selected browsers",
@@ -98,15 +98,15 @@ const REQUIREMENTS = [
 const ACTIVATION = [
   "Sign in on this website and open Profile.",
   "Press Create Key and copy your key.",
-  "Open the Shekh Pro extension from the browser toolbar, choose Open Assistant, and paste the key.",
-  "Press Active. Your account credits now show in the extension.",
+  "Click the Shekh Pro toolbar icon and paste the key into License activation.",
+  "Press Activate key. Your account credits then show in the extension popup.",
   "Changing computers? On Profile press Deactivate device, then activate on the new one.",
 ];
 
 const TROUBLESHOOTING = [
-  { q: "I don't see the blue glow or Prompt.txt button", a: "Install v2.11.1 or newer, then reload the Lovable tab. The glow marks the Ask Bar; Prompt.txt appears beside Send. If Lovable is generating, wait until Stop changes back to Send." },
+  { q: "I don't see the blue glow or Prompt.txt button", a: "Install v2.11.3 or newer, then reload the Lovable tab. The glow marks the Ask Bar; Prompt.txt appears beside Send. If Lovable is generating, wait until Stop changes back to Send." },
   { q: "“Manifest file is missing or unreadable”", a: "You selected the ZIP or the wrong folder. Unzip first, then choose the folder that contains manifest.json." },
-  { q: "My key says it has no credits", a: "Each answer needs 2 credits. Buy a plan or recharge from the Plan page, then press ↻ in the assistant." },
+  { q: "My key says it has no credits", a: "Each completed Prompt.txt job needs 2 Shekh Pro credits. Buy a plan or recharge from the Plan page. Lovable editor credits are separate and cannot be changed by this extension." },
   { q: "The key is used on another device", a: "Open Profile and press Deactivate device on that key, then activate it again here." },
   { q: "Voice input doesn't work", a: "Allow microphone access for lovable.dev. Some browsers don't offer voice recognition at all." },
   { q: "How do I update?", a: "When the popup shows Update available, download the new ZIP, unzip it over the old folder and press reload on chrome://extensions. ZIP installs don't update automatically." },
@@ -128,7 +128,7 @@ function ExtensionPage() {
           <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">
             SHEKH <span className="text-gradient-brand">PRO</span> EXTENSION
           </h1>
-          <p className="mt-3 text-lg text-navy">The blue glow marks Lovable's Ask Bar. Press Prompt.txt beside Send to attach your request, then press Lovable Send. After Lovable finishes, 2 Shekh Pro credits are charged; Lovable also uses its own credits.</p>
+          <p className="mt-3 text-lg text-navy">The blue glow marks Lovable's Ask Bar. Press Prompt.txt to attach and send your request once; when Chat mode is visible, the extension selects Build if the control is available. Shekh Pro charges 2 credits only after it sees Lovable work, a new reply, and the completed state. Lovable still controls its own editor credits, and an extension cannot make that usage zero. AI summaries use workspace AI credits through the Gateway.</p>
           <div className="mt-5"><DownloadButton /></div>
         </div>
         <MockEditor />
@@ -216,7 +216,7 @@ function ExtensionPage() {
           ))}
         </ol>
         <p className="mt-3 text-sm text-muted-foreground">
-          The Prompt.txt button attaches your full request as a real prompt.txt file in Lovable's Ask Bar with “Carry out what is required in the file.” Then press Lovable Send; the message begins “Shekh Pro ...”. Replies appear in Lovable; the extension's History stores the reply when it can detect it. When Lovable finishes, 2 Shekh Pro credits are charged once — nothing if it isn't sent or completion isn't detected. Lovable also uses its own credits. There is no chat inside the extension; existing drafts are never overwritten. If the button is missing, install v2.11.1 or newer and reload lovable.dev. If the button cannot attach automatically, use Download TXT and attach the file manually.
+          The Prompt.txt button attaches your full request as a real prompt.txt file and sends the verified draft once with “Shekhpro”. If Lovable shows Chat mode, the extension selects Build when it can identify that menu. The extension's History stores the reply when it can detect it and requests a short AI Gateway summary. Each verified completion charges 2 Shekh Pro credits once; unsent or unverified work is not charged. Lovable editor credits remain separate and may still be required. Gateway summaries may use workspace AI credits. Existing drafts are never overwritten. If the button is missing, install v2.11.3 or newer and reload lovable.dev. If the button cannot attach automatically, use Download TXT and attach the file manually.
         </p>
       </section>
 

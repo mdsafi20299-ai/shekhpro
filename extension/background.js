@@ -70,6 +70,19 @@ async function aiRequest(msg) {
   } finally { if (msg.action === "run") activeJobs.delete(msg.jobId); }
 }
 
+async function historySummary(msg) {
+  const { deviceToken } = await chrome.storage.local.get("deviceToken");
+  if (!deviceToken) throw new Error("Activate a license first.");
+  const response = await apiFetch("/api/public/extension-ai", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "summary", deviceToken, requestId: msg.requestId, prompt: msg.prompt, response: msg.response || "" }),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error || `AI summary unavailable (${response.status}).`);
+  return body;
+}
+
 // Non-identifying device label for the user's own device list.
 function deviceInfo() {
   const ua = navigator.userAgentData;
@@ -125,6 +138,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       case "ai": {
         try { sendResponse(await aiRequest(msg)); }
         catch (e) { sendResponse({ error: e.message || "AI connection unavailable." }); }
+        break;
+      }
+      case "summary": {
+        try { sendResponse(await historySummary(msg)); }
+        catch (e) { sendResponse({ error: e.message || "AI summary unavailable." }); }
         break;
       }
       case "license": {

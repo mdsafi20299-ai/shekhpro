@@ -52,6 +52,16 @@ body { width: 360px; }
 .pp-update small { font-size: 11px; opacity: .85; }
 .pp-update .pp-btn { background: #fff; color: var(--purple); box-shadow: none; }
 .pp-update[hidden] { display: none; }
+.pp-activation { display: grid; gap: 7px; }
+.pp-activation[hidden] { display: none; }
+.pp-activation label { color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.pp-activation-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; align-items: center; }
+.pp-activation-controls input { min-width: 0; border: 1px solid rgba(8,123,255,.22); border-radius: 10px; padding: 9px 10px; font: inherit; color: var(--navy); background: #fff; }
+.pp-activation-controls input:focus-visible { outline: 2px solid rgba(8,123,255,.55); outline-offset: 2px; }
+.pp-activation-controls .pp-btn { padding: 9px 11px; white-space: nowrap; }
+.pp-activation #activation-message { min-height: 0; margin: 0; }
+.pp-activation #activation-message[data-kind="bad"] { color: #b42345; }
+.pp-activation #activation-message[data-kind="ok"] { color: #0b7d55; }
 
 /* Server switcher */
 .pp-server-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }

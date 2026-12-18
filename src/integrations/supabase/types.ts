@@ -155,6 +155,7 @@ export type Database = {
           prompt: string
           response: string | null
           status: string
+          summary: string | null
           task: string
           transaction_id: string | null
           user_id: string | null
@@ -171,6 +172,7 @@ export type Database = {
           prompt: string
           response?: string | null
           status?: string
+          summary?: string | null
           task: string
           transaction_id?: string | null
           user_id?: string | null
@@ -186,6 +188,7 @@ export type Database = {
           prompt?: string
           response?: string | null
           status?: string
+          summary?: string | null
           task?: string
           transaction_id?: string | null
           user_id?: string | null
@@ -193,6 +196,42 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "extension_ai_jobs_license_id_fkey"
+            columns: ["license_id"]
+            isOneToOne: false
+            referencedRelation: "licenses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      extension_prompt_summaries: {
+        Row: {
+          created_at: string
+          license_id: string
+          prompt_hash: string
+          request_id: string
+          status: string
+          summary: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          license_id: string
+          prompt_hash: string
+          request_id: string
+          status?: string
+          summary?: string | null
+        }
+        Update: {
+          created_at?: string
+          license_id?: string
+          prompt_hash?: string
+          request_id?: string
+          status?: string
+          summary?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extension_prompt_summaries_license_id_fkey"
             columns: ["license_id"]
             isOneToOne: false
             referencedRelation: "licenses"
@@ -342,6 +381,7 @@ export type Database = {
           prompt: string
           response: string | null
           status: string
+          summary: string | null
           user_id: string
         }
         ComputedFields: never
@@ -354,6 +394,7 @@ export type Database = {
           prompt: string
           response?: string | null
           status?: string
+          summary?: string | null
           user_id: string
         }
         Update: {
@@ -365,6 +406,7 @@ export type Database = {
           prompt?: string
           response?: string | null
           status?: string
+          summary?: string | null
           user_id?: string
         }
         Relationships: []
@@ -404,7 +446,9 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          request_id: string | null
           source: string
+          summary: string | null
           text: string
           user_id: string
         }
@@ -412,14 +456,18 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          request_id?: string | null
           source?: string
+          summary?: string | null
           text: string
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
+          request_id?: string | null
           source?: string
+          summary?: string | null
           text?: string
           user_id?: string
         }

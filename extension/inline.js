@@ -1,4 +1,4 @@
-/* Ask Bar integration: blue glow + blue Prompt.txt button beside Lovable Send. Never executes prompt text. */
+/* Ask Bar integration: blue glow + one-click Prompt.txt submit. Never executes prompt text. */
 (() => {
   if (globalThis.__shekhProInlineInstalled) return;
   globalThis.__shekhProInlineInstalled = true;
@@ -9,18 +9,15 @@
 
   const btnHost = document.createElement("span");
   btnHost.id = "shekh-pro-inline";
-  btnHost.style.cssText = "all: initial; display: inline-flex; align-items: center; margin-right: 6px;";
+  btnHost.style.cssText = "all: initial; display: inline-flex; align-items: center; margin-right: 6px; vertical-align: middle;";
   const sh = btnHost.attachShadow({ mode: "open" });
   sh.innerHTML = `<style>
-    button{all:unset;cursor:pointer;font:600 12px/1 system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#2563eb,#3b82f6);padding:7px 10px;border-radius:999px;box-shadow:0 0 10px rgba(59,130,246,.7);white-space:nowrap}
-    button:hover{filter:brightness(1.12)} button[disabled]{opacity:.55;cursor:wait}
+    button{all:unset;box-sizing:border-box;cursor:pointer;font:650 13px/1 system-ui,sans-serif;letter-spacing:.01em;color:#fff;background:linear-gradient(135deg,#2563eb,#4f46e5);padding:9px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(59,130,246,.34);white-space:nowrap;transition:filter .15s ease,transform .15s ease}
+    button:hover{filter:brightness(1.12);transform:translateY(-1px)} button:focus-visible{outline:2px solid #93c5fd;outline-offset:2px} button[disabled]{opacity:.55;cursor:wait;transform:none}
   </style><button type="button" title="Turn the Ask Bar text into Prompt.txt">Prompt.txt</button>`;
   const button = sh.querySelector("button");
   const GLOW = new Map([
-    ["box-shadow", "0 0 0 1.5px #3b82f6, 0 0 24px 5px rgba(59,130,246,.72)"],
-    ["outline", "2px solid rgba(59,130,246,.9)"],
-    ["outline-offset", "3px"],
-    ["border-radius", "18px"],
+    ["box-shadow", "0 0 22px 7px rgba(59,130,246,.68), 0 0 44px 15px rgba(59,130,246,.38)"],
   ]);
 
   // Overlay (also isolated in its own Shadow DOM).
@@ -42,13 +39,13 @@
     return new Promise(resolve => {
       const fill = ov.querySelector(".fill"), pct = ov.querySelector(".pct"), msg = ov.querySelector(".msg");
       if (!ovHost.isConnected) document.documentElement.appendChild(ovHost);
-      ovHost.style.display = "block"; msg.textContent = "Injecting script…";
+      ovHost.style.display = "block"; msg.textContent = "Sending Prompt.txt…";
       const start = performance.now();
       const tick = now => {
         const p = Math.min(100, Math.round(((now - start) / ms) * 100));
         fill.style.width = p + "%"; pct.textContent = p + "%";
         if (p < 100) return requestAnimationFrame(tick);
-        msg.textContent = "Script injected ✓";
+        msg.textContent = "Sent to Lovable ✓";
         setTimeout(() => { ovHost.style.display = "none"; resolve(); }, 700);
       };
       requestAnimationFrame(tick);
@@ -68,48 +65,46 @@
   }
   function license(action, extra = {}) { return chrome.runtime.sendMessage({ type: "license", action, ...extra }); }
 
-  async function saveHistory(entry) {
-    const m = location.pathname.match(/^\/projects\/([^/?#]+)/);
-    const key = "history:" + (m ? "project:" + decodeURIComponent(m[1]) : "home");
-    const data = await chrome.storage.local.get(key);
-    const list = Array.isArray(data[key]) ? data[key] : [];
-    list.push(entry); await chrome.storage.local.set({ [key]: list.slice(-200) });
-  }
-
   async function onClick() {
     if (busy) return;
-    const c = bridge.composer();
+    let c = bridge.composer();
     if (!c) return toast("Lovable Ask Bar not found.");
     const prompt = text(c.input).trim();
     if (!prompt) return toast("Write your request in the Ask Bar first.");
     const lic = await license("status").catch(() => null);
     if (!lic?.active) return toast("Activate your Shekh Pro key from the extension popup first.");
     if (!lic.unlimited && Number(lic.credits) < workflow.creditCost) { toast("Not enough Shekh Pro credits."); try { window.open("https://shekhpro.lovable.app/plan", "_blank"); } catch (_) {} return; }
+    try {
+      if (typeof bridge.ensureBuild === "function" && !(await bridge.ensureBuild())) return toast("Could not select Build mode. Choose Build manually and try again.");
+    } catch (_) { return toast("Could not select Build mode. Choose Build manually and try again."); }
+    c = bridge.composer();
+    if (!c || text(c.input).trim() !== prompt) return toast("The Ask Bar changed. Review your draft and try again.");
     busy = true; button.disabled = true;
-    const file = workflow.promptFile(prompt), jobId = workflow.jobId(), startedAt = Date.now();
+    const file = workflow.promptFile(prompt), jobId = workflow.jobId(), startedAt = Date.now(), requestId = crypto.randomUUID();
+    const baseline = bridge.replyState?.() || { text: bridge.lastReply(), count: 0 };
     try {
       clear(c.input);
       await new Promise(r => setTimeout(r, 120));
       await bridge.attach(file, { message: MARK });
+      await bridge.send(file.name);
     } catch (e) {
       busy = false; button.disabled = false;
       const again = bridge.composer(); if (again && !text(again.input).trim()) { again.input.focus(); document.execCommand("insertText", false, prompt); }
       return toast(e.message);
     }
-    toast("Prompt.txt ready — press Lovable Send.");
-    const sent = await bridge.waitForUserSend(file.name);
-    if (sent !== "sent") { busy = false; button.disabled = false; return; }
-    await loading(3000);
-    const outcome = await bridge.waitForCompletion({});
-    let creditStatus = "0 credits", submissionStatus = "Submitted";
-    if (workflow.shouldCharge(outcome)) {
-      submissionStatus = "Completed";
-      const r = await license("prepare", { requestId: crypto.randomUUID(), text: prompt }).catch(e => ({ error: e.message }));
-      creditStatus = r?.error ? "Charge failed" : "2 credits";
+    const job = { jobId, requestId, text: prompt, fileName: file.name, startedAt, baselineReply: baseline.text, baselineReplyCount: baseline.count, stage: "sent", sentAt: Date.now() };
+    await chrome.storage.local.set({ pendingJob: job }).catch(() => {});
+    toast("Prompt.txt sent to Lovable. Shekh Pro will verify completion before charging.");
+    const tracking = globalThis.ShekhProContentWorkflow?.trackSentJob?.(job);
+    try {
+      await loading(3000);
+      if (tracking) await tracking;
+      else toast("Sent, but completion tracking is unavailable. No Shekh Pro credit was charged.");
+    } catch (_) {
+      toast("Sent, but completion could not be verified. No Shekh Pro credit was charged.");
+    } finally {
+      busy = false; button.disabled = false;
     }
-    await saveHistory({ role: "user", text: prompt, engine: "lovable", response: submissionStatus === "Completed" ? bridge.lastReply() : "", files: [file.name], jobId, at: startedAt, completedAt: Date.now(), attachmentStatus: "Successfully Attached", submissionStatus, creditStatus, status: submissionStatus + " · " + creditStatus + " · " + jobId });
-    toast(creditStatus === "2 credits" ? "Done · 2 Shekh Pro credits charged" : "Finished · " + creditStatus);
-    busy = false; button.disabled = false;
   }
   button.addEventListener("click", onClick);
 

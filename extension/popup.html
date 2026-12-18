@@ -33,6 +33,16 @@
       <div class="pp-stat"><span>Processing</span><strong id="d-ai">—</strong></div>
     </section>
 
+    <form class="pp-card pp-activation" id="license-activation" hidden>
+      <strong>Activate your Shekh Pro key</strong>
+      <label for="license-code">License key</label>
+      <div class="pp-activation-controls">
+        <input id="license-code" name="licenseCode" type="text" autocomplete="off" spellcheck="false" maxlength="100" placeholder="Paste your license key" required>
+        <button class="pp-btn" id="activate-license" type="submit">Activate key</button>
+      </div>
+      <p class="pp-detail" id="activation-message" role="status" aria-live="polite"></p>
+    </form>
+
     <section class="pp-card">
       <div class="pp-row"><span>Shekh Pro on this tab</span><strong class="pp-pill" id="lov-status">Checking…</strong></div>
       <p class="pp-detail" id="lov-detail"></p>
@@ -82,7 +92,7 @@
 
     <details class="pp-card pp-privacy">
       <summary>Privacy</summary>
-      <p>Press Prompt.txt and Shekh Pro prepares a real prompt.txt in Lovable's Ask Bar with “Carry out what is required in the file.” Then press Lovable Send; the message appears as “Shekh Pro ...”. When Lovable finishes, 2 Shekh Pro credits are charged — never before, and nothing if it isn't sent or completion isn't seen. Lovable's AI does the work, so Lovable also uses its own credits. There is no chat inside the extension.</p>
+      <p>Prompt.txt attaches the request and sends it once after checking the draft. Shekh Pro charges 2 credits only after its completion check; no charge is made if completion is not detected. Lovable still controls its own account credits; this extension cannot make Lovable usage zero or change its billing. AI history summaries are generated through this project's AI Gateway and use workspace AI credits. Prompt summaries are sent to the Gateway as requested.</p>
     </details>
   </main>
   <script src="workflow.js"></script>

@@ -78,6 +78,39 @@
     if (ready.length > 1) return null;
     return candidates.length === 1 ? candidates[0] : null;
   }
+  function modeName(el) {
+    const raw = norm(el.getAttribute("aria-label") || el.getAttribute("title") || el.innerText || el.textContent || "");
+    const label = raw.toLowerCase().replace(/[▾⌄⌄]/g, "").trim();
+    if (/^build(?:\s+mode)?$/.test(label)) return "build";
+    if (/^chat(?:\s+mode)?$/.test(label)) return "chat";
+    return "";
+  }
+  /** Switch Lovable's visible Chat selector to Build when that choice is available. */
+  async function ensureBuild({ doc = document, timeout = 3000 } = {}) {
+    const current = composer(doc);
+    if (!current) return false;
+    const controls = [...current.scope.querySelectorAll('button, [role="button"]')].filter(el => visible(el) && !isOurs(el));
+    if (controls.some(el => modeName(el) === "build")) return true;
+    const chat = controls.find(el => modeName(el) === "chat");
+    if (!chat) return true;
+    chat.click();
+    const start = Date.now();
+    while (Date.now() - start < timeout) {
+      const menus = [...doc.querySelectorAll('[role="menu"], [role="listbox"]')].filter(visible);
+      let options = menus.flatMap(menu => [...menu.querySelectorAll('[role="menuitem"], [role="option"], button, [role="button"]')])
+        .filter(el => visible(el) && !isOurs(el) && modeName(el) === "build");
+      if (!options.length) {
+        options = [...doc.querySelectorAll('[role="menuitem"], [role="option"], button, [role="button"]')]
+          .filter(el => visible(el) && !isOurs(el) && el !== chat && modeName(el) === "build");
+      }
+      const semanticOptions = options.filter(el => el.matches('[role="menuitem"], [role="option"]'));
+      if (semanticOptions.length) options = semanticOptions;
+      if (options.length === 1) { options[0].click(); return true; }
+      if (options.length > 1) return false;
+      await sleep(100);
+    }
+    return false;
+  }
   const text = el => 'value' in el ? el.value : el.textContent || '';
   function write(input, value) {
     input.focus();
@@ -161,22 +194,30 @@
       .some(el => visible(el) && !el.closest('#shekh-pro-root'));
   }
   /** "completed" only after Lovable was seen working and then stayed idle; otherwise "unverified" (no charge). */
-  async function waitForCompletion({ doc = document, startWithin = 90000, timeout = 30 * 60000, idleMs = 5000, sawWorking = false, onWorking = () => {}, signal } = {}) {
+  async function waitForCompletion({ doc = document, startWithin = 90000, timeout = 30 * 60000, idleMs = 5000, sawWorking = false, baselineReply = "", baselineReplyCount = 0, onWorking = () => {}, signal } = {}) {
     const start = Date.now(); let idleSince = 0;
     while (Date.now() - start < timeout && !signal?.aborted) {
       if (working(doc)) { if (!sawWorking) { sawWorking = true; onWorking(); } idleSince = 0; }
-      else if (sawWorking) { idleSince ||= Date.now(); if (Date.now() - idleSince >= idleMs) return "completed"; }
+      else if (sawWorking) {
+        idleSince ||= Date.now();
+        if (Date.now() - idleSince >= idleMs) {
+          const current = replyState(doc);
+          if (current.count > baselineReplyCount || (current.text && current.text !== baselineReply)) return "completed";
+          return "unverified";
+        }
+      }
       else if (Date.now() - start > startWithin) return "unverified";
       await sleep(500);
     }
     return "unverified";
   }
   /** Best-effort read of Lovable's newest reply text (read-only). Returns "" when it can't be found. */
-  function lastReply(doc = document) {
+  function replyState(doc = document) {
     const sel = '[data-message-role="assistant"], [data-role="assistant"], [data-testid*="assistant" i], [data-author="assistant"]';
     const els = [...doc.querySelectorAll(sel)].filter(el => visible(el) && !el.closest('#shekh-pro-root'));
     const last = els[els.length - 1];
-    return last ? String(last.innerText || last.textContent || "").trim().slice(0, 8000) : "";
+    return { count: els.length, text: last ? String(last.innerText || last.textContent || "").trim().slice(0, 8000) : "" };
   }
-  globalThis.ShekhHostBridge = { instruction, composer, attach, send, waitForUserSend, waitForCompletion, working, lastReply };
+  const lastReply = (doc = document) => replyState(doc).text;
+  globalThis.ShekhHostBridge = { instruction, composer, ensureBuild, attach, send, waitForUserSend, waitForCompletion, working, replyState, lastReply };
 })();

@@ -9,10 +9,10 @@
       return ["Shekh Pro ...", "Powered by Shekh Pro Extension", "", "Carry out what is required in the file.", "", "Prompt preview:", preview].join("\n");
     },
     creditCost: 2,
-    /** "lovable" = Prompt.txt in Lovable's Ask Bar (Lovable credits); "shekh" = Shekh Pro · Credit-free mode (0 Lovable credits). */
+    /** "lovable" = Prompt.txt in Lovable's Ask Bar; the legacy no-editor mode is not exposed in the current UI. */
     engines: ["lovable", "shekh"],
     engine(value) { return value === "shekh" ? "shekh" : "lovable"; },
-    /** Lovable credits spent by one send: 0 in credit-free mode; null = Lovable does not expose the number to extensions. */
+    /** Lovable editor credits: zero only when no editor request is sent; otherwise the extension cannot read the amount. */
     lovableCreditsUsed(engine) { return engine === "shekh" ? 0 : null; },
     canRunInternal(text, busy, credits, unlimited) { return !busy && !!String(text || "").trim() && (!!unlimited || Number(credits) >= 2); },
     /** Shekh Pro credits are charged only after Lovable was seen working and then finished. */

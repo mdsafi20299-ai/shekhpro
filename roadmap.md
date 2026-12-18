@@ -1,4 +1,12 @@
 # Shekh Pro work
+## Extension 2.11.3 — Ask Bar, activation, and History summaries
+- [x] Auto-send a verified Prompt.txt draft once, select Build when a visible Chat mode control allows it, and keep the existing completion-only 2 Shekh Pro debit.
+- [x] Add License activation to the extension popup and improve the Prompt.txt styling/glow without altering Lovable's native Send button.
+- [x] Add AI Gateway summaries to new Extension, Portal, and Profile prompt-history records; existing rows remain unchanged.
+- [x] Explain that Lovable editor billing is not controllable or guaranteed to be zero, and that AI Gateway summaries may use workspace AI credits.
+- [x] Verify mobile glow and Prompt.txt UI, one-click auto-send, popup activation, ZIP contents, and 53 focused tests; full suite has two unrelated missing historical migration-file failures.
+- [ ] Test v2.11.3 on the user's signed-in Lovable project — no authenticated editor session is available here.
+
 ## MASTER POWER ENGINE request
 - [ ] Independent project editing — waiting for the user's authorized GitHub repository or patch-only choice; no Lovable private API or credit bypass.
 ## Ask Bar button and glow

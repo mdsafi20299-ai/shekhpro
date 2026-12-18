@@ -14,11 +14,16 @@ const fmtDate = (s) => s ? new Date(s).toLocaleDateString(undefined, { day: "num
 
 async function loadDashboard() {
   const conn = $("conn");
+  const activation = $("license-activation");
+  const activationMessage = $("activation-message");
   const res = await chrome.runtime.sendMessage({ type: "license", action: "status" });
   if (!res || res.error) {
     conn.textContent = "Offline"; conn.dataset.kind = "bad";
     $("d-ai").textContent = "Unavailable";
     $("d-license").textContent = res && res.error ? "Unknown" : "—";
+    activation.hidden = false;
+    activationMessage.textContent = "Connect to the Shekh Pro server before activating a key.";
+    activationMessage.dataset.kind = "bad";
     return;
   }
   conn.textContent = "Connected"; conn.dataset.kind = "ok";
@@ -28,12 +33,38 @@ async function loadDashboard() {
   $("d-used").textContent = res.active ? String(res.usedCredits ?? 0) : "—";
   $("d-expiry").textContent = res.active ? (res.unlimited ? "Unlimited" : res.expiresAt ? fmtDate(res.expiresAt) : "No expiry") : "—";
   $("d-device").textContent = res.active && res.device ? (res.device.name || "This device") : "—";
+  activation.hidden = !!res.active;
+  activationMessage.textContent = "";
+  activationMessage.dataset.kind = "";
   if (res.latestVersion && globalThis.ShekhWorkflow.newerVersion(res.latestVersion, VERSION)) {
     $("update").hidden = false;
     $("latest").textContent = res.latestVersion;
     $("notes").textContent = res.releaseNotes || "A newer Shekh Pro version is available.";
   }
 }
+$("license-activation").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = $("activate-license");
+  const message = $("activation-message");
+  const code = $("license-code").value.trim();
+  if (!code || button.disabled) return;
+  button.disabled = true;
+  message.textContent = "Activating key…";
+  message.dataset.kind = "";
+  try {
+    const result = await chrome.runtime.sendMessage({ type: "license", action: "activate", code });
+    if (!result || result.error) throw new Error(result?.error || "License activation failed.");
+    if (!result.active) throw new Error("This key could not be activated on this device.");
+    $("license-code").value = "";
+    await loadDashboard();
+    setPill($("lov-status"), "License active", "ok");
+  } catch (error) {
+    message.textContent = error instanceof Error ? error.message : "License activation failed.";
+    message.dataset.kind = "bad";
+  } finally {
+    button.disabled = false;
+  }
+});
 $("get-update").addEventListener("click", () => { chrome.tabs.create({ url: SITE + "/extension" }); window.close(); });
 $("open-profile").addEventListener("click", () => { chrome.tabs.create({ url: SITE + "/profile" }); window.close(); });
 $("open-settings").addEventListener("click", () => { const d = $("settings"); d.open = !d.open; if (d.open) d.scrollIntoView({ behavior: "smooth" }); });

@@ -1,10 +1,11 @@
 /** Current extension release shown on the website. Keep in sync with extension/manifest.json. */
-export const EXTENSION_VERSION = "2.11.2";
+export const EXTENSION_VERSION = "2.11.3";
 
 export const RELEASE_NOTES = [
-  "Improved Ask Bar detection: the blue glow and Prompt.txt button work across common Lovable editor layouts; no floating bubble appears on Lovable.",
-  "Prompt.txt turns everything in the Ask Bar into prompt.txt and leaves \"Shekhpro\" as the message; you press Lovable Send.",
-  "After Send a 3-second 1–100% \"Script injected\" box appears; 2 Shekh Pro credits are charged only after Lovable finishes. Lovable also uses its own credits.",
+  "Prompt.txt now attaches and sends once after checking the draft; when Lovable shows Chat mode, the extension selects Build if that control is available.",
+  "The blue Ask Bar glow is now shadow-only, and the Prompt.txt button has a cleaner pill style. The extension popup includes License activation.",
+  "A concise AI summary is added to new prompt history. The 2 Shekh Pro credit charge still follows the completion detector; Lovable editor credits cannot be disabled by an extension.",
+  "History summaries use the project's AI Gateway and may use workspace AI credits; they do not change Lovable editor billing.",
 ]
 
 /** True when `latest` is a higher dotted version than `current` (e.g. 2.0.1 > 2.0.0). */

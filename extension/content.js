@@ -1,4 +1,4 @@
-/* Shekh Pro – the inline Prompt.txt button prepares a file in Lovable's Ask Bar; the user presses Send. */
+/* Shekh Pro – Prompt.txt is auto-sent once; completion tracking stays in this content script. */
 (() => {
   if (window.__shekhProLoaded) return;
   window.__shekhProLoaded = true;
@@ -206,10 +206,13 @@
   }
 
   function addMessage(msg) {
+    const shouldSummarize = msg.role === "user" && !msg.summary && !msg.summaryStatus;
+    if (shouldSummarize) { msg.summaryStatus = "pending"; msg.summaryRequestedAt = Date.now(); }
     history.push(msg);
     if (history.length > MAX_HISTORY) history = history.slice(-MAX_HISTORY);
-    saveHistory();
+    const saved = saveHistory();
     renderHistory();
+    if (shouldSummarize && msg.jobId && msg.requestId) void saved.then(() => requestHistorySummary(msg.jobId, currentKey));
   }
 
   function renderHistory() {
@@ -305,9 +308,50 @@
     const data = await chrome.storage.local.get(key);
     history = Array.isArray(data[key]) ? data[key] : [];
     renderHistory();
+    for (const item of history) {
+      if (item.role === "user" && item.summaryStatus === "pending" && item.jobId && Date.now() - (item.summaryRequestedAt || 0) > 15000) {
+        void requestHistorySummary(item.jobId, currentKey);
+      }
+    }
   }
   function saveHistory() {
-    chrome.storage.local.set({ ["history:" + currentKey]: history });
+    return chrome.storage.local.set({ ["history:" + currentKey]: history });
+  }
+  async function requestHistorySummary(jobId, pageKey) {
+    const key = "history:" + pageKey;
+    try {
+      const current = await chrome.storage.local.get(key);
+      const records = Array.isArray(current[key]) ? current[key] : [];
+      const entry = records.find(item => item.jobId === jobId);
+      if (!entry || entry.summaryStatus !== "pending" || !entry.requestId) return;
+      const requestedAt = Date.now();
+      await chrome.storage.local.set({ [key]: records.map(item => item.jobId === jobId ? { ...item, summaryRequestedAt: requestedAt } : item) });
+      const result = await chrome.runtime.sendMessage({ type: "summary", requestId: entry.requestId, prompt: entry.text, response: entry.response || "" });
+      const latest = await chrome.storage.local.get(key);
+      const latestRecords = Array.isArray(latest[key]) ? latest[key] : [];
+      const updated = latestRecords.map(item => {
+        if (item.jobId !== jobId) return item;
+        if (typeof result?.summary === "string" && !result.error) return { ...item, summary: result.summary, summaryStatus: "ready", summaryRequestedAt: requestedAt };
+        if (result?.pending) return { ...item, summaryStatus: "pending", summaryRequestedAt: requestedAt };
+        return { ...item, summaryStatus: "failed" };
+      });
+      await chrome.storage.local.set({ [key]: updated });
+      if (pageKey === currentKey) {
+        history = updated;
+        renderHistory();
+        if (!$((".sp-history-view")).hidden) renderHistoryView();
+      }
+    } catch {
+      const latest = await chrome.storage.local.get(key).catch(() => ({}));
+      const latestRecords = Array.isArray(latest[key]) ? latest[key] : [];
+      const updated = latestRecords.map(item => item.jobId === jobId ? { ...item, summaryStatus: "failed" } : item);
+      await chrome.storage.local.set({ [key]: updated }).catch(() => {});
+      if (pageKey === currentKey) {
+        history = updated;
+        renderHistory();
+        if (!$((".sp-history-view")).hidden) renderHistoryView();
+      }
+    }
   }
 
   // ---------------------------------------------------------------- attachments
@@ -467,8 +511,8 @@
   const fmtTime = t => t ? new Date(t).toLocaleString(lang === "bn" ? "bn-BD" : undefined, { dateStyle: "medium", timeStyle: "short" }) : "—";
   function lovableCreditLine(m) {
     const used = workflow.lovableCreditsUsed(m.engine || "lovable");
-    if (used === 0) return lang === "bn" ? "Lovable ক্রেডিট: ০ (Lovable-এ পাঠানো হয়নি)" : "Lovable credits: 0 (not sent to Lovable)";
-    return lang === "bn" ? "Lovable ক্রেডিট: Lovable এই সংখ্যা এক্সটেনশনকে দেয় না — lovable.dev-এর Usage পেজে দেখুন" : "Lovable credits: Lovable doesn't share this number — see Usage on lovable.dev";
+    if (used === 0) return lang === "bn" ? "Lovable editor ক্রেডিট: ০ (editor-এ পাঠানো হয়নি)" : "Lovable editor credits: 0 (not sent to the editor)";
+    return lang === "bn" ? "Lovable editor ক্রেডিট: পরিমাণ এক্সটেনশন দেখতে পারে না — lovable.dev-এ দেখুন" : "Lovable editor credits: the extension cannot read the amount — check lovable.dev";
   }
   // History page: each prompt, its reply and when it was answered.
   function renderHistoryView() {
@@ -479,8 +523,12 @@
     for (const m of items) {
       const card = document.createElement("article"); card.className = "sp-hist-card";
       const tag = document.createElement("span"); tag.className = "sp-hist-tag"; tag.dataset.engine = m.engine || "lovable";
-      tag.textContent = (m.engine === "shekh" ? "Shekh Pro · Credit-free" : "Lovable") + " · " + (m.submissionStatus || "");
+      tag.textContent = (m.engine === "shekh" ? "Shekh Pro · no editor send" : "Lovable") + " · " + (m.submissionStatus || "");
       const q = document.createElement("p"); q.className = "sp-hist-q"; q.textContent = m.text;
+      const summary = document.createElement("p"); summary.className = "sp-hist-summary";
+      if (m.summary) summary.textContent = (lang === "bn" ? "AI সারাংশ: " : "AI summary: ") + m.summary;
+      else if (m.summaryStatus === "pending") summary.textContent = lang === "bn" ? "AI সারাংশ তৈরি হচ্ছে…" : "Preparing AI summary…";
+      else if (m.summaryStatus === "failed") summary.textContent = lang === "bn" ? "AI সারাংশ পাওয়া যায়নি।" : "AI summary unavailable.";
       const a = document.createElement("p"); a.className = "sp-hist-a";
       a.textContent = m.response || (m.engine === "shekh" ? (m.error || (lang === "bn" ? "উত্তর নে��" : "No answer")) : (lang === "bn" ? "Lovable-এর উত্তর পড়া যায়নি — Lovable চ্যাটে দেখুন।" : "Couldn't read Lovable's reply — open the Lovable chat."));
       const meta = document.createElement("dl"); meta.className = "sp-hist-meta";
@@ -489,7 +537,10 @@
       row(lang === "bn" ? "উত্তর" : "Answered", m.completedAt && /Completed/.test(m.submissionStatus || "") ? fmtTime(m.completedAt) : "—");
       row("Shekh Pro", m.creditStatus || "0 credits");
       row("Lovable", lovableCreditLine(m).split(": ").slice(1).join(": "));
-      card.append(tag, q, a, meta);
+      if (m.summary || m.summaryStatus) row("AI Gateway", lang === "bn" ? "সারাংশে workspace AI credit ব্যবহার হতে পারে" : "workspace AI credits may be used for the summary");
+      card.append(tag, q);
+      if (m.summary || m.summaryStatus) card.append(summary);
+      card.append(a, meta);
       if (m.response) card.append(codeActions(m.response));
       view.append(card);
     }
@@ -512,11 +563,11 @@
   function applyEngineText() {
     const bn = lang === "bn";
     $(".sp-credit-safe").textContent = engine === "shekh"
-      ? (bn ? "Shekh Pro · Credit-free উত্তর দেবে · Lovable ক্রেডিট ০ · সম্পূর্ণ উত্তরের পর ২ Shekh Pro ক্রেডিট" : "Shekh Pro · Credit-free answers here · 0 Lovable credits · 2 Shekh Pro credits after a full answer")
+      ? (bn ? "Shekh Pro উত্তর এখানে দেবে · Lovable editor-এ পাঠানো হয় না · Gateway usage workspace-এ হতে পারে" : "Shekh Pro answers here · nothing is sent to the Lovable editor · Gateway use may appear in workspace usage")
       : (bn ? "Shekh Pro → Lovable · কাজ শেষ হলে ২ Shekh Pro ক্রেডিট কাটবে · Lovable-ও নিজের ক্রেডিট নেয়" : "Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done · Lovable also uses its own credits");
-    $(".sp-sub").textContent = engine === "shekh" ? "Shekh Pro · Credit-free" : T().sub;
+    $(".sp-sub").textContent = engine === "shekh" ? "Shekh Pro · Internal AI" : T().sub;
     $(".sp-send-label").textContent = engine === "shekh" ? (bn ? "পাঠান" : "Send") : "Prompt.txt";
-    sendBtn.setAttribute("aria-label", engine === "shekh" ? "Send to Shekh Pro · Credit-free" : "Send Prompt.txt to Lovable");
+    sendBtn.setAttribute("aria-label", engine === "shekh" ? "Send to Shekh Pro Internal AI" : "Send Prompt.txt to Lovable");
     $(".sp-foot-note").textContent = engine === "shekh" ? (bn ? "উত্তর এখানে দেখাবে; Lovable প্রজেক্টে নিজে প্রয়োগ করুন" : "Answer shows here; apply it to your project yourself") : T().foot;
   }
   shadow.querySelectorAll("[data-engine]").forEach(b => b.addEventListener("click", () => setEngine(b.dataset.engine)));
@@ -529,6 +580,9 @@
         maybeBuyPlan("Insufficient credits");
         return showToast(lang === "bn" ? "আগে Shekh Pro কী চালু করুন।" : "Activate your Shekh Pro key first.");
       }
+      if (globalThis.ShekhHostBridge.ensureBuild && !(await globalThis.ShekhHostBridge.ensureBuild())) {
+        return showToast(lang === "bn" ? "Build mode বেছে নেওয়া যায়নি। Build নির্বাচন করে আবার চেষ্টা করুন।" : "Could not select Build mode. Choose Build and try again.");
+      }
       await preparePrompt();
     } catch (e) { return showToast(e.message); }
     if (sending || !workflow.canSend(prepared, buildMessage(textarea.value.trim()), sending)) return;
@@ -536,7 +590,8 @@
     const request = prepared;
     const submitted = history.filter(m => m.role === "user" && m.submissionStatus === "Submitted").map(m => m.text);
     if (workflow.isDuplicate(request.text, submitted)) return showToast(lang === "bn" ? "এই মেসেজ আগেই পাঠানো হয়েছে। নতুন কিছু লিখুন।" : "This message was already submitted. Change it before sending again.");
-    const jobId = workflow.jobId(), startedAt = Date.now();
+    const jobId = workflow.jobId(), requestId = crypto.randomUUID(), startedAt = Date.now();
+    const baseline = globalThis.ShekhHostBridge.replyState?.() || { text: globalThis.ShekhHostBridge.lastReply(), count: 0 };
     const steps = { detecting: ["Detecting Ask Bar", "Ask Bar খোঁজা হচ্ছে"], attaching: ["Attaching File", "ফাইল যুক্ত হচ্ছে"], verifying: ["Verifying Attachment", "ফাইল যাচাই হচ্ছে"], ready: ["Attached", "ফাইল যুক্ত হয়েছে"], sending: ["Sending to Lovable", "Lovable-এ পাঠানো হচ্ছে"] };
     const step = k => status((lang === "bn" ? steps[k][1] : steps[k][0]) + " · " + jobId);
     setSending(true);
@@ -545,7 +600,7 @@
       step("sending");
       await globalThis.ShekhHostBridge.send(request.file.name);
     } catch (e) {
-      addMessage({ role: "user", text: request.text, files: [request.file.name], jobId, at: startedAt, attachmentStatus: "Not attached", submissionStatus: "Failed", creditStatus: "0 credits", status: "Failed · 0 credits · " + e.message });
+      addMessage({ role: "user", text: request.text, files: [request.file.name], jobId, requestId, at: startedAt, attachmentStatus: "Not attached", submissionStatus: "Failed", creditStatus: "0 credits", status: "Failed · 0 credits · " + e.message });
       showToast(e.message);
       status(lang === "bn" ? "Failed · Download TXT দিয়ে নিজে যুক্ত করুন" : "Failed · use Download TXT and attach manually");
       return setSending(false);
@@ -553,19 +608,23 @@
     textarea.value = ""; prepared = null; attachments.forEach(a => a.preview && URL.revokeObjectURL(a.preview)); attachments = []; renderAttachments(); autoresize();
     setSending(false);
     showToast(lang === "bn" ? "Prompt.txt Lovable-এ পাঠানো হয়েছে।" : "Prompt.txt sent to Lovable.", "success");
-    const job = { jobId, requestId: crypto.randomUUID(), text: request.text, fileName: request.file.name, startedAt, stage: "attached" };
+    const job = { jobId, requestId, text: request.text, fileName: request.file.name, startedAt, baselineReply: baseline.text, baselineReplyCount: baseline.count, stage: "sent", sentAt: Date.now() };
     await chrome.storage.local.set({ pendingJob: job });
     closePanel(); // Show Lovable's chat so the user can watch it work.
-    trackJob(job);
+    void trackSentJob(job);
   }
   /** Follows one auto-sent job: Lovable works → finishes → charge 2 Shekh Pro credits once. */
   async function trackJob(job) {
     const bridge = globalThis.ShekhHostBridge;
     const save = patch => { Object.assign(job, patch); return chrome.storage.local.set({ pendingJob: job }); };
+    if (typeof job.baselineReplyCount !== "number") {
+      const baseline = bridge.replyState?.() || { text: bridge.lastReply(), count: 0 };
+      await save({ baselineReply: baseline.text, baselineReplyCount: baseline.count });
+    }
     const finish = async (submissionStatus, creditStatus, text) => {
       await chrome.storage.local.remove("pendingJob");
       const response = submissionStatus === "Completed" ? (bridge.lastReply?.() || "") : "";
-      addMessage({ role: "user", text: job.text, engine: "lovable", response, files: [job.fileName], jobId: job.jobId, at: job.startedAt, completedAt: Date.now(), attachmentStatus: "Successfully Attached", submissionStatus, creditStatus, status: text + " · " + job.jobId });
+      addMessage({ role: "user", text: job.text, engine: "lovable", response, files: [job.fileName], jobId: job.jobId, requestId: job.requestId, at: job.startedAt, completedAt: Date.now(), attachmentStatus: "Successfully Attached", submissionStatus, creditStatus, status: text + " · " + job.jobId });
       status(text);
     };
     if (job.stage === "attached") {
@@ -574,7 +633,7 @@
       await save({ stage: "sent", sentAt: Date.now() });
     }
     status((lang === "bn" ? "Lovable কাজ করছে…" : "Lovable is working…") + " · " + job.jobId);
-    const outcome = await bridge.waitForCompletion({ sawWorking: !!job.sawWorking, onWorking: () => save({ sawWorking: true }) });
+    const outcome = await bridge.waitForCompletion({ sawWorking: !!job.sawWorking, baselineReply: job.baselineReply || "", baselineReplyCount: job.baselineReplyCount ?? 0, onWorking: () => save({ sawWorking: true }) });
     if (!workflow.shouldCharge(outcome)) return finish("Submitted", "0 credits", lang === "bn" ? "কাজ শেষ হওয়া যাচাই হয়নি · ০ ক্রেডিট" : "Completion not detected · 0 credits");
     try {
       await licenseCall("prepare", { requestId: job.requestId, text: job.text });
@@ -585,6 +644,18 @@
       await finish("Completed", "Charge failed", (lang === "bn" ? "কাজ সম্পন্ন · ক্রেডিট কাটা যায়নি: " : "Completed · credit charge failed: ") + e.message);
     }
   }
+  const activeTrackers = new Map();
+  function trackSentJob(job) {
+    if (activeTrackers.has(job.jobId)) return activeTrackers.get(job.jobId);
+    activeJob = job.jobId;
+    const tracker = trackJob(job).finally(() => {
+      activeTrackers.delete(job.jobId);
+      if (activeJob === job.jobId) activeJob = null;
+    });
+    activeTrackers.set(job.jobId, tracker);
+    return tracker;
+  }
+  globalThis.ShekhProContentWorkflow = { trackSentJob };
   $(".sp-stop").addEventListener("click", async () => {
     if (!activeJob) return;
     const jobId = activeJob;
@@ -807,9 +878,10 @@
       settings = { ...DEFAULTS, ...(changes.settings.newValue || {}) };
       applySettings();
     }
-    if (changes["history:" + currentKey] && !changes["history:" + currentKey].newValue) {
-      history = [];
+    if (changes["history:" + currentKey]) {
+      history = Array.isArray(changes["history:" + currentKey].newValue) ? changes["history:" + currentKey].newValue : [];
       renderHistory();
+      if (!$((".sp-history-view")).hidden) renderHistoryView();
     }
   });
 
@@ -828,7 +900,7 @@
     if (settings.autoOpen && settings.bubbleEnabled) openPanel();
     // Resume a job interrupted by Lovable opening a new page after Send.
     const { pendingJob } = await chrome.storage.local.get("pendingJob");
-    if (pendingJob && Date.now() - pendingJob.startedAt < 30 * 60000) trackJob(pendingJob);
+    if (pendingJob && Date.now() - pendingJob.startedAt < 30 * 60000) void trackSentJob(pendingJob);
     else if (pendingJob) chrome.storage.local.remove("pendingJob");
     chrome.runtime.sendMessage({ type: "contentReady" }).catch(() => {});
   })();

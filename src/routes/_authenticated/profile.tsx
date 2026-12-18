@@ -146,16 +146,18 @@ function ProfilePage() {
 
       <RechargeCard payments={a.payments} />
       <Button asChild variant="outline" className="w-full"><Link to="/purchases"><Wallet className="size-4" /> কেনাকাটা ও লাইসেন্স ডেলিভারি</Link></Button>
-      <Button asChild variant="outline" className="w-full"><Link to="/portal"><MessageSquareText className="size-4" /> Portal · Credit-free উত্তর</Link></Button>
+      <Button asChild variant="outline" className="w-full"><Link to="/portal"><MessageSquareText className="size-4" /> Portal · ০ Shekh Pro ক্রেডিট</Link></Button>
 
       <LicenseCard licenses={a.licenses} balance={a.wallet.balance} />
 
       <Card icon={MessageSquareText} title={t("promptHistory")}>
+        <p className="mb-3 text-xs text-muted-foreground">AI summaries use the project AI Gateway and may use workspace AI credits. Older entries remain unchanged.</p>
         {a.prompts.length === 0 ? <p className="text-sm text-muted-foreground">{t("noPrompts")}</p> : (
           <ul className="max-h-80 space-y-2 overflow-y-auto">
             {a.prompts.map((p) => (
               <li key={p.id} className="rounded-2xl bg-card p-3 ring-1 ring-border">
                 <p className="line-clamp-3 whitespace-pre-wrap text-sm text-navy">{p.text}</p>
+                {p.summary && <p className="mt-2 rounded-xl bg-primary/5 p-2 text-xs text-primary"><strong>AI সারাংশ: </strong>{p.summary}</p>}
                 <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                   <span>{p.source} · {fmtDateTime(p.created_at)}</span>
                   <button className="inline-flex items-center gap-1 font-semibold text-primary" onClick={() => copy(p.text, "Prompt")}><Copy className="size-3" /> {t("copy")}</button>

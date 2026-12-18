@@ -1,11 +1,12 @@
-# Shekh Pro 2.11.2 — Prompt.txt for Lovable
+# Shekh Pro 2.11.3 — Prompt.txt for Lovable
 
-Write your request in Lovable's Ask Bar (it glows blue) and press the blue Prompt.txt button beside Send. All the text becomes a prompt.txt file and the message becomes "Shekhpro". Then press Lovable Send: a box loads 1–100% in 3 seconds and says "Script injected", then Shekh Pro tracks the job. There is no floating bubble on Lovable.
+Write your request in Lovable's Ask Bar (it glows blue) and press the blue Prompt.txt button beside Send. The extension attaches the request as prompt.txt, writes "Shekhpro", and presses Lovable Send once after checking the draft. If Lovable shows Chat mode, it selects Build when that menu is available. The 3-second status box says "Sent to Lovable"; the extension tracks completion after that. There is no floating bubble on Lovable.
 
 ## Credits
-- 2 Shekh Pro credits are charged once per Job ID, only after Lovable was seen working and then finished.
-- Not sent, file removed, or completion not detected → 0 Shekh Pro credits.
-- Lovable also uses its own credits. Browser extensions cannot read your Lovable credit balance — check it on lovable.dev.
+- 2 Shekh Pro credits are charged once only after the extension sees Lovable start, return idle, and show a new assistant reply.
+- If it is not sent or completion is not detected, no Shekh Pro credits are charged.
+- Lovable still controls its own editor credits. This extension cannot make Lovable usage zero, bypass a balance check, or read the Lovable balance.
+- New Prompt History summaries use the project's AI Gateway; this may use workspace AI credits. The summary includes the prompt and any reply the extension could read.
 
 ## Build it yourself (no compiler needed)
 The extension is plain JavaScript (Manifest V3). There is no build or compile step.
@@ -16,6 +17,6 @@ The extension is plain JavaScript (Manifest V3). There is no build or compile st
 1. Unzip shekh-pro-extension.zip (or use your folder from above).
 2. Open chrome://extensions and enable Developer mode.
 3. Click Load unpacked and choose the folder containing manifest.json.
-4. Reload lovable.dev, open Shekh Pro and activate your key.
+4. Reload lovable.dev. Click the Shekh Pro toolbar icon, enter your key in License activation, then press Activate key.
 
 The adapter finds Lovable's visible Ask Bar across common form and non-form layouts, including recognizable icon-only Send buttons, and never overwrites an existing draft or file. If the editor is generating, the blue glow remains and Prompt.txt stays disabled beside the labeled Stop control until Send returns. If the layout is unsupported, attach Prompt.txt manually. ZIP installs do not update automatically: download, unpack, reload the extension and reload the Lovable tab.
