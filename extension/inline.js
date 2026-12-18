@@ -131,7 +131,7 @@
     const lic = await license("status").catch(() => null);
     checking = false;
     if (!lic?.active) return showActivation();
-    if (!lic.unlimited && Number(lic.credits) < workflow.creditCost) { toast("Not enough Shekh Pro credits."); try { window.open("https://shekhpro.lovable.app/plan", "_blank"); } catch (_) {} return; }
+    if (!lic.unlimited && Number(lic.credits) < workflow.creditCost) { toast("Not enough Shekh Pro credits."); try { window.open("https://shekhpromt.lovable.app/plan", "_blank"); } catch (_) {} return; }
     try {
       if (typeof bridge.ensureBuild === "function" && !(await bridge.ensureBuild())) return toast("Could not select Build mode. Choose Build manually and try again.");
     } catch (_) { return toast("Could not select Build mode. Choose Build manually and try again."); }

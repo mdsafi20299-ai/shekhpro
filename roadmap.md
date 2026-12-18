@@ -163,4 +163,5 @@
 - [x] Add rounded blue light ring and polished Prompt.txt button.
 - [x] Open a server-verified license activation box before sending; preserve the draft.
 - [x] Verified activation success/failure, draft preservation, and exactly-once send in fixtures; rebuilt and byte-checked v2.11.4 ZIP (39 focused tests passed).
+- [x] Fix activation 404 by replacing the retired primary and secondary hosts with the current published site and stable project address; cover host permissions with regression tests.
 - [ ] Real Lovable verification waits for the owner’s signed-in editor and installed extension.

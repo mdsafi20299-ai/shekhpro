@@ -1,4 +1,4 @@
-const SITE = "https://shekhpro.lovable.app";
+const SITE = "https://shekhpromt.lovable.app";
 const DEFAULTS = { bubbleEnabled: true, bubblePosition: "bottom-right", theme: "dark", sound: true, autoOpen: false };
 const $ = (id) => document.getElementById(id);
 let activeTab = null;

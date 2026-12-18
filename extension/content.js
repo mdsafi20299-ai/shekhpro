@@ -60,7 +60,7 @@
   let engine = "lovable";
   // Out of credits → open the Buy Plan page.
   function maybeBuyPlan(msg) {
-    if (/credit|recharge|balance/i.test(msg || "")) { try { window.open("https://shekhpro.lovable.app/plan", "_blank"); } catch (_) {} }
+    if (/credit|recharge|balance/i.test(msg || "")) { try { window.open("https://shekhpromt.lovable.app/plan", "_blank"); } catch (_) {} }
   }
   async function licenseCall(action, extra = {}) {
     const result = await chrome.runtime.sendMessage({ type: "license", action, ...extra });

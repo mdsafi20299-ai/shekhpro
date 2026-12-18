@@ -18,7 +18,7 @@
     /** Shekh Pro credits are charged only after Lovable was seen working and then finished. */
     shouldCharge(outcome) { return outcome === "completed"; },
     jobId() { return "sp-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8); },
-    servers: { primary: "https://shekhpro.lovable.app", secondary: "https://project--b3f0420e-5246-48a7-b17d-99da206e483d.lovable.app" },
+    servers: { primary: "https://shekhpromt.lovable.app", secondary: "https://project--4490a23d-6fd7-41e9-9de0-a62577e8dc03.lovable.app" },
     serverOrder(choice) { return choice === "secondary" ? ["secondary", "primary"] : ["primary", "secondary"]; },
     shouldFailover(status) { return status === 0 || status === 404 || status >= 500; },
     promptFile(text) { return new File([new TextEncoder().encode(String(text))], "prompt.txt", { type: "text/plain;charset=utf-8" }); },

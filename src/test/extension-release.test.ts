@@ -11,6 +11,12 @@ describe("extension updates", () => {
   it("website version matches the packaged manifest", () => {
     expect(JSON.parse(readFileSync("extension/manifest.json", "utf8")).version).toBe(EXTENSION_VERSION);
   });
+  it("allows API requests to the current site and stable backup host", () => {
+    const manifest = JSON.parse(readFileSync("extension/manifest.json", "utf8")) as { host_permissions: string[] };
+    expect(manifest.host_permissions).toContain("https://shekhpromt.lovable.app/*");
+    expect(manifest.host_permissions).toContain("https://project--4490a23d-6fd7-41e9-9de0-a62577e8dc03.lovable.app/*");
+    expect(manifest.host_permissions).not.toContain("https://shekhpro.lovable.app/*");
+  });
   it("2.0.1 is newer than 2.0.0", () => { expect(isNewerVersion("2.0.1", "2.0.0")).toBe(true); expect(rules.newerVersion("2.0.1", "2.0.0")).toBe(true); });
   it("same version is not an update", () => expect(rules.newerVersion("2.0.0", "2.0.0")).toBe(false));
   it("2.0.0 is newer than 1.10.0 numerically", () => expect(rules.newerVersion("2.0.0", "1.10.0")).toBe(true));

@@ -1,7 +1,8 @@
 /** Current extension release shown on the website. Keep in sync with extension/manifest.json. */
-export const EXTENSION_VERSION = "2.11.4";
+export const EXTENSION_VERSION = "2.11.5";
 
 export const RELEASE_NOTES = [
+  "License activation now uses the live Shekh Pro website and a stable backup address, fixing the old-address 404. Prompt.txt keeps the rounded blue Ask Bar glow and blue pill styling.",
   "Prompt.txt now attaches and sends once after checking the draft; when Lovable shows Chat mode, the extension selects Build if that control is available.",
   "A rounded blue light ring and brighter Prompt.txt pill match the Ask Bar. Inactive keys open an on-screen activation box; activation keeps your draft unsent until you tap Prompt.txt again.",
   "A concise AI summary is added to new prompt history. The 2 Shekh Pro credit charge still follows the completion detector; Lovable editor credits cannot be disabled by an extension.",

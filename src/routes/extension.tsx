@@ -80,7 +80,7 @@ const PLATFORMS: { id: Platform; icon: typeof Monitor; title: string; badge: str
     id: "ios", icon: Apple, title: "iPhone / iOS", badge: "Website only for now",
     summary: "Safari can't load this ZIP. A Safari Web Extension needs an Apple app build and isn't available yet.",
     steps: [
-      "Open shekhpro.lovable.app in Safari.",
+      "Open shekhpromt.lovable.app in Safari.",
       "Tap Share → Add to Home Screen.",
       "Open Shekh Pro from your home screen to manage your key, credits, plans and history.",
     ],
@@ -104,7 +104,8 @@ const ACTIVATION = [
 ];
 
 const TROUBLESHOOTING = [
-  { q: "I don't see the blue glow or Prompt.txt button", a: "Install v2.11.3 or newer, then reload the Lovable tab. The glow marks the Ask Bar; Prompt.txt appears beside Send. If Lovable is generating, wait until Stop changes back to Send." },
+  { q: "I don't see the blue glow or Prompt.txt button", a: `Install v${EXTENSION_VERSION} or newer, then reload the Lovable tab. The glow marks the Ask Bar; Prompt.txt appears beside Send. If Lovable is generating, wait until Stop changes back to Send.` },
+  { q: "License activation shows 404 or Project not found", a: `Versions before 2.11.5 used a retired website address. Install v${EXTENSION_VERSION}, reload the extension and the Lovable tab, then activate again.` },
   { q: "“Manifest file is missing or unreadable”", a: "You selected the ZIP or the wrong folder. Unzip first, then choose the folder that contains manifest.json." },
   { q: "My key says it has no credits", a: "Each completed Prompt.txt job needs 2 Shekh Pro credits. Buy a plan or recharge from the Plan page. Lovable editor credits are separate and cannot be changed by this extension." },
   { q: "The key is used on another device", a: "Open Profile and press Deactivate device on that key, then activate it again here." },

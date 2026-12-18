@@ -2,15 +2,15 @@
   "manifest_version": 3,
   "name": "Shekh Pro \u2013 Prompt.txt for Lovable",
   "short_name": "Shekh Pro",
-  "version": "2.11.4",
+  "version": "2.11.5",
   "description": "Auto-sends a verified Prompt.txt draft and charges Shekh Pro only after completion is detected.",
   "permissions": [
     "storage"
   ],
   "host_permissions": [
     "https://lovable.dev/*",
-    "https://shekhpro.lovable.app/*",
-    "https://project--b3f0420e-5246-48a7-b17d-99da206e483d.lovable.app/*"
+    "https://shekhpromt.lovable.app/*",
+    "https://project--4490a23d-6fd7-41e9-9de0-a62577e8dc03.lovable.app/*"
   ],
   "background": {
     "service_worker": "background.js"
