@@ -4,7 +4,6 @@
   globalThis.__shekhProInlineInstalled = true;
   const bridge = globalThis.ShekhHostBridge, workflow = globalThis.ShekhWorkflow;
   if (!bridge || !workflow) return;
-  const MARK = "Shekhpro";
   let busy = false, checking = false, glowed = null, originalGlow = null;
 
   const btnHost = document.createElement("span");
@@ -143,7 +142,7 @@
     try {
       clear(c.input);
       await new Promise(r => setTimeout(r, 120));
-      await bridge.attach(file, { message: MARK });
+      await bridge.attach(file, { message: workflow.brandedMessage(prompt) });
       await bridge.send(file.name);
     } catch (e) {
       busy = false; button.disabled = false;

@@ -32,6 +32,7 @@ describe("Prompt.txt is sent through Lovable's Ask Bar", () => {
     const src = readFileSync("extension/inline.js", "utf8");
     expect(src).toContain("bridge.ensureBuild()");
     expect(src.indexOf("await bridge.attach(file,")).toBeGreaterThan(-1);
+    expect(src).toContain("message: workflow.brandedMessage(prompt)");
     expect(src.indexOf("await bridge.send(file.name)")).toBeGreaterThan(src.indexOf("await bridge.attach(file,"));
     expect(src).not.toContain("waitForUserSend(file.name)");
   });
