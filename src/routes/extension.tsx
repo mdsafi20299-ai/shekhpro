@@ -217,7 +217,7 @@ function ExtensionPage() {
           ))}
         </ol>
         <p className="mt-3 text-sm text-muted-foreground">
-          The Prompt.txt button attaches your full request as a real prompt.txt file and sends the verified draft once with “Shekhpro”. If Lovable shows Chat mode, the extension selects Build when it can identify that menu. The extension's History stores the reply when it can detect it and requests a short AI Gateway summary. Each verified completion charges 2 Shekh Pro credits once; unsent or unverified work is not charged. Lovable editor credits remain separate and may still be required. Gateway summaries may use workspace AI credits. Existing drafts are never overwritten. If the button is missing, install v2.11.3 or newer and reload lovable.dev. If the button cannot attach automatically, use Download TXT and attach the file manually.
+          The Prompt.txt button attaches your full request as a real prompt.txt file and sends the verified draft once with the screenshot-style italic “Shekh Pro ...” branded line and file instruction. If Lovable shows Chat mode, the extension selects Build when it can identify that menu. The extension's History stores the reply when it can detect it and requests a short AI Gateway summary. Each verified completion charges 2 Shekh Pro credits once; unsent or unverified work is not charged. Lovable editor credits remain separate and may still be required. Gateway summaries may use workspace AI credits. Existing drafts are never overwritten. If the button is missing, install v{EXTENSION_VERSION} or newer and reload lovable.dev. If the button cannot attach automatically, use Download TXT and attach the file manually.
         </p>
       </section>
 

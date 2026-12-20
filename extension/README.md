@@ -1,6 +1,6 @@
-# Shekh Pro 2.11.5 — Prompt.txt for Lovable
+# Shekh Pro 2.11.7 — Prompt.txt for Lovable
 
-Write your request in Lovable's Ask Bar (it glows blue) and press the blue Prompt.txt button beside Send. The extension attaches the request as prompt.txt, writes "Shekhpro", and presses Lovable Send once after checking the draft. If Lovable shows Chat mode, it selects Build when that menu is available. The 3-second status box says "Sent to Lovable"; the extension tracks completion after that. There is no floating bubble on Lovable.
+Write your request in Lovable's Ask Bar (it glows blue) and press the blue Prompt.txt button beside Send. The extension attaches the request as prompt.txt, sends the screenshot-style italic "Shekh Pro ..." branded line with the file instruction, and presses Lovable Send once after checking the draft. If Lovable shows Chat mode, it selects Build when that menu is available. The 3-second status box says "Sent to Lovable"; the extension tracks completion after that. There is no floating bubble on Lovable. Lovable controls the final message color; the extension requests italic Markdown formatting.
 
 ## Credits
 - 2 Shekh Pro credits are charged once only after the extension sees Lovable start, return idle, and show a new assistant reply.

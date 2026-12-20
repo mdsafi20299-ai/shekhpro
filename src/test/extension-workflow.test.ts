@@ -56,10 +56,10 @@ describe("Prompt.txt is sent through Lovable's Ask Bar", () => {
     expect(r.shouldCharge("unverified")).toBe(false);
     expect(r.shouldCharge("cancelled")).toBe(false);
   });
-  it("Lovable message starts with Shekh Pro ... and the file instruction", () => {
+  it("Lovable message starts with the italic Shekh Pro ... brand line and keeps the file instruction", () => {
     const r = rules as unknown as { brandedMessage: (p: string) => string };
     const msg = r.brandedMessage("Build a login page");
-    expect(msg.startsWith("Shekh Pro ...\nPowered by Shekh Pro Extension")).toBe(true);
+    expect(msg.startsWith("*Shekh Pro ...*\nPowered by Shekh Pro Extension")).toBe(true);
     expect(msg).toContain("Carry out what is required in the file.");
     expect(msg).not.toContain("Lovable Zone");
   });

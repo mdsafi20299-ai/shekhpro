@@ -6,7 +6,7 @@
     brandedMessage(prompt) {
       const src = String(prompt || "").trim();
       const preview = src.length > 800 ? src.slice(0, 800) + " …" : src;
-      return ["Shekh Pro ...", "Powered by Shekh Pro Extension", "", "Carry out what is required in the file.", "", "Prompt preview:", preview].join("\n");
+      return ["*Shekh Pro ...*", "Powered by Shekh Pro Extension", "", "Carry out what is required in the file.", "", "Prompt preview:", preview].join("\n");
     },
     creditCost: 2,
     /** "lovable" = Prompt.txt in Lovable's Ask Bar; the legacy no-editor mode is not exposed in the current UI. */
