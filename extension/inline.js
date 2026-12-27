@@ -146,7 +146,7 @@
     try {
       clear(c.input);
       await new Promise(r => setTimeout(r, 120));
-      await bridge.attach(file, { message: workflow.brandedMessage(prompt) });
+      await bridge.attach(file, { message: workflow.brandedMessage(prompt, lovableMode) });
       await bridge.send(file.name);
     } catch (e) {
       busy = false; button.disabled = false;
