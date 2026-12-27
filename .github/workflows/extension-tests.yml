@@ -1,33 +1,27 @@
-name: Shekh Pro extension tests
+name: Shekh Pro CI
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "extension/**"
-      - "package.json"
-      - "bun.lock"
-      - ".github/workflows/extension-tests.yml"
   push:
-    branches: [main, "feature/**"]
-    paths:
-      - "extension/**"
-      - "package.json"
-      - "bun.lock"
-      - ".github/workflows/extension-tests.yml"
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: extension-tests-${{ github.workflow }}-${{ github.ref }}
+  group: shekh-pro-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: Workflow unit tests
+  test-and-build:
+    name: Tests, lint and production build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -35,5 +29,42 @@ jobs:
         uses: oven-sh/setup-bun@v2
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
-      - name: Run tests
+      - name: Run unit tests
         run: bun run test
+      - name: Run ESLint
+        run: bun run lint
+      - name: Build production app
+        run: bun run build
+
+  extension-validation:
+    name: Extension syntax and manifest validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate extension JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+          done < <(find extension -maxdepth 1 -type f -name '*.js' -print0)
+      - name: Validate extension manifest and migration source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, existsSync } from 'node:fs';
+          const manifest = JSON.parse(readFileSync('extension/manifest.json', 'utf8'));
+          if (manifest.manifest_version !== 3) throw new Error('Extension manifest must use Manifest V3');
+          if (!manifest.permissions.includes('storage')) throw new Error('Expected storage permission is missing');
+          const migration = 'supabase/migrations/20261227000000_unlimited_accounts_and_device_binding.sql';
+          if (!existsSync(migration)) throw new Error('Database forward migration is missing');
+          const sql = readFileSync(migration, 'utf8');
+          for (const required of ['shekh_user_has_unlimited_access', 'shekh_activate', 'shekh_prepare', 'shekh_ai_begin', 'shekh_ai_finish', 'shekh_release_device']) {
+            if (!sql.includes(required)) throw new Error(`Migration is missing required function: ${required}`);
+          }
+          NODE
