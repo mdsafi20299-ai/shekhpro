@@ -11,6 +11,7 @@
     creditCost: 2,
     /** "lovable" = Prompt.txt in Lovable's Ask Bar; the legacy no-editor mode is not exposed in the current UI. */
     engines: ["lovable", "shekh"],
+    lovableMode(value) { return ["build", "plan", "chat"].includes(String(value || "").toLowerCase()) ? String(value).toLowerCase() : "build"; },
     engine(value) { return value === "shekh" ? "shekh" : "lovable"; },
     /** Lovable editor credits: zero only when no editor request is sent; otherwise the extension cannot read the amount. */
     lovableCreditsUsed(engine) { return engine === "shekh" ? 0 : null; },
