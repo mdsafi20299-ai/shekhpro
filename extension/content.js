@@ -75,6 +75,7 @@
     $(".sp-credit").textContent = license.active
       ? (license.unlimited ? "Credits: UNLIMITED" : `Credits: ${license.credits} / ${license.initialCredits}`)
       : "License activation";
+    if (typeof applyEngineText === "function") applyEngineText();
   }
   // ---------------------------------------------------------------- UI
   const host = document.createElement("div");
