@@ -83,6 +83,7 @@
     const label = raw.toLowerCase().replace(/[▾⌄⌄]/g, "").trim();
     if (/^build(?:\s+mode)?$/.test(label)) return "build";
     if (/^chat(?:\s+mode)?$/.test(label)) return "chat";
+    if (/^plan(?:\\s+mode)?$/.test(label)) return "plan";
     return "";
   }
   /** Select and verify the exact visible Lovable mode; never guess when controls are ambiguous. */
