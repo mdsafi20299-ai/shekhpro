@@ -72,7 +72,9 @@
   function updateLicense() {
     $(".sp-activation").hidden = !!license.active;
     $(".sp-workspace").hidden = !license.active;
-    $(".sp-credit").textContent = license.active ? `Credits: ${license.credits} / ${license.initialCredits}` : "License activation";
+    $(".sp-credit").textContent = license.active
+      ? (license.unlimited ? "Credits: UNLIMITED" : `Credits: ${license.credits} / ${license.initialCredits}`)
+      : "License activation";
   }
   // ---------------------------------------------------------------- UI
   const host = document.createElement("div");
@@ -564,7 +566,9 @@
     const bn = lang === "bn";
     $(".sp-credit-safe").textContent = engine === "shekh"
       ? (bn ? "Shekh Pro উত্তর এখানে দেবে · Lovable editor-এ পাঠানো হয় না · Gateway usage workspace-এ হতে পারে" : "Shekh Pro answers here · nothing is sent to the Lovable editor · Gateway use may appear in workspace usage")
-      : (bn ? "Shekh Pro → Lovable · কাজ শেষ হলে ২ Shekh Pro ক্রেডিট কাটবে · Lovable-ও নিজের ক্রেডিট নেয়" : "Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done · Lovable also uses its own credits");
+      : license.unlimited
+        ? (bn ? "Shekh Pro → Lovable · Shekh Pro ক্রেডিট UNLIMITED · Lovable-এর নিজস্ব ক্রেডিট/বিলিং আলাদা" : "Shekh Pro → Lovable · UNLIMITED Shekh Pro credits · Lovable's own credits and billing still apply")
+        : (bn ? "Shekh Pro → Lovable · কাজ শেষ হলে ২ Shekh Pro ক্রেডিট কাটবে · Lovable-ও নিজের ক্রেডিট নেয়" : "Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done · Lovable also uses its own credits");
     $(".sp-sub").textContent = engine === "shekh" ? "Shekh Pro · Internal AI" : T().sub;
     $(".sp-send-label").textContent = engine === "shekh" ? (bn ? "পাঠান" : "Send") : "Prompt.txt";
     sendBtn.setAttribute("aria-label", engine === "shekh" ? "Send to Shekh Pro Internal AI" : "Send Prompt.txt to Lovable");
@@ -638,7 +642,13 @@
     try {
       await licenseCall("prepare", { requestId: job.requestId, text: job.text });
       await licenseCall("status").catch(() => {});
-      await finish("Completed", "2 credits", lang === "bn" ? "কাজ সম্পন্ন · ২ Shekh Pro ক্রেডিট কাটা হয়েছে" : "Completed · 2 Shekh Pro credits charged");
+      await finish(
+        "Completed",
+        license.unlimited ? "UNLIMITED" : "2 credits",
+        license.unlimited
+          ? (lang === "bn" ? "কাজ সম্পন্ন · Shekh Pro unlimited entitlement · কোনো Shekh Pro ক্রেডিট কাটা হয়নি" : "Completed · Shekh Pro unlimited entitlement · no Shekh Pro credits charged")
+          : (lang === "bn" ? "কাজ সম্পন্ন · ২ Shekh Pro ক্রেডিট কাটা হয়েছে" : "Completed · 2 Shekh Pro credits charged")
+      );
     } catch (e) {
       maybeBuyPlan(e.message);
       await finish("Completed", "Charge failed", (lang === "bn" ? "কাজ সম্পন্ন · ক্রেডিট কাটা যায়নি: " : "Completed · credit charge failed: ") + e.message);
