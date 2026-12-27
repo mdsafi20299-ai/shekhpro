@@ -55,7 +55,8 @@
   }
 
   let license = { active: false };
-  let mode = "build";
+  let mode = "code"; // task preset: code, bugfix, or prompt
+  let lovableMode = "build"; // actual Lovable editor mode: build, plan, or chat
   let prepared = null;
   let engine = "lovable";
   // Out of credits → open the Buy Plan page.
@@ -135,7 +136,7 @@
               </button>
             </div>
           </form>
-          <div class="sp-modes"><button type="button" data-mode="build" aria-pressed="true">◈ Build</button><button type="button" data-mode="plan" aria-pressed="false">▦ Plan</button><button type="button" data-mode="code" aria-pressed="false">⌘ Code</button><button type="button" data-mode="bugfix" aria-pressed="false">🐞 Bug Fix</button><button type="button" data-mode="prompt" aria-pressed="false">✎ Prompt</button></div>
+          <div class="sp-modes" role="group" aria-label="Lovable editor mode"><button type="button" data-lovable-mode="build" aria-pressed="true">◈ Build</button><button type="button" data-lovable-mode="plan" aria-pressed="false">▦ Plan</button><button type="button" data-lovable-mode="chat" aria-pressed="false">☰ Chat</button></div><div class="sp-modes sp-task-modes" role="group" aria-label="Prompt task"><button type="button" data-mode="code" aria-pressed="true">⌘ Code</button><button type="button" data-mode="bugfix" aria-pressed="false">🐞 Bug Fix</button><button type="button" data-mode="prompt" aria-pressed="false">✎ Prompt</button></div>
           <div class="sp-foot">
             <span class="sp-foot-note">Shekh Pro · Prompt.txt → sent to Lovable</span>
             <button type="button" class="sp-link sp-manual">Copy prompt</button>
@@ -585,8 +586,8 @@
         maybeBuyPlan("Insufficient credits");
         return showToast(lang === "bn" ? "আগে Shekh Pro কী চালু করুন।" : "Activate your Shekh Pro key first.");
       }
-      if (globalThis.ShekhHostBridge.ensureBuild && !(await globalThis.ShekhHostBridge.ensureBuild())) {
-        return showToast(lang === "bn" ? "Build mode বেছে নেওয়া যায়নি। Build নির্বাচন করে আবার চেষ্টা করুন।" : "Could not select Build mode. Choose Build and try again.");
+      if (globalThis.ShekhHostBridge.ensureMode && !(await globalThis.ShekhHostBridge.ensureMode(lovableMode))) {
+        return showToast(lang === "bn" ? "Lovable মোড নির্বাচন করা যায়নি। সঠিক মোড নিজে নির্বাচন করে আবার চেষ্টা করুন।" : "Could not verify the selected Lovable mode. Choose it manually and try again.");
       }
       await preparePrompt();
     } catch (e) { return showToast(e.message); }
@@ -743,6 +744,16 @@
     catch(e) { const m = /invalid|redeemed|not found/i.test(e.message) ? "Invalid license key" : e.message; showToast(m); $(".sp-act-msg").textContent = m; maybeBuyPlan(e.message); } finally { btn.disabled = false; }
   });
   for (const theme of ["light", "dark"]) $(".sp-" + theme).addEventListener("click", () => chrome.storage.local.set({ settings: { ...settings, theme } }));
+  function setLovableMode(next) {
+    if (sending) return;
+    const target = ["build", "plan", "chat"].includes(next) ? next : "build";
+    lovableMode = target;
+    shadow.querySelectorAll("[data-lovable-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lovableMode === target)));
+    chrome.storage.local.set({ lovableMode: target });
+    status((lang === "bn" ? "Lovable মোড: " : "Lovable mode: ") + target.toUpperCase());
+  }
+  shadow.querySelectorAll("[data-lovable-mode]").forEach(btn => btn.addEventListener("click", () => setLovableMode(btn.dataset.lovableMode)));
+
   function setMode(next) {
     if (sending || !shadow.querySelector(`[data-mode="${next}"]`)) return;
     mode = next; resetPreparation();
@@ -898,8 +909,10 @@
 
   // ---------------------------------------------------------------- boot
   (async () => {
-    const data = await chrome.storage.local.get("settings");
+    const data = await chrome.storage.local.get(["settings", "lovableMode"]);
     settings = { ...DEFAULTS, ...(data.settings || {}) };
+    lovableMode = ["build", "plan", "chat"].includes(data.lovableMode) ? data.lovableMode : "build";
+    shadow.querySelectorAll("[data-lovable-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lovableMode === lovableMode)));
     mount();
     applySettings();
     updateTarget();
