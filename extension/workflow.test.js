@@ -4,6 +4,14 @@ import "./workflow.js";
 const W = globalThis.ShekhWorkflow;
 
 describe("Shekh Pro workflow safety and LAST ZONE migration compatibility", () => {
+  it("accepts only explicit Lovable Build, Plan, and Chat modes", () => {
+    expect(W.lovableMode("build")).toBe("build");
+    expect(W.lovableMode("plan")).toBe("plan");
+    expect(W.lovableMode("chat")).toBe("chat");
+    for (const invalid of ["", "unknown", "free-build", null, 7]) {
+      expect(W.lovableMode(invalid)).toBe("build");
+    }
+  });
   it("requires the exact prepared Prompt.txt draft before sending", () => {
     const prepared = { engine: "lovable", text: "Build the page", file: { name: "prompt.txt" } };
     expect(W.canSend(prepared, "Build the page", false)).toBe(true);
