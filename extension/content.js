@@ -911,7 +911,7 @@
   (async () => {
     const data = await chrome.storage.local.get(["settings", "lovableMode"]);
     settings = { ...DEFAULTS, ...(data.settings || {}) };
-    lovableMode = ["build", "plan", "chat"].includes(data.lovableMode) ? data.lovableMode : "build";
+    lovableMode = workflow.lovableMode(data.lovableMode);
     shadow.querySelectorAll("[data-lovable-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lovableMode === lovableMode)));
     mount();
     applySettings();
