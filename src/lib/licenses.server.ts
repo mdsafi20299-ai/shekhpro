@@ -18,6 +18,19 @@ export async function hashSecret(text: string) {
   return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
 }
 
+/**
+ * The database entitlement RPC is authoritative when available. The legacy
+ * trial flag is only a compatibility fallback for deployments before migration.
+ */
+export function resolveUnlimitedEntitlement(
+  entitlement: { error?: unknown; data?: unknown },
+  legacyTrialKind?: string | null,
+) {
+  return entitlement.error
+    ? legacyTrialKind === "unlimited"
+    : entitlement.data === true;
+}
+
 type Db = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 
 /** Dashboard details shown in the extension popup. Credits always come from the database. */
@@ -35,10 +48,7 @@ async function dashboard(db: Db, deviceHash: string) {
       db.rpc("shekh_user_has_unlimited_access", { p_user_id: data.owner_user_id }),
     ]);
     if (wallet.error) throw new Error("Could not sync account credits.");
-    // Keep older deployments readable until the forward database migration is applied.
-    const unlimited = entitlement.error
-      ? trial.data?.kind === "unlimited"
-      : entitlement.data === true || trial.data?.kind === "unlimited";
+    const unlimited = resolveUnlimitedEntitlement(entitlement, trial.data?.kind);
     return {
       active: true, label: data.code_label, account: true,
       credits: wallet.data?.balance ?? 0, initialCredits: wallet.data?.total_received ?? 0, usedCredits: wallet.data?.total_used ?? 0,
