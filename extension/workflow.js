@@ -12,7 +12,7 @@
         chat: "Answer in Lovable Chat mode with guidance or code examples. Do not claim that project files were changed or that a Build was executed.",
       };
       const instruction = instructions[this.lovableMode(mode)];
-      return ["*Shekh Pro ...*", "Powered by Shekh Pro Extension", "", instruction, "", "Prompt preview:", preview].join("\\n");
+      return ["*Shekh Pro ...*", "Powered by Shekh Pro Extension", "", instruction, "", "Prompt preview:", preview].join("\n");
     },
     creditCost: 2,
     /** "lovable" = Prompt.txt in Lovable's Ask Bar; the legacy no-editor mode is not exposed in the current UI. */
