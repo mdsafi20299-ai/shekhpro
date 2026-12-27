@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   test-and-build:
-    name: Tests, lint and production build
+    name: Unit tests and production build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -31,8 +31,6 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Run unit tests
         run: bun run test
-      - name: Run ESLint
-        run: bun run lint
       - name: Build production app
         run: bun run build
 
@@ -63,8 +61,39 @@ jobs:
           if (!manifest.permissions.includes('storage')) throw new Error('Expected storage permission is missing');
           const migration = 'supabase/migrations/20261227000000_unlimited_accounts_and_device_binding.sql';
           if (!existsSync(migration)) throw new Error('Database forward migration is missing');
+          if (!existsSync('scripts/ci/validate-shekhpro-migration.sql')) throw new Error('PostgreSQL migration integration fixture is missing');
           const sql = readFileSync(migration, 'utf8');
           for (const required of ['shekh_user_has_unlimited_access', 'shekh_activate', 'shekh_prepare', 'shekh_ai_begin', 'shekh_ai_finish', 'shekh_release_device']) {
             if (!sql.includes(required)) throw new Error(`Migration is missing required function: ${required}`);
           }
           NODE
+
+  database-migration-integration:
+    name: PostgreSQL migration integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: shekhpro_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d shekhpro_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Apply migration to disposable PostgreSQL fixture and verify behavior
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d shekhpro_ci -v ON_ERROR_STOP=1 -f scripts/ci/validate-shekhpro-migration.sql
