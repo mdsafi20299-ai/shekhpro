@@ -1,0 +1,39 @@
+name: Shekh Pro extension tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "extension/**"
+      - "package.json"
+      - "bun.lock"
+      - ".github/workflows/extension-tests.yml"
+  push:
+    branches: [main, "feature/**"]
+    paths:
+      - "extension/**"
+      - "package.json"
+      - "bun.lock"
+      - ".github/workflows/extension-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: extension-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Workflow unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Run tests
+        run: bun run test
