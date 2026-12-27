@@ -55,7 +55,8 @@
   }
 
   let license = { active: false };
-  let mode = "build";
+  let mode = "code"; // task preset: code, bugfix, or prompt
+  let lovableMode = "build"; // actual Lovable editor mode: build, plan, or chat
   let prepared = null;
   let engine = "lovable";
   // Out of credits → open the Buy Plan page.
@@ -72,7 +73,10 @@
   function updateLicense() {
     $(".sp-activation").hidden = !!license.active;
     $(".sp-workspace").hidden = !license.active;
-    $(".sp-credit").textContent = license.active ? `Credits: ${license.credits} / ${license.initialCredits}` : "License activation";
+    $(".sp-credit").textContent = license.active
+      ? (license.unlimited ? "Credits: UNLIMITED" : `Credits: ${license.credits} / ${license.initialCredits}`)
+      : "License activation";
+    if (typeof applyEngineText === "function") applyEngineText();
   }
   // ---------------------------------------------------------------- UI
   const host = document.createElement("div");
@@ -132,7 +136,7 @@
               </button>
             </div>
           </form>
-          <div class="sp-modes"><button type="button" data-mode="build" aria-pressed="true">◈ Build</button><button type="button" data-mode="plan" aria-pressed="false">▦ Plan</button><button type="button" data-mode="code" aria-pressed="false">⌘ Code</button><button type="button" data-mode="bugfix" aria-pressed="false">🐞 Bug Fix</button><button type="button" data-mode="prompt" aria-pressed="false">✎ Prompt</button></div>
+          <div class="sp-modes" role="group" aria-label="Lovable editor mode"><button type="button" data-lovable-mode="build" aria-pressed="true">◈ Build</button><button type="button" data-lovable-mode="plan" aria-pressed="false">▦ Plan</button><button type="button" data-lovable-mode="chat" aria-pressed="false">☰ Chat</button></div><div class="sp-modes sp-task-modes" role="group" aria-label="Prompt task"><button type="button" data-mode="code" aria-pressed="true">⌘ Code</button><button type="button" data-mode="bugfix" aria-pressed="false">🐞 Bug Fix</button><button type="button" data-mode="prompt" aria-pressed="false">✎ Prompt</button></div>
           <div class="sp-foot">
             <span class="sp-foot-note">Shekh Pro · Prompt.txt → sent to Lovable</span>
             <button type="button" class="sp-link sp-manual">Copy prompt</button>
@@ -564,7 +568,9 @@
     const bn = lang === "bn";
     $(".sp-credit-safe").textContent = engine === "shekh"
       ? (bn ? "Shekh Pro উত্তর এখানে দেবে · Lovable editor-এ পাঠানো হয় না · Gateway usage workspace-এ হতে পারে" : "Shekh Pro answers here · nothing is sent to the Lovable editor · Gateway use may appear in workspace usage")
-      : (bn ? "Shekh Pro → Lovable · কাজ শেষ হলে ২ Shekh Pro ক্রেডিট কাটবে · Lovable-ও নিজের ক্রেডিট নেয়" : "Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done · Lovable also uses its own credits");
+      : license.unlimited
+        ? (bn ? "Shekh Pro → Lovable · Shekh Pro ক্রেডিট UNLIMITED · Lovable-এর নিজস্ব ক্রেডিট/বিলিং আলাদা" : "Shekh Pro → Lovable · UNLIMITED Shekh Pro credits · Lovable's own credits and billing still apply")
+        : (bn ? "Shekh Pro → Lovable · কাজ শেষ হলে ২ Shekh Pro ক্রেডিট কাটবে · Lovable-ও নিজের ক্রেডিট নেয়" : "Shekh Pro → Lovable · 2 Shekh Pro credits after the work is done · Lovable also uses its own credits");
     $(".sp-sub").textContent = engine === "shekh" ? "Shekh Pro · Internal AI" : T().sub;
     $(".sp-send-label").textContent = engine === "shekh" ? (bn ? "পাঠান" : "Send") : "Prompt.txt";
     sendBtn.setAttribute("aria-label", engine === "shekh" ? "Send to Shekh Pro Internal AI" : "Send Prompt.txt to Lovable");
@@ -580,8 +586,8 @@
         maybeBuyPlan("Insufficient credits");
         return showToast(lang === "bn" ? "আগে Shekh Pro কী চালু করুন।" : "Activate your Shekh Pro key first.");
       }
-      if (globalThis.ShekhHostBridge.ensureBuild && !(await globalThis.ShekhHostBridge.ensureBuild())) {
-        return showToast(lang === "bn" ? "Build mode বেছে নেওয়া যায়নি। Build নির্বাচন করে আবার চেষ্টা করুন।" : "Could not select Build mode. Choose Build and try again.");
+      if (globalThis.ShekhHostBridge.ensureMode && !(await globalThis.ShekhHostBridge.ensureMode(lovableMode))) {
+        return showToast(lang === "bn" ? "Lovable মোড নির্বাচন করা যায়নি। সঠিক মোড নিজে নির্বাচন করে আবার চেষ্টা করুন।" : "Could not verify the selected Lovable mode. Choose it manually and try again.");
       }
       await preparePrompt();
     } catch (e) { return showToast(e.message); }
@@ -596,7 +602,7 @@
     const step = k => status((lang === "bn" ? steps[k][1] : steps[k][0]) + " · " + jobId);
     setSending(true);
     try {
-      await globalThis.ShekhHostBridge.attach(request.file, { message: workflow.brandedMessage(request.text), onStatus: step });
+      await globalThis.ShekhHostBridge.attach(request.file, { message: workflow.brandedMessage(request.text, lovableMode), onStatus: step });
       step("sending");
       await globalThis.ShekhHostBridge.send(request.file.name);
     } catch (e) {
@@ -638,7 +644,13 @@
     try {
       await licenseCall("prepare", { requestId: job.requestId, text: job.text });
       await licenseCall("status").catch(() => {});
-      await finish("Completed", "2 credits", lang === "bn" ? "কাজ সম্পন্ন · ২ Shekh Pro ক্রেডিট কাটা হয়েছে" : "Completed · 2 Shekh Pro credits charged");
+      await finish(
+        "Completed",
+        license.unlimited ? "UNLIMITED" : "2 credits",
+        license.unlimited
+          ? (lang === "bn" ? "কাজ সম্পন্ন · Shekh Pro unlimited entitlement · কোনো Shekh Pro ক্রেডিট কাটা হয়নি" : "Completed · Shekh Pro unlimited entitlement · no Shekh Pro credits charged")
+          : (lang === "bn" ? "কাজ সম্পন্ন · ২ Shekh Pro ক্রেডিট কাটা হয়েছে" : "Completed · 2 Shekh Pro credits charged")
+      );
     } catch (e) {
       maybeBuyPlan(e.message);
       await finish("Completed", "Charge failed", (lang === "bn" ? "কাজ সম্পন্ন · ক্রেডিট কাটা যায়নি: " : "Completed · credit charge failed: ") + e.message);
@@ -732,6 +744,16 @@
     catch(e) { const m = /invalid|redeemed|not found/i.test(e.message) ? "Invalid license key" : e.message; showToast(m); $(".sp-act-msg").textContent = m; maybeBuyPlan(e.message); } finally { btn.disabled = false; }
   });
   for (const theme of ["light", "dark"]) $(".sp-" + theme).addEventListener("click", () => chrome.storage.local.set({ settings: { ...settings, theme } }));
+  function setLovableMode(next) {
+    if (sending) return;
+    const target = ["build", "plan", "chat"].includes(next) ? next : "build";
+    lovableMode = target;
+    shadow.querySelectorAll("[data-lovable-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lovableMode === target)));
+    chrome.storage.local.set({ lovableMode: target });
+    status((lang === "bn" ? "Lovable মোড: " : "Lovable mode: ") + target.toUpperCase());
+  }
+  shadow.querySelectorAll("[data-lovable-mode]").forEach(btn => btn.addEventListener("click", () => setLovableMode(btn.dataset.lovableMode)));
+
   function setMode(next) {
     if (sending || !shadow.querySelector(`[data-mode="${next}"]`)) return;
     mode = next; resetPreparation();
@@ -887,8 +909,10 @@
 
   // ---------------------------------------------------------------- boot
   (async () => {
-    const data = await chrome.storage.local.get("settings");
+    const data = await chrome.storage.local.get(["settings", "lovableMode"]);
     settings = { ...DEFAULTS, ...(data.settings || {}) };
+    lovableMode = workflow.lovableMode(data.lovableMode);
+    shadow.querySelectorAll("[data-lovable-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lovableMode === lovableMode)));
     mount();
     applySettings();
     updateTarget();

@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Shekh Pro \u2013 Prompt.txt for Lovable",
   "short_name": "Shekh Pro",
-  "version": "2.11.7",
-  "description": "Auto-sends a verified Prompt.txt draft and charges Shekh Pro only after completion is detected.",
+  "version": "2.12.0",
+  "description": "Sends verified Prompt.txt drafts in the selected Lovable Build, Plan, or Chat mode and charges Shekh Pro only after completion is detected.",
   "permissions": [
     "storage"
   ],

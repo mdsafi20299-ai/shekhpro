@@ -131,9 +131,13 @@
     checking = false;
     if (!lic?.active) return showActivation();
     if (!lic.unlimited && Number(lic.credits) < workflow.creditCost) { toast("Not enough Shekh Pro credits."); try { window.open("https://shekhpromt.lovable.app/plan", "_blank"); } catch (_) {} return; }
+    const savedMode = await chrome.storage.local.get("lovableMode");
+    const lovableMode = workflow.lovableMode(savedMode.lovableMode);
     try {
-      if (typeof bridge.ensureBuild === "function" && !(await bridge.ensureBuild())) return toast("Could not select Build mode. Choose Build manually and try again.");
-    } catch (_) { return toast("Could not select Build mode. Choose Build manually and try again."); }
+      if (typeof bridge.ensureMode !== "function" || !(await bridge.ensureMode(lovableMode))) {
+        return toast("Could not verify " + lovableMode.toUpperCase() + " mode. Choose it manually and try again.");
+      }
+    } catch (_) { return toast("Could not verify " + lovableMode.toUpperCase() + " mode. Choose it manually and try again."); }
     c = bridge.composer();
     if (!c || text(c.input).trim() !== prompt) return toast("The Ask Bar changed. Review your draft and try again.");
     busy = true; button.disabled = true;
@@ -142,7 +146,7 @@
     try {
       clear(c.input);
       await new Promise(r => setTimeout(r, 120));
-      await bridge.attach(file, { message: workflow.brandedMessage(prompt) });
+      await bridge.attach(file, { message: workflow.brandedMessage(prompt, lovableMode) });
       await bridge.send(file.name);
     } catch (e) {
       busy = false; button.disabled = false;

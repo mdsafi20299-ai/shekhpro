@@ -18,6 +18,19 @@ export async function hashSecret(text: string) {
   return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
 }
 
+/**
+ * The database entitlement RPC is authoritative when available. The legacy
+ * trial flag is only a compatibility fallback for deployments before migration.
+ */
+export function resolveUnlimitedEntitlement(
+  entitlement: { error?: unknown; data?: unknown },
+  legacyTrialKind?: string | null,
+) {
+  return entitlement.error
+    ? legacyTrialKind === "unlimited"
+    : entitlement.data === true;
+}
+
 type Db = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 
 /** Dashboard details shown in the extension popup. Credits always come from the database. */
@@ -29,15 +42,17 @@ async function dashboard(db: Db, deviceHash: string) {
   if (!data || data.status !== "active") return { active: false, ...update };
   const deviceInfo = { name: data.device_name, browser: data.device_browser, platform: data.device_platform, activatedAt: data.activated_at, lastActiveAt: data.last_active_at };
   if (data.owner_user_id) {
-    const [wallet, trial] = await Promise.all([
+    const [wallet, trial, entitlement] = await Promise.all([
       db.from("account_wallets").select("balance,total_received,total_used").eq("user_id", data.owner_user_id).maybeSingle(),
       db.from("account_trials").select("kind,expires_at").eq("user_id", data.owner_user_id).maybeSingle(),
+      db.rpc("shekh_user_has_unlimited_access", { p_user_id: data.owner_user_id }),
     ]);
     if (wallet.error) throw new Error("Could not sync account credits.");
+    const unlimited = resolveUnlimitedEntitlement(entitlement, trial.data?.kind);
     return {
       active: true, label: data.code_label, account: true,
       credits: wallet.data?.balance ?? 0, initialCredits: wallet.data?.total_received ?? 0, usedCredits: wallet.data?.total_used ?? 0,
-      expiresAt: trial.data?.kind === "unlimited" ? null : trial.data?.expires_at ?? null, unlimited: trial.data?.kind === "unlimited",
+      expiresAt: unlimited ? null : trial.data?.expires_at ?? null, unlimited,
       device: deviceInfo, ...update,
     };
   }

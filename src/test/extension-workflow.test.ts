@@ -30,9 +30,9 @@ describe("Prompt.txt is sent through Lovable's Ask Bar", () => {
   });
   it("Ask Bar Prompt.txt now auto-selects Build when possible and sends once without waiting for manual Send", () => {
     const src = readFileSync("extension/inline.js", "utf8");
-    expect(src).toContain("bridge.ensureBuild()");
+    expect(src).toContain("bridge.ensureMode(lovableMode)");
     expect(src.indexOf("await bridge.attach(file,")).toBeGreaterThan(-1);
-    expect(src).toContain("message: workflow.brandedMessage(prompt)");
+    expect(src).toContain("message: workflow.brandedMessage(prompt, lovableMode)");
     expect(src.indexOf("await bridge.send(file.name)")).toBeGreaterThan(src.indexOf("await bridge.attach(file,"));
     expect(src).not.toContain("waitForUserSend(file.name)");
   });
@@ -48,7 +48,7 @@ describe("Prompt.txt is sent through Lovable's Ask Bar", () => {
     expect(src).not.toContain('data-engine="shekh"');
     expect(src).not.toContain('type: "ai", action: "run"');
   });
-  it("extension has no chat mode", () => expect(readFileSync("extension/content.js", "utf8")).not.toContain('data-mode="chat"'));
+  it("extension exposes explicit Lovable Build, Plan, and Chat modes", () => { const src = readFileSync("extension/content.js", "utf8"); expect(src).toContain('data-lovable-mode="build"'); expect(src).toContain('data-lovable-mode="plan"'); expect(src).toContain('data-lovable-mode="chat"'); });
   it("charges 2 Shekh Pro credits only after Lovable completed", () => {
     const r = rules as unknown as { creditCost: number; shouldCharge: (o: string) => boolean };
     expect(r.creditCost).toBe(2);
@@ -60,7 +60,7 @@ describe("Prompt.txt is sent through Lovable's Ask Bar", () => {
     const r = rules as unknown as { brandedMessage: (p: string) => string };
     const msg = r.brandedMessage("Build a login page");
     expect(msg.startsWith("*Shekh Pro ...*\nPowered by Shekh Pro Extension")).toBe(true);
-    expect(msg).toContain("Carry out what is required in the file.");
+    expect(msg).toContain("Implement the requested project changes in Lovable Build mode.");
     expect(msg).not.toContain("Lovable Zone");
   });
   it("blocks submitting the same message twice", () => {

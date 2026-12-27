@@ -83,34 +83,43 @@
     const label = raw.toLowerCase().replace(/[▾⌄⌄]/g, "").trim();
     if (/^build(?:\s+mode)?$/.test(label)) return "build";
     if (/^chat(?:\s+mode)?$/.test(label)) return "chat";
+    if (/^plan(?:\\s+mode)?$/.test(label)) return "plan";
     return "";
   }
-  /** Switch Lovable's visible Chat selector to Build when that choice is available. */
-  async function ensureBuild({ doc = document, timeout = 3000 } = {}) {
+  /** Select and verify the exact visible Lovable mode; never guess when controls are ambiguous. */
+  async function ensureMode(target = "build", { doc = document, timeout = 3000 } = {}) {
+    const desired = ["build", "chat", "plan"].includes(String(target).toLowerCase()) ? String(target).toLowerCase() : "build";
     const current = composer(doc);
     if (!current) return false;
     const controls = [...current.scope.querySelectorAll('button, [role="button"]')].filter(el => visible(el) && !isOurs(el));
-    if (controls.some(el => modeName(el) === "build")) return true;
-    const chat = controls.find(el => modeName(el) === "chat");
-    if (!chat) return true;
-    chat.click();
-    const start = Date.now();
-    while (Date.now() - start < timeout) {
+    if (controls.some(el => modeName(el) === desired)) return true;
+    const selector = controls.find(el => ["build", "chat", "plan"].includes(modeName(el)));
+    if (!selector) return false;
+    selector.click();
+    const started = Date.now();
+    while (Date.now() - started < timeout) {
       const menus = [...doc.querySelectorAll('[role="menu"], [role="listbox"]')].filter(visible);
       let options = menus.flatMap(menu => [...menu.querySelectorAll('[role="menuitem"], [role="option"], button, [role="button"]')])
-        .filter(el => visible(el) && !isOurs(el) && modeName(el) === "build");
+        .filter(el => visible(el) && !isOurs(el) && modeName(el) === desired);
       if (!options.length) {
         options = [...doc.querySelectorAll('[role="menuitem"], [role="option"], button, [role="button"]')]
-          .filter(el => visible(el) && !isOurs(el) && el !== chat && modeName(el) === "build");
+          .filter(el => visible(el) && !isOurs(el) && el !== selector && modeName(el) === desired);
       }
       const semanticOptions = options.filter(el => el.matches('[role="menuitem"], [role="option"]'));
       if (semanticOptions.length) options = semanticOptions;
-      if (options.length === 1) { options[0].click(); return true; }
+      if (options.length === 1) {
+        options[0].click();
+        await sleep(150);
+        const updated = composer(doc);
+        return !!updated && [...updated.scope.querySelectorAll('button, [role="button"]')]
+          .filter(el => visible(el) && !isOurs(el)).some(el => modeName(el) === desired);
+      }
       if (options.length > 1) return false;
       await sleep(100);
     }
     return false;
   }
+  async function ensureBuild(options = {}) { return ensureMode("build", options); }
   const text = el => 'value' in el ? el.value : el.textContent || '';
   function write(input, value) {
     input.focus();
@@ -219,5 +228,5 @@
     return { count: els.length, text: last ? String(last.innerText || last.textContent || "").trim().slice(0, 8000) : "" };
   }
   const lastReply = (doc = document) => replyState(doc).text;
-  globalThis.ShekhHostBridge = { instruction, composer, ensureBuild, attach, send, waitForUserSend, waitForCompletion, working, replyState, lastReply };
+  globalThis.ShekhHostBridge = { instruction, composer, ensureMode, ensureBuild, attach, send, waitForUserSend, waitForCompletion, working, replyState, lastReply };
 })();

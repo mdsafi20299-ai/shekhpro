@@ -3,14 +3,21 @@
   const rules = {
     canSend(prepared, text, busy) { return !busy && !!prepared && prepared.engine === "lovable" && prepared.text === text && prepared.file?.name === "prompt.txt"; },
     isDuplicate(text, submitted) { return Array.isArray(submitted) && submitted.includes(String(text || "")); },
-    brandedMessage(prompt) {
+    brandedMessage(prompt, mode = "build") {
       const src = String(prompt || "").trim();
       const preview = src.length > 800 ? src.slice(0, 800) + " …" : src;
-      return ["*Shekh Pro ...*", "Powered by Shekh Pro Extension", "", "Carry out what is required in the file.", "", "Prompt preview:", preview].join("\n");
+      const instructions = {
+        build: "Implement the requested project changes in Lovable Build mode.",
+        plan: "Create a clear, actionable implementation plan from the attached prompt. Do not claim that project files were changed.",
+        chat: "Answer in Lovable Chat mode with guidance or code examples. Do not claim that project files were changed or that a Build was executed.",
+      };
+      const instruction = instructions[this.lovableMode(mode)];
+      return ["*Shekh Pro ...*", "Powered by Shekh Pro Extension", "", instruction, "", "Prompt preview:", preview].join("\n");
     },
     creditCost: 2,
     /** "lovable" = Prompt.txt in Lovable's Ask Bar; the legacy no-editor mode is not exposed in the current UI. */
     engines: ["lovable", "shekh"],
+    lovableMode(value) { return ["build", "plan", "chat"].includes(String(value || "").toLowerCase()) ? String(value).toLowerCase() : "build"; },
     engine(value) { return value === "shekh" ? "shekh" : "lovable"; },
     /** Lovable editor credits: zero only when no editor request is sent; otherwise the extension cannot read the amount. */
     lovableCreditsUsed(engine) { return engine === "shekh" ? 0 : null; },

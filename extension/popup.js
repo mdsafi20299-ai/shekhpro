@@ -29,9 +29,9 @@ async function loadDashboard() {
   conn.textContent = "Connected"; conn.dataset.kind = "ok";
   $("d-ai").textContent = "Lovable (Prompt.txt)";
   $("d-license").textContent = res.active ? "Active" : "Not activated";
-  $("d-credits").textContent = res.active ? String(res.credits) : "—";
-  $("d-used").textContent = res.active ? String(res.usedCredits ?? 0) : "—";
-  $("d-expiry").textContent = res.active ? (res.unlimited ? "Unlimited" : res.expiresAt ? fmtDate(res.expiresAt) : "No expiry") : "—";
+  $("d-credits").textContent = res.active ? (res.unlimited ? "UNLIMITED" : String(res.credits)) : "—";
+  $("d-used").textContent = res.active ? (res.unlimited ? "—" : String(res.usedCredits ?? 0)) : "—";
+  $("d-expiry").textContent = res.active ? (res.unlimited ? "No expiry" : res.expiresAt ? fmtDate(res.expiresAt) : "No expiry") : "—";
   $("d-device").textContent = res.active && res.device ? (res.device.name || "This device") : "—";
   activation.hidden = !!res.active;
   activationMessage.textContent = "";
