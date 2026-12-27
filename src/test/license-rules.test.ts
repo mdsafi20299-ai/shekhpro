@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { resolveUnlimitedEntitlement } from "@/lib/licenses.server";
 
 const sql = readFileSync("supabase/migrations/20261227000000_unlimited_accounts_and_device_binding.sql", "utf8");
 const prepare = sql.slice(sql.indexOf("CREATE OR REPLACE FUNCTION public.shekh_prepare"), sql.indexOf("REVOKE ALL ON FUNCTION public.shekh_prepare"));
@@ -13,6 +14,14 @@ describe("verified unlimited account credit rules", () => {
     }
     expect(sql).toContain("u.email_confirmed_at IS NOT NULL");
     expect(sql).toContain("CREATE OR REPLACE FUNCTION public.shekh_user_has_unlimited_access");
+  });
+
+  it("treats the database allowlist as authoritative over stale legacy trial flags", () => {
+    expect(resolveUnlimitedEntitlement({ data: true, error: null }, "standard")).toBe(true);
+    expect(resolveUnlimitedEntitlement({ data: false, error: null }, "unlimited")).toBe(false);
+    expect(resolveUnlimitedEntitlement({ data: null, error: null }, "unlimited")).toBe(false);
+    expect(resolveUnlimitedEntitlement({ data: null, error: new Error("RPC unavailable") }, "unlimited")).toBe(true);
+    expect(resolveUnlimitedEntitlement({ data: null, error: new Error("RPC unavailable") }, "standard")).toBe(false);
   });
 
   it("keeps duplicate completion requests idempotent before applying a charge", () => {
