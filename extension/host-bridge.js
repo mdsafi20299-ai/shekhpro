@@ -92,7 +92,9 @@
     const controls = [...current.scope.querySelectorAll('button, [role="button"]')].filter(el => visible(el) && !isOurs(el));
     if (controls.some(el => modeName(el) === "build")) return true;
     const chat = controls.find(el => modeName(el) === "chat");
-    if (!chat) return true;
+    // Do not assume Build when the mode selector is missing or unrecognized.
+    // A false result blocks automatic submission rather than risking a Chat-mode send.
+    if (!chat) return false;
     chat.click();
     const start = Date.now();
     while (Date.now() - start < timeout) {
