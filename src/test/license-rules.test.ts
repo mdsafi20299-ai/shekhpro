@@ -1,10 +1,42 @@
-import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-const sql = readFileSync("drizzle/migrations/0000_shekh_license_credits.sql", "utf8");
-describe("trial credit database rules", () => {
-  it("issues 50 trial credits", () => { expect(sql).toMatch(/credits integer NOT NULL DEFAULT 50/); });
-  it("charges 2 credits per prepared prompt", () => { expect(sql).toContain("SET credits=credits-2"); });
-  it("blocks negative balances", () => { expect(sql).toContain("IF l.credits<2 THEN RAISE EXCEPTION"); });
-  it("returns existing requests before charging", () => { expect(sql.indexOf("IF FOUND THEN RETURN")).toBeLessThan(sql.indexOf("SET credits=credits-2")); });
-  it("only redeems unused licenses", () => { expect(sql).toContain("l.status<>'unused'"); });
+import { describe, expect, it } from "vitest";
+
+const sql = readFileSync("supabase/migrations/20261227000000_unlimited_accounts_and_device_binding.sql", "utf8");
+const prepare = sql.slice(sql.indexOf("CREATE OR REPLACE FUNCTION public.shekh_prepare"), sql.indexOf("REVOKE ALL ON FUNCTION public.shekh_prepare"));
+const aiBegin = sql.slice(sql.indexOf("CREATE OR REPLACE FUNCTION public.shekh_ai_begin"), sql.indexOf("CREATE OR REPLACE FUNCTION public.shekh_ai_finish"));
+const aiFinish = sql.slice(sql.indexOf("CREATE OR REPLACE FUNCTION public.shekh_ai_finish"), sql.indexOf("REVOKE ALL ON FUNCTION public.shekh_ai_begin"));
+
+describe("verified unlimited account credit rules", () => {
+  it("limits the non-expiring entitlement to the three verified allowlisted emails", () => {
+    for (const email of ["mdsafi20299@gmail.com", "mdsafi20277@gmail.com", "agentbuild23@gmail.com"]) {
+      expect(sql).toContain(email);
+    }
+    expect(sql).toContain("u.email_confirmed_at IS NOT NULL");
+    expect(sql).toContain("CREATE OR REPLACE FUNCTION public.shekh_user_has_unlimited_access");
+  });
+
+  it("keeps duplicate completion requests idempotent before applying a charge", () => {
+    expect(prepare.indexOf("SELECT * INTO tx")).toBeGreaterThanOrEqual(0);
+    expect(prepare.indexOf("IF FOUND THEN")).toBeLessThan(prepare.indexOf("IF unlimited THEN"));
+  });
+
+  it("records unlimited prompt requests without decrementing the wallet", () => {
+    const unlimitedBranch = prepare.slice(prepare.indexOf("IF unlimited THEN"), prepare.indexOf("IF l.owner_user_id IS NOT NULL THEN", prepare.indexOf("IF unlimited THEN")));
+    expect(unlimitedBranch).toContain("VALUES(l.id,p_request_id,0,coalesce(bal,0),'unlimited_prompt')");
+    expect(unlimitedBranch).not.toContain("balance = balance - 2");
+    expect(unlimitedBranch).toContain("'unlimited', true");
+  });
+
+  it("retains the two-credit charge for ordinary account and standalone licenses", () => {
+    expect(prepare).toContain("balance = balance - 2");
+    expect(prepare).toContain("IF l.credits < 2 THEN");
+    expect(prepare).toContain("'manual_prompt_prepared'");
+  });
+
+  it("skips internal AI reservations and charges only for unlimited accounts", () => {
+    expect(aiBegin).toContain("IF NOT unlimited THEN");
+    expect(aiBegin).toContain("Insufficient available credits");
+    expect(aiFinish).toContain("IF p_status='completed' AND NOT unlimited THEN");
+    expect(aiFinish).toContain("charged=CASE WHEN p_status='completed' AND NOT unlimited THEN 2 ELSE 0 END");
+  });
 });
