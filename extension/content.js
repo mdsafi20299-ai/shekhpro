@@ -602,7 +602,7 @@
     const step = k => status((lang === "bn" ? steps[k][1] : steps[k][0]) + " · " + jobId);
     setSending(true);
     try {
-      await globalThis.ShekhHostBridge.attach(request.file, { message: workflow.brandedMessage(request.text), onStatus: step });
+      await globalThis.ShekhHostBridge.attach(request.file, { message: workflow.brandedMessage(request.text, lovableMode), onStatus: step });
       step("sending");
       await globalThis.ShekhHostBridge.send(request.file.name);
     } catch (e) {
