@@ -132,7 +132,7 @@
     if (!lic?.active) return showActivation();
     if (!lic.unlimited && Number(lic.credits) < workflow.creditCost) { toast("Not enough Shekh Pro credits."); try { window.open("https://shekhpromt.lovable.app/plan", "_blank"); } catch (_) {} return; }
     const savedMode = await chrome.storage.local.get("lovableMode");
-    const lovableMode = ["build", "plan", "chat"].includes(savedMode.lovableMode) ? savedMode.lovableMode : "build";
+    const lovableMode = workflow.lovableMode(savedMode.lovableMode);
     try {
       if (typeof bridge.ensureMode !== "function" || !(await bridge.ensureMode(lovableMode))) {
         return toast("Could not verify " + lovableMode.toUpperCase() + " mode. Choose it manually and try again.");
