@@ -20,6 +20,12 @@ describe("Shekh Pro workflow safety and LAST ZONE migration compatibility", () =
     expect(W.canSend({ ...prepared, file: { name: "other.txt" } }, "Build the page", false)).toBe(false);
   });
 
+  it("changes Prompt.txt instructions to match Build, Plan, and Chat", () => {
+    expect(W.brandedMessage("Make a page", "build")).toContain("Implement the requested project changes");
+    expect(W.brandedMessage("Make a page", "plan")).toContain("Do not claim that project files were changed");
+    expect(W.brandedMessage("Make a page", "chat")).toContain("Do not claim that a Build was executed");
+  });
+
   it("blocks duplicate submissions", () => {
     expect(W.isDuplicate("same prompt", ["same prompt"])).toBe(true);
     expect(W.isDuplicate("new prompt", ["same prompt"])).toBe(false);
